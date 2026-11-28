@@ -96,6 +96,8 @@ export function buildAparcamientos(scene, map, { nombre, solares, autoservicios 
   const grupo = new THREE.Group();
   grupo.name = nombre;
   const calz = new Calzada(map.roads);
+  // (Version 187) se apuntan sus solares, para que solares.js no ponga tierra ni tapia encima de un aparcamiento
+  (map.firmesAparcamiento ||= []).push(...solares.map(s => ({ centro: s.centro, eje: s.eje, largo: s.largo, ancho: s.ancho })));
   // los edificios de la zona (también los que rehace otra pieza: su planta sigue ocupando el sitio)
   const cerca = (map.buildings || []).filter(b => b.p?.length > 3 && b.p.some(([x, z]) => x > zona[0] && x < zona[1] && z > zona[2] && z < zona[3]));
   const enEdificio = (x, z, margen = 1.2) => cerca.some(b => dentroDe(b.p, x, z) || alBorde(b.p, x, z) < margen);

@@ -40,6 +40,34 @@ function dentro(p, x, z) {
   return c;
 }
 
+// (Version 187) Para no repasar punto a punto los 11.000 edificios del mapa en cada acera (era un tercio de lo que
+// tardaba el juego en arrancar): el círculo que envuelve a cada polígono, guardado mientras dura una tanda de
+// aceras (dentro de una tanda solo el kit toca los polígonos, y siempre con listas nuevas). Con él solo se
+// descarta lo que la cuenta exacta descartaría igual: el mapa que sale es el mismo.
+let CIRCULOS = null;
+
+function circulo(p) {
+  let c = CIRCULOS ? CIRCULOS.get(p) : null;
+  if (c) return c;
+  let x0 = Infinity, x1 = -Infinity, z0 = Infinity, z1 = -Infinity;
+  for (const q of p) {
+    if (q[0] < x0) x0 = q[0];
+    if (q[0] > x1) x1 = q[0];
+    if (q[1] < z0) z0 = q[1];
+    if (q[1] > z1) z1 = q[1];
+  }
+  const cx = (x0 + x1) / 2, cz = (z0 + z1) / 2;
+  c = [cx, cz, Math.hypot(x1 - cx, z1 - cz) + 1e-6];
+  if (CIRCULOS) CIRCULOS.set(p, c);
+  return c;
+}
+
+/** ¿el punto cae dentro del polígono? (primero el círculo, que es barato) */
+function dentroDe(p, x, z) {
+  const c = circulo(p), dx = x - c[0], dz = z - c[1];
+  return dx * dx + dz * dz <= c[2] * c[2] && dentro(p, x, z);
+}
+
 /** se queda con la parte del polígono donde f(punto) >= 0 (f lineal) */
 function cortar(poly, f) {
   const out = [];
@@ -86,7 +114,7 @@ function marcoAcera(map, a, b) {
   const u = [(b[0] - a[0]) / L, (b[1] - a[1]) / L];
   let n = [-u[1], u[0]];
   const m = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
-  const lleno = s => map.buildings.some(q => Array.isArray(q.p) && dentro(q.p, m[0] + n[0] * s, m[1] + n[1] * s));
+  const lleno = s => map.buildings.some(q => Array.isArray(q.p) && dentroDe(q.p, m[0] + n[0] * s, m[1] + n[1] * s));
   if (!lleno(3) && lleno(-3)) n = [-n[0], -n[1]];
   const P = (s, t) => [a[0] + u[0] * s + n[0] * t, a[1] + u[1] * s + n[1] * t];
   return { L, u, n, P };
@@ -101,6 +129,9 @@ function recortarGenericos(map, a, M, fondo, s0 = 0, s1 = M.L) {
   const nuevos = [];
   for (const b of map.buildings) {
     if (!tocable(b)) { nuevos.push(b); continue; }
+    // lejos de la acera: ni se mira (su círculo no llega al rectángulo de las casas)
+    const c = circulo(b.p), cu = (c[0] - a[0]) * u[0] + (c[1] - a[1]) * u[1], cn = (c[0] - a[0]) * n[0] + (c[1] - a[1]) * n[1];
+    if (cu - c[2] >= L || cu + c[2] <= s0 || cn - c[2] >= fondo || cn + c[2] <= -2) { nuevos.push(b); continue; }
     const ls = b.p.map(loc);
     const toca = Math.min(...ls.map(q => q[0])) < L && Math.max(...ls.map(q => q[0])) > s0
       && Math.min(...ls.map(q => q[1])) < fondo && Math.max(...ls.map(q => q[1])) > -2;
@@ -128,12 +159,22 @@ export function acera(map, { a, b, fondo = 9, casas }) {
   for (const [ancho, alto, color, extra = {}] of casas) {
     const s0 = s, s1 = s + ancho * k;
     s = s1;
-    if (alto <= 0) continue;
+    if (alto <= 0) {
+      // (Version 187) el solar se apunta para darle detalle luego (src/solares.js): tapia, tierra, matos o coches.
+      // Dos solares seguidos de la misma acera cuentan como uno
+      const f = extra.fondo || fondo, clave = a.join() + '|' + b.join();
+      const ult = (map.solares ||= []).at(-1);
+      if (ult && ult.clave === clave && Math.abs(ult.s1 - s0) < 0.01 && ult.fondo === f && !extra.solar && !ult.tipo) {
+        ult.b = M.P(s1, 0);
+        ult.s1 = s1;
+      } else map.solares.push({ a: M.P(s0, 0), b: M.P(s1, 0), n: M.n, fondo: f, tipo: extra.solar || null, clave, s1 });
+      continue;
+    }
     const f = extra.fondo || fondo;
     const p = cerrar([M.P(s0, 0), M.P(s1, 0), M.P(s1, f), M.P(s0, f)]);
     // en las esquinas, si la casa ya la puso la otra calle (o una pieza hecha a mano), no se repite
     const [cx, cz] = M.P((s0 + s1) / 2, f / 2);
-    if (map.buildings.some(q => q.edificioReal && Array.isArray(q.p) && dentro(q.p, cx, cz))) continue;
+    if (map.buildings.some(q => q.edificioReal && Array.isArray(q.p) && dentroDe(q.p, cx, cz))) continue;
     const tienda = !!(extra.tienda || extra.letrero);
     map.buildings.push({ p, h: alto, k: 'gen', s: tienda ? 1 : 0, f: hexRgb(color), c: [204, 200, 192], edificioReal: true, altavistaCalle: true });
     if (extra.letrero) {
@@ -145,5 +186,10 @@ export function acera(map, { a, b, fondo = 9, casas }) {
 
 /** varias aceras seguidas */
 export function aceras(map, lista) {
-  for (const def of lista) acera(map, def);
+  CIRCULOS = new WeakMap();
+  try {
+    for (const def of lista) acera(map, def);
+  } finally {
+    CIRCULOS = null;
+  }
 }

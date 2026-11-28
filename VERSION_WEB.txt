@@ -2883,3 +2883,57 @@ Version 186 - Argana Baja, Valterra, El Charco y El Lomo: 296 tramos, unas 790 c
   NO se ha medido si va mas lento.
 - Archivos: src/barrios/compartido/fachadasCasa.js, src/fachadasDibujadas/calles/ (6 nuevos) y
   tools/fachadas_preparar.py (una linea).
+
+Version 187 - Playa Honda con las fotos de lado (alturas, colores y 299 muros de jardin), los solares con detalle y el arranque 19 s mas rapido (28/11/2026)
+- Lo pidio Jose Manuel el 28/11/2026: «Playa Honda y luego los solares en bucle» (lo que quedaba de la carpeta de
+  fachadas tras la Version 186).
+- Material: PC de CASA, Downloads\recursos lava game 2026-11-25 web casa fachadas\playa_honda (95 calles; una foto a
+  cada lado por paso y playa_honda.csv con la coordenada y el rumbo). Solo se miran. Hecho en el PC de Arrecife.
+- Playa Honda (src/barrios/playa-honda/lados.js, nuevo): 741 fotos dan a casas que no estaban hechas a mano (359
+  edificios). Se montaron 38 hojas en el PC de casa y se miraron (las de Mastil e Isaac Albeniz son la misma vista
+  repetida decenas de veces: se miraron dos hojas de cada una y el resto por encima). Casi todo son chalets y
+  adosados blancos, como ya estaban. Lo que cambia:
+  * CASAS, 75 edificios: 54 cambian de altura (una, dos o tres plantas segun la foto; las naves del poligono de Hoya
+    Grande, Corralitos, Piedras Negras, Pared del Canto, Pino Cuervo y Canto el Jable pasan de 3,4 a 6,5 m) y 28
+    cogen el color de la foto (crema, beige, amarillo, ocre, salmon; el gris de la nave del Mercadona).
+  * MUROS, 299 tramos, 3.557 m: el muro del jardin entre la casa y la acera, que el juego no ponia. Blanco (274), de
+    piedra volcanica con remate blanco (18) o gris de pizarra (7), con su puerta y dos pilastras. Va al borde de la
+    acera (media calzada + 2,4 m), solo delante del edificio al que da la foto y solo donde hay foto; se corta en
+    los cruces y donde tocaria otro edificio. Chocan. 35 fotos con muro se dejaron sin el porque la casa del mapa
+    esta pegada a la acera.
+  * A ojo: la coordenada de cada paso baila unos metros (a que casa exacta de la fila toca cada cosa es
+    aproximado); la altura de cada muro y el sitio y el color de cada puerta no salen de la foto.
+- Solares con detalle (src/solares.js, nuevo; lo pidio Jose Manuel: «los detalles de los solares vacios»). Hasta
+  ahora un solar era solo el hueco. El kit de aceras (src/barrios/altavista/kitCalles.js) apunta ahora cada casa
+  de alto 0 en map.solares y solares.js les da forma a todos los de la ciudad: 221 apuntados, 169 hechos (51 se
+  descartan por diminutos, por no tener fondo libre o por ser ya un aparcamiento con plazas; 1 estaba apuntado
+  dos veces). Tipos: tapia de bloque o blanca con porton de chapa (93), murete bajo con paso (31), abierto (32) y
+  explanada con coches aparcados (13: las plazas van a map.lotSpots y los coches los pone parked.js). Todos
+  llevan suelo de tierra o de picon, matos secos y escombro. Las tapias y los muretes chocan.
+  * OJO, a ojo: el tipo de cada solar NO sale de su foto: se reparte siempre igual segun su sitio. Para fijar uno a
+    mano, { solar: "tapia" | "murete" | "abierto" | "coches" } en el extra de la casa de alto 0.
+  * No pisan los aparcamientos hechos a mano: buildAparcamientos (aparcamientosTenderete.js) apunta los suyos en
+    map.firmesAparcamiento y buildSolares se construye lo ultimo de compartido.
+- Arranque mas rapido: se saco el perfil de la carga (57 s hasta el boton). El kit de aceras repasaba los 11.000
+  edificios punto a punto en cada uno de los mas de mil tramos: 20 de los 57 s. Ahora guarda el circulo que
+  envuelve a cada edificio mientras dura la tanda y solo descarta lo que la cuenta exacta descartaria igual.
+  Comprobado con los 742 tramos de fachadasCasa.js sobre el mapa volcado: el mapa que sale es identico (edificio a
+  edificio) y tarda 2,9 s en vez de 11. La carga del juego baja de 57 a 38 s en el PC de Arrecife.
+- Comprobado: compila; varias cargas en el PC de Arrecife (mas de la cuenta: hubo que repetir las fotos de los
+  solares y buscar dos fallos, ya corregidos: un solar apuntado dos veces cuyos dos suelos se cruzaban a rombos, y
+  la camara de las fotos metida dentro de una casa); sin errores; 75 casas, 299 muros, 169 solares; 12 fotos de
+  muros de Playa Honda y 19 de solares de los cuatro tipos; mismo numero de edificios (11.157) y misma huella del
+  mapa antes y despues de acelerar el kit.
+- Sin comprobar: cada muro y cada casa contra su foto (se vieron 12 sitios); que ningun muro tape una entrada por
+  la que el juego deje pasar; los solares uno a uno (se vieron 19 de 169); de noche; en el movil; la velocidad al
+  jugar (en la maquina de pruebas, sin tarjeta grafica de verdad, da 12 cuadros por segundo en la salida, y no hay
+  medida anterior con la que comparar).
+- Solares y sitios vistos en las fotos de Playa Honda y NO hechos: solares de tierra o picon en Bajamar, Cordel,
+  Merlin (uno con muchos coches aparcados), Estribor y Babor (con barcas), Chalana y Corralitos; el parque infantil
+  de Guaticea; el edificio en obras de San Borondon (estructura de hormigon tras una valla).
+- Negocios vistos en las fotos de Playa Honda (NO puestos; los nombres los confirma Jose Manuel): Focan (Mastil),
+  Guacimeta Pizza (Mastil), San Borondon Cafe, Piko Riko, Farmacia Playa Honda y Restaurante Chino Singapur (San
+  Borondon), una lavanderia (San Borondon), Orvecame (Abarth, Jeep, Alfa Romeo, Fiat; Pared del Canto y Piedras
+  Negras), Roca / Comercial Fuelanza (Pared del Canto), Herbania (El Caidero), Lidl y Mercadona (La Hoya), una nave
+  de aluminios (Hoya Grande).
+- No hecho de la carpeta: Altavista (la cola seguia capturando el 28/11/2026); los detalles de las carreteras.

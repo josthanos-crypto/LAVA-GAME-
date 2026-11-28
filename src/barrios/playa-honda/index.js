@@ -16,6 +16,7 @@ import { tuneCalles } from './calles.js';
 import { tuneCalles2 } from './calles2.js';
 import { tuneResto } from './resto.js';
 import { tuneCapturasHonda } from './capturas.js';
+import { tuneLadosHonda, buildMurosHonda } from './lados.js';
 import { blanquear } from '../compartido/blanquear.js';
 import { buildPlayaHondaFoto } from '../../playaHondaFoto.js';
 
@@ -51,6 +52,8 @@ export function prepararMapa(map) {
   blanquear(map, BARRIO.caja);
   // lo que las capturas de Look Around enseñan distinto (color o altura de edificios que ya estaban)
   tuneCapturasHonda(map);
+  // (Version 187) las fotos de lado de cada calle: alturas, los pocos colores y los muros de los jardines
+  tuneLadosHonda(map);
 }
 
 /** primera fase: antes de crear los locales */
@@ -67,6 +70,8 @@ export function construir({ scene, colliders, map }) {
   buildEntradaHonda(scene, bordeEntrada, map);
   // la foto aérea oficial como suelo de Playa Honda (antes, arena pintada)
   buildPlayaHondaFoto(scene);
+  // (Version 187) los muros de los jardines, al borde de la acera
+  buildMurosHonda(scene, colliders, map);
 
   return {};
 }

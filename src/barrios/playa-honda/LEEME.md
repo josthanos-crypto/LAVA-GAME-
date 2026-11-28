@@ -81,3 +81,7 @@ Version 177 de `VERSION_WEB.txt`. Las fotos llevan una brújula arriba a la dere
 sobre la fachada que ya había (si el mapa ya trae ese nombre, no se repite). Se quitó el amarillo que la 177 puso al
 edificio de la esquina de Princesa Ico con Alisios: es el blanco de Boanva y Don Rafa; los bloques crema quedan más al
 sur y no están en el mapa. El Concord (salón de juego) va en Mástil con Lancha. Sin poner: Catlanza Bus (no hay fachada).
+
+## Version 187: las fotos de lado
+
+`lados.js`: con la carpeta `playa_honda` de las capturas de fachadas del PC de casa (una foto a cada lado por paso, con coordenada). `CASAS` corrige la altura o el color de 75 edificios que no estaban hechos a mano y `MUROS` pone 299 muros de jardín al borde de la acera (blancos, de piedra o grises, con puerta). El muro va solo delante del edificio al que da la foto. A ojo: la altura del muro y el sitio de la puerta. Solares, obras y negocios vistos y no hechos: en `VERSION_WEB.txt`, Version 187.

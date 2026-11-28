@@ -45,6 +45,7 @@ import { buildRotulosCapturas } from '../../rotulosCapturas.js';
 import { buildContenedoresHospital } from '../../contenedoresHospital.js';
 import { tuneRamblaMuroNorte, buildRamblaMuroNorte } from '../../ramblaMuroNorte.js';
 import { tuneFachadasCasa } from './fachadasCasa.js';
+import { tuneSolares, buildSolares } from '../../solares.js';
 
 export const BARRIO = {
   id: 'compartido',
@@ -94,6 +95,9 @@ export function prepararMapa(map) {
   buildWalkIndex(map.roads);
   // (Version 180) las fachadas que seguían genéricas, de la segunda pasada de capturas de casa: lo último
   tuneFachadasCasa(map);
+  // (Version 187) los solares que han ido dejando las aceras de todos los barrios: qué es cada uno (tapia, murete,
+  // abierto o con coches). Lo último de todo: necesita el mapa ya terminado
+  tuneSolares(map);
 }
 
 /**
@@ -158,6 +162,9 @@ export function construir({ scene, map, colliders, touch, story }) {
   const shops = buildShops(scene, map, colliders);
   // azoteas, depósitos, balcones y demás detalles de los edificios del mapa
   const cityDetail = buildCityDetail(scene, map);
+  // (Version 187) los solares vacíos: tierra, tapia de bloque, portón, matos y escombro. Al final: para entonces ya
+  // se sabe dónde hay un aparcamiento hecho a mano (map.firmesAparcamiento) y no se pisa
+  buildSolares(scene, colliders, map);
 
   return { aeropuerto, roundabouts, civic, senales, shops, cityDetail, paradas };
 }
