@@ -2835,8 +2835,8 @@ Version 186 - Argana Baja, Valterra, El Charco y El Lomo: 296 tramos, unas 790 c
   * El Lomo, 47 tramos de casas (Salamanca, Zamora, Leon, Palencia, Caceres, Los Marmoles) y 28 naves pintadas
     enteras con su color y altura, sin partirlas (Naos, Pedro Naveran, los oceanos del poligono, Trinquete,
     Escotilla, Crispin Corujo en Argana): lista BLOQUES del mismo archivo.
-  * Solares: 60 y pico tramos son solares o aparcamientos de tierra (alto 0): se quita el bloque que el juego tenia
-    encima y queda el suelo de la foto aerea. No se les ha puesto valla, muro ni coches.
+  * Solares: 29 solares o aparcamientos de tierra (alto 0) dentro de esos tramos: se quita el bloque que el juego
+    tenia encima y queda el suelo de la foto aerea. No se les ha puesto valla, muro ni coches.
 - Fachadas dibujadas (src/fachadasDibujadas/calles/*_patron_*.js, 6 archivos, 788 casas): OJO, NO estan descritas casa
   a casa como las de la Version 184. De la foto salen el color de la pared, las plantas y si el bajo es tienda; las
   puertas, ventanas, garajes, zocalo y color de la carpinteria van con el patron del barrio (verde en Valterra y el
