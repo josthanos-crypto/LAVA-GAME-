@@ -82,11 +82,19 @@ export function tuneSolares(map) {
   const cuenta = { tapia: 0, murete: 0, abierto: 0, coches: 0, descartados: 0, repetidos: 0 };
   if (!Array.isArray(map.lotSpots)) map.lotSpots = [];
   for (const s of map.solares || []) {
-    const [ax, az] = s.a, [bx, bz] = s.b;
+    let [ax, az] = s.a, [bx, bz] = s.b;
     const W = Math.hypot(bx - ax, bz - az);
     if (!(W >= 3.5)) { cuenta.descartados++; continue; }
     const u = [(bx - ax) / W, (bz - az) / W], n = s.n;
-    const P = (d, t) => [ax + u[0] * d + n[0] * t, az + u[1] * d + n[1] * t];
+    let P = (d, t) => [ax + u[0] * d + n[0] * t, az + u[1] * d + n[1] * t];
+    // (Version 189) la calle de delante se ha ensanchado y el frente del solar cae en su acera: se empieza más adentro
+    let entra = 0;
+    while (entra < 3 && [0.12, 0.5, 0.88].some(f => { const [x, z] = P(W * f, entra + 0.6); return R.calle(x, z); })) entra += 0.3;
+    if (entra > 0 && entra < 3) {
+      ax += n[0] * entra; az += n[1] * entra; bx += n[0] * entra; bz += n[1] * entra;
+      s.fondo -= entra;
+      s.a = [ax, az]; s.b = [bx, bz];
+    }
     // fondo libre: hasta el primer edificio o la primera calle
     let fondo = 0;
     for (let t = 0.6; t <= s.fondo + 0.01; t += 0.6) {

@@ -29,7 +29,9 @@ function casasDeCalle(map, calle) {
   const out = [];
   let semilla = 1;
   for (const ac of calle.aceras) {
-    const [a, b] = [ac.a, ac.b];
+    // (Version 189) si la acera se retranqueó al ensanchar la calle (map.acerasMovidas), las casas están ahí
+    const mov = (map.acerasMovidas || []).find(m => Math.hypot(m.a[0] - ac.a[0], m.a[1] - ac.a[1]) < 0.06 && Math.hypot(m.b[0] - ac.b[0], m.b[1] - ac.b[1]) < 0.06);
+    const [a, b] = mov ? [[ac.a[0] + mov.d[0], ac.a[1] + mov.d[1]], [ac.b[0] + mov.d[0], ac.b[1] + mov.d[1]]] : [ac.a, ac.b];
     const L = Math.hypot(b[0] - a[0], b[1] - a[1]);
     const u = [(b[0] - a[0]) / L, (b[1] - a[1]) / L];
     const k = L / ac.anchos.reduce((s, w) => s + w, 0);

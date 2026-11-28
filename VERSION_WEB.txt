@@ -2987,3 +2987,30 @@ Version 188 - Carreteras: coches aparcados en linea en las calles estrechas de l
 - Sin comprobar: que el trafico no roce a los aparcados en las calles de 5,6 a 6 m (por cuenta caben, con 15 cm de
   margen); conducir por ellas (queda un carril de unos 3,7 m); cada rotulo contra su foto; de noche; en el movil;
   la velocidad al jugar (12 cuadros por segundo en la maquina de pruebas, igual que en la 187).
+
+Version 189 - Las calles estrechas con foto, ensanchadas a 5,75 m para que quepan los coches aparcados: de 18 a 39 km de calles con coches (28/11/2026)
+- Lo pidio Jose Manuel el 28/11/2026: «Si, ensanchalas» (las calles que el juego tenia demasiado estrechas para los
+  coches aparcados de la Version 188).
+- Por que estaban estrechas: ajusteCalles.js estrecha cada calle a lo que dejan las fachadas del mapa (hasta 3,6 m en
+  las de sentido unico) para que la acera no quede debajo de los edificios.
+- Hecho:
+  * ajusteCalles.js: las calles de sentido unico de la lista de aparcadosFotos.js (r.aparca) no bajan de 5,75 m
+    (SUELO_APARCA): caben el carril y una fila de coches. La fachada que estorba se echa atras como ya hacia el
+    ajuste (hasta 5,5 m, nunca los edificios hechos a mano). Las que cambian por esto llevan r.ensanchada. La lista
+    de calles con foto se apunta ahora antes del ajuste (compartido/index.js).
+  * Las casas puestas despues del ajuste se retranquean solas en esas calles: las aceras de fachadasCasa.js
+    (retranquear: 84 tramos, hasta 2,5 m, apuntados en map.acerasMovidas), las fachadas dibujadas (buscan la casa
+    donde ha quedado), los solares (el frente empieza mas adentro en vez de descartarse: ahora salen 180 en vez de
+    169) y los muros de jardin de Playa Honda (13 se van con la acera).
+- Resultado: 119 tramos ensanchados (20,8 km; 22 en Playa Honda). Calles de la lista con coches aparcados: de 87 a
+  152; tramos estrechos con coches, de 127 a 240; de 18,2 a 39,1 km.
+- Siguen sin coches 71 tramos: 63 son de doble sentido con menos de 7,6 m (no se han tocado: el trafico de los dos
+  sentidos no cabria junto a los aparcados) y 8 tienen pegada una fachada hecha a mano que no se mueve (Telesforo
+  Bravo, Leopoldo Von Buch, Juana de Arco, Jesus Soto Morales, Alfonso XIII, Capa).
+- Comprobado: compila; una carga en el PC de Arrecife sin errores (38 s hasta el boton); 11 fotos de Tarragona,
+  Perez Galdos, Jacinto Borges, Fuerteventura, Velazquez y La Sotileza: calzada con su carril, fila de coches junto
+  al bordillo y acera a los dos lados; el ajuste deja 129 puntos sin arreglo en toda la ciudad (no se midio cuantos
+  habia antes).
+- Sin comprobar: calle por calle (se vieron 6 de las ensanchadas); que las fachadas dibujadas sigan en su casa en
+  los 84 tramos movidos (se hizo por cuenta, no se miro una a una); las esquinas donde una fila retranqueada se
+  junta con otra que no; de noche; en el movil; la velocidad al jugar.

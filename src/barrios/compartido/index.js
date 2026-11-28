@@ -80,6 +80,9 @@ export function prepararMapa(map) {
   // (ajusteCalles.js). Va aquí, al final, para respetar los edificios que los barrios marcan como hechos a mano.
   // El índice de aceras (aceras.js) se hizo antes con las anchuras viejas: se rehace.
   applyOneWay(map);
+  // (Version 188) las calles donde las fotos de frente enseñan coches aparcados en línea (los pone parked.js).
+  // (Version 189) Va antes de ajustar las calles: las de sentido único de esa lista no bajan de 5,75 m
+  tuneAparcadosFotos(map);
   map.ajusteCalles = ajustarCalles(map);
   // Argana Alta: las calles estrechas de sentido único, con coches aparcados en línea (después de medir las aceras)
   tuneAparcadosArgana(map);
@@ -99,8 +102,6 @@ export function prepararMapa(map) {
   // (Version 187) los solares que han ido dejando las aceras de todos los barrios: qué es cada uno (tapia, murete,
   // abierto o con coches). Lo último de todo: necesita el mapa ya terminado
   tuneSolares(map);
-  // (Version 188) las calles donde las fotos de frente enseñan coches aparcados en línea (los pone parked.js)
-  tuneAparcadosFotos(map);
 }
 
 /**

@@ -21,6 +21,9 @@ const MIN_DOBLE = 5.0;
 const MIN_UNICO = 3.6;
 const CARRIL = 3.0;       // anchura de un carril en ciudad: con los carriles de OpenStreetMap, la calle no baja de esto
 const MAX_W = 9.5;
+// (Version 189) las calles de sentido único donde las fotos enseñan coches aparcados en línea (r.aparca, de
+// aparcadosFotos.js) no bajan de esto: caben el carril y una fila de coches. La fachada que estorbe se echa atrás
+const SUELO_APARCA = 5.75;
 const MAX_EMPUJE = 5.5;
 const MIN_FONDO = 2.0;    // al echar atrás una fachada, el edificio no se queda con menos fondo que esto
 const MIN_FINO = 4.0;     // calle de doble sentido junto a un edificio fino: no baja de esto
@@ -145,16 +148,22 @@ export function ajustarCalles(map) {
     }
     // 1) estrechar: lo que deja la cata más justa (sin contar un 10 % de catas raras, esquinas y salientes)
     // (si OpenStreetMap dice cuántos carriles tiene, caben todos: nunca más estrecha que eso, ni más ancha que antes)
-    const minW = Math.min(r.w, Math.max(r.ow ? MIN_UNICO : MIN_DOBLE, (r.lanes || 0) * CARRIL));
+    const suelo = r.aparca && r.ow ? SUELO_APARCA : 0;
+    const minW = Math.max(suelo, Math.min(r.w, Math.max(r.ow ? MIN_UNICO : MIN_DOBLE, (r.lanes || 0) * CARRIL)));
     if (libres.length >= 3) {
       libres.sort((a, b) => a - b);
-      const want = Math.max(minW, Math.round(libres[Math.floor(libres.length * 0.1)] * 4) / 4);
+      const cabe = Math.round(libres[Math.floor(libres.length * 0.1)] * 4) / 4;
+      const want = Math.max(minW, cabe);
+      // sin el suelo de las calles con foto habría quedado más estrecha: se apunta (las aceras de casas puestas
+      // después de este ajuste se retranquean solas: fachadasCasa.js, solares.js, playa-honda/lados.js)
+      if (suelo && cabe < suelo) r.ensanchada = 1;
       if (want < r.w - 0.2) {
         st.estrechadas++; st.metrosQuitados += r.w - want; estrechadas++;
         r.wOsm ??= r.w;
         r.w = want;
       }
     }
+    if (suelo && r.w < suelo) { r.wOsm ??= r.w; r.w = suelo; r.ensanchada = 1; }
     // 1b) fachada hecha a mano que no se puede mover: en una calle de un solo carril la calzada baja hasta MIN_CALLEJON
     let aMano = Infinity;
     for (const c of cs) for (const h of [c.l, c.r]) if (h && !tocable(buildings[h.bi])) aMano = Math.min(aMano, 2 * (h.t - ACERA_MIN));

@@ -2398,6 +2398,46 @@ const ROTULOS = [
 
 const llano = s => String(s == null ? '' : s).normalize('NFD').replace(/[^a-zA-Z0-9]/g, '').toLowerCase();
 
+/**
+ * (Version 189) Las aceras de esta lista se midieron con las calles como estaban. En las calles que ajusteCalles.js
+ * ensancha para que quepan los coches aparcados (`r.ensanchada`), la fila de casas se echa hacia dentro de la manzana
+ * lo que le falte para dejar la calzada y 2,2 m de acera (2,5 m como mucho). Lo movido se apunta en
+ * `map.acerasMovidas` para que las fachadas dibujadas (fachadasDibujadas/index.js) encuentren sus casas.
+ */
+function retranquear(map, lista) {
+  const anchas = (map.roads ? map.roads : []).filter(r => r.ensanchada && Array.isArray(r.p) && r.p.length > 1);
+  if (!anchas.length) return lista;
+  if (!Array.isArray(map.acerasMovidas)) map.acerasMovidas = [];
+  return lista.map(ac => {
+    const [a, b] = [ac.a, ac.b];
+    const L = Math.hypot(b[0] - a[0], b[1] - a[1]);
+    if (!(L > 1)) return ac;
+    const u = [(b[0] - a[0]) / L, (b[1] - a[1]) / L];
+    let falta = 0, hacia = null;
+    for (const f of [0.2, 0.5, 0.8]) {
+      const x = a[0] + (b[0] - a[0]) * f, z = a[1] + (b[1] - a[1]) * f;
+      for (const r of anchas) {
+        for (let i = 1; i < r.p.length; i++) {
+          const [px, pz] = r.p[i - 1], [qx, qz] = r.p[i];
+          const ex = qx - px, ez = qz - pz, E = Math.hypot(ex, ez);
+          if (E < 0.5 || Math.abs((ex * u[0] + ez * u[1]) / E) < 0.8) continue;      // solo la calle paralela a la acera
+          const s = Math.max(0, Math.min(1, ((x - px) * ex + (z - pz) * ez) / (E * E)));
+          const cx = px + ex * s, cz = pz + ez * s, d = Math.hypot(x - cx, z - cz);
+          const le = r.w / 2 + 2.2 - d;
+          if (d > 0.5 && d < 12 && le > falta) { falta = le; hacia = [(x - cx) / d, (z - cz) / d]; }
+        }
+      }
+    }
+    if (!(falta > 0.1) || !hacia) return ac;
+    falta = Math.min(2.5, falta);
+    let nx = -u[1], nz = u[0];
+    if (nx * hacia[0] + nz * hacia[1] < 0) { nx = -nx; nz = -nz; }
+    const d = [+(nx * falta).toFixed(2), +(nz * falta).toFixed(2)];
+    map.acerasMovidas.push({ a, b, d });
+    return { ...ac, a: [a[0] + d[0], a[1] + d[1]], b: [b[0] + d[0], b[1] + d[1]] };
+  });
+}
+
 export function tuneFachadasCasa(map) {
   let naves = 0;
   for (const [x, z, color, alto] of BLOQUES) {
@@ -2408,7 +2448,7 @@ export function tuneFachadasCasa(map) {
     naves++;
   }
   map.navesCasa = naves;
-  aceras(map, ACERAS);
+  aceras(map, retranquear(map, ACERAS));
   map.fachadasCasa = ACERAS.length;
   if (!Array.isArray(map.signs)) map.signs = [];
   let puestos = 0;

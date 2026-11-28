@@ -563,7 +563,31 @@ export function buildMurosHonda(scene, colliders, map) {
   grupo.name = 'murosHonda';
   const partes = { blanco: [], piedra: [], gris: [], puerta: PUERTAS.map(() => []) };
   let metros = 0;
-  for (const m of MUROS) {
+  // (Version 189) las calles que ajusteCalles.js ensancha para los coches aparcados (r.ensanchada): el muro se echa
+  // hacia la casa lo que haga falta para seguir al borde de la acera
+  const anchas = (map?.roads || []).filter(r => r.ensanchada && Array.isArray(r.p) && r.p.length > 1);
+  let movidos = 0;
+  for (const m0 of MUROS) {
+    let m = m0;
+    {
+      const [ax, az, bx, bz] = m0, L0 = Math.hypot(bx - ax, bz - az) || 1, ux = (bx - ax) / L0, uz = (bz - az) / L0;
+      const x = (ax + bx) / 2, z = (az + bz) / 2;
+      let falta = 0, hacia = null;
+      for (const r of anchas) {
+        for (let i = 1; i < r.p.length; i++) {
+          const [px, pz] = r.p[i - 1], [qx, qz] = r.p[i], ex = qx - px, ez = qz - pz, E = Math.hypot(ex, ez);
+          if (E < 0.5 || Math.abs((ex * ux + ez * uz) / E) < 0.8) continue;
+          const s = Math.max(0, Math.min(1, ((x - px) * ex + (z - pz) * ez) / (E * E)));
+          const cx = px + ex * s, cz = pz + ez * s, d = Math.hypot(x - cx, z - cz), le = r.w / 2 + 2.35 - d;
+          if (d > 0.5 && d < 12 && le > falta) { falta = le; hacia = [(x - cx) / d, (z - cz) / d]; }
+        }
+      }
+      if (falta > 0.1 && hacia) {
+        const f = Math.min(2.5, falta);
+        m = [ax + hacia[0] * f, az + hacia[1] * f, bx + hacia[0] * f, bz + hacia[1] * f, ...m0.slice(4)];
+        movidos++;
+      }
+    }
     const [x1, z1, x2, z2, tipo, alto, puerta, color] = m;
     const L = Math.hypot(x2 - x1, z2 - z1);
     if (!(L > 1)) continue;
@@ -596,7 +620,7 @@ export function buildMurosHonda(scene, colliders, map) {
   poner(partes.piedra, new THREE.MeshStandardMaterial({ map: texturaPiedra(), roughness: 1 }));
   poner(partes.gris, new THREE.MeshStandardMaterial({ color: '#6f7174', roughness: 0.95 }));
   partes.puerta.forEach((lista, i) => poner(lista, new THREE.MeshStandardMaterial({ color: PUERTAS[i], roughness: 0.8 })));
-  grupo.userData.cuenta = { muros: MUROS.length, metros: Math.round(metros), casas: map?.ladosHonda?.casas || 0 };
+  grupo.userData.cuenta = { movidos, muros: MUROS.length, metros: Math.round(metros), casas: map?.ladosHonda?.casas || 0 };
   scene.add(grupo);
   return grupo;
 }
