@@ -2255,6 +2255,287 @@ const ACERAS = [
   // el Claudiano, acera este, pasos 2-3
   { a: [598.9, -244.1], b: [608.7, -261.4], fondo: 9, casas: [
     [10, 4.0, '#f1eee7'], [10, 4.0, '#d9b996']] },
+  // ===== ALTAVISTA, tercera tanda (Version 190): la carpeta altavista como estaba el 28-11-2026 a las 22:39 =====
+  // (medidas con las calles ya ensanchadas de la Version 189)
+  // de Bilbao, acera norte, pasos 2-3
+  { a: [1073.7, -1601.6], b: [1041.4, -1606.6], fondo: 9, casas: [
+    [12.5, 4.0, '#e6d3b8'], [10.1, 4.0, '#e6d3b8', { tienda: true }], [10.1, 4.0, '#e6d3b8', { tienda: true }]] },
+  // de Andalucía, acera sur, pasos 1-10
+  { a: [245.8, -828.3], b: [149.7, -783.8], fondo: 9, casas: [
+    [9.9, 6.6, '#f1eee7'], [9.9, 6.6, '#f1eee7'], [8.4, 4.0, '#f1eee7'], [8.4, 4.0, '#f1eee7'], [7.7, 6.6, '#efe6c8'], [7.2, 6.6, '#efe6c8'], [7.2, 6.6, '#efe6c8'], [10.6, 6.6, '#efe6c8'], [10.6, 6.6, '#efe6c8'], [7.5, 6.6, '#f0dd96'], [7.5, 6.6, '#f0dd96'], [7, 6.6, '#f0dd96'], [7.1, 6.6, '#f0dd96'], [6.6, 6.6, '#f0dd96'], [4.5, 6.6, '#f0dd96']] },
+  // de Andalucía, acera sur, pasos 11-13
+  { a: [131.2, -775.2], b: [108.7, -764.8], fondo: 9, casas: [
+    [4.5, 4.0, '#e9b99c'], [6.7, 4.0, '#e9b99c'], [7.4, 4.0, '#e9b99c'], [7.4, 4.0, '#e9b99c']] },
+  // de Andalucía, acera sur, paso 15
+  { a: [102.6, -762.0], b: [90.9, -756.5], fondo: 9, casas: [
+    [12.9, 4.0, '#f1eee7']] },
+  // de Andalucía, acera sur, pasos 31-33
+  { a: [-70.5, -681.5], b: [-95.7, -669.7], fondo: 9, casas: [
+    [12.5, 4.0, '#f1eee7'], [6.6, 4.0, '#f1eee7', { tienda: true }], [8.7, 4.0, '#f1eee7']] },
+  // de Andalucía, acera norte, pasos 1-5
+  { a: [241.9, -838.6], b: [167.8, -804.3], fondo: 9, casas: [
+    [10.3, 4.0, '#f1eee7'], [10.3, 4.0, '#f1eee7'], [8.4, 4.0, '#f1eee7'], [8.4, 4.0, '#f1eee7'], [7.7, 4.0, '#f1eee7'], [7.2, 4.0, '#9d9890'], [7.2, 4.0, '#9d9890'], [11.2, 4.0, '#9d9890'], [11.2, 4.0, '#9d9890']] },
+  // de Andalucía, acera norte, pasos 6-15
+  { a: [163.6, -801.7], b: [84.7, -765.1], fondo: 9, casas: [
+    [8.9, 0, B, { fondo: 16 }], [7, 4.0, '#f0dd96'], [7.1, 4.0, '#f0dd96'], [6.6, 4.0, '#f1eee7'], [7, 4.0, '#f1eee7'], [7.2, 4.0, '#f1eee7'], [6.7, 4.0, '#f1eee7'], [9.7, 4.0, '#f1eee7'], [13.2, 4.0, '#f1eee7'], [13.5, 4.0, '#9d9890']] },
+  // de Andalucía, acera norte, paso 32
+  { a: [-81.5, -687.8], b: [-99.4, -679.4], fondo: 9, casas: [
+    [9.9, 4.0, '#f1eee7'], [9.9, 4.0, '#f1eee7']] },
+  // de Andalucía, acera norte, pasos 34-36
+  { a: [-109.3, -674.2], b: [-132.2, -660.4], fondo: 9, casas: [
+    [5.5, 6.6, '#f1eee7'], [13.6, 6.6, '#f1eee7', { tienda: true }], [7.6, 6.6, '#e6d3b8']] },
+  // de Andalucía, acera norte, pasos 37-40
+  { a: [-145.3, -653.4], b: [-208.4, -616.1], fondo: 9, casas: [
+    [10.3, 9.4, '#f1eee7'], [7.9, 9.4, '#f1eee7'], [7.9, 9.4, '#f1eee7'], [10, 9.4, '#f1eee7'], [10, 9.4, '#f1eee7'], [9.1, 9.4, '#f1eee7'], [9.1, 9.4, '#f1eee7'], [9.1, 9.4, '#f1eee7']] },
+  // Chafaris, acera oeste, paso 4
+  { a: [92.8, -697.8], b: [88.8, -707.0], fondo: 9, casas: [
+    [10, 6.6, '#f1eee7', { tienda: true }]] },
+  // el Salvador, acera sur, pasos 1-4
+  { a: [300.8, -916.6], b: [241.6, -887.7], fondo: 9, casas: [
+    [4.5, 4.0, '#f1eee7', { tienda: true }], [9, 4.0, '#f1eee7', { tienda: true }], [9, 4.0, '#f1eee7', { tienda: true }], [12.6, 4.0, '#f1eee7'], [12.6, 4.0, '#e2c079'], [11.1, 4.0, '#f1eee7'], [11.1, 4.0, '#f1eee7']] },
+  // el Salvador, acera norte, paso 3
+  { a: [279.9, -918.6], b: [263.5, -910.5], fondo: 9, casas: [
+    [9.1, 6.6, '#f1eee7', { tienda: true }], [9.1, 6.6, '#f1eee7', { tienda: true }]] },
+  // del Arcipreste de Hita, acera este, pasos 1-3
+  { a: [283.5, -1592.5], b: [273.2, -1537.9], fondo: 9, casas: [
+    [7.9, 4.0, '#efe6c8'], [7.9, 4.0, '#efe6c8'], [7.9, 4.0, '#efe6c8'], [9.1, 4.0, '#d9b996'], [9.1, 4.0, '#f1eee7'], [13.5, 4.0, '#9d9890']] },
+  // del Arcipreste de Hita, acera oeste, paso 1
+  { a: [270.2, -1586.9], b: [267.3, -1571.6], fondo: 9, casas: [
+    [7.8, 6.6, '#e6d3b8'], [7.8, 6.6, '#f1eee7']] },
+  // del Arcipreste de Hita, acera oeste, pasos 2-5
+  { a: [266.4, -1559.0], b: [258.0, -1512.6], fondo: 9, casas: [
+    [5.9, 4.0, '#f1eee7'], [9.8, 4.0, '#f1eee7'], [7.3, 4.0, '#f1eee7'], [7.3, 4.0, '#f1eee7'], [8.4, 4.0, '#f1eee7'], [8.4, 4.0, '#f1eee7']] },
+  // Telesforo Bravo, acera este, pasos 2-6
+  { a: [356.7, -1578.9], b: [347.7, -1522.3], fondo: 9, casas: [
+    [7.3, 4.0, '#f1eee7'], [7.3, 4.0, '#f1eee7'], [10.7, 4.0, '#f1eee7'], [11, 4.0, '#f1eee7'], [5.4, 4.0, '#f1eee7'], [5.4, 4.0, '#d9b996'], [5.1, 4.0, '#f1eee7'], [5.1, 4.0, '#efe6c8']] },
+  // Telesforo Bravo, acera este, pasos 12-20
+  { a: [337.4, -1459.4], b: [325.0, -1384.8], fondo: 9, casas: [
+    [4.5, 0, B, { fondo: 16, solar: 'coches' }], [12.3, 4.0, '#f1eee7'], [13, 4.0, '#e6d3b8'], [8.1, 4.0, '#f1eee7'], [8.1, 4.0, '#f1eee7'], [7.5, 4.0, '#f1eee7'], [7.5, 4.0, '#f1eee7'], [11.6, 4.0, '#f1eee7'], [8.2, 4.0, '#f1eee7'], [8.2, 4.0, '#f1eee7'], [20.1, 0, B, { fondo: 16, solar: 'coches' }], [4.5, 4.0, '#e4cfc9']] },
+  // Telesforo Bravo, acera oeste, paso 2
+  { a: [346.9, -1573.1], b: [345.6, -1565.4], fondo: 9, casas: [
+    [7.8, 4.0, '#f1eee7']] },
+  // Telesforo Bravo, acera oeste, paso 3
+  { a: [345.6, -1565.4], b: [344.4, -1557.9], fondo: 9, casas: [
+    [7.6, 4.0, '#f1eee7']] },
+  // Telesforo Bravo, acera oeste, pasos 4-7
+  { a: [344.3, -1557.9], b: [337.6, -1516.0], fondo: 9, casas: [
+    [13.6, 4.0, '#f1eee7'], [10.9, 4.0, '#f1eee7'], [10.7, 4.0, '#efe6c8'], [7.2, 4.0, '#f1eee7']] },
+  // Telesforo Bravo, acera oeste, pasos 17-21
+  { a: [319.0, -1400.4], b: [306.7, -1326.9], fondo: 9, casas: [
+    [2.5, 4.0, '#f1eee7'], [2.5, 0, B, { fondo: 16 }], [8.2, 4.0, '#f1eee7'], [8.2, 4.0, '#f1eee7'], [10, 4.0, '#f1eee7'], [10, 4.0, '#f1eee7'], [8.1, 6.6, '#e2c079'], [8.1, 6.6, '#e2c079'], [8.5, 6.6, '#f1eee7'], [8.5, 6.6, '#f1eee7']] },
+  // de Calderón de la Barca, acera sur, paso 1
+  { a: [-108.9, -699.8], b: [-90.8, -708.1], fondo: 9, casas: [
+    [10, 4.0, '#e2c079'], [10, 4.0, '#f1eee7']] },
+  // de Calderón de la Barca, acera sur, paso 2
+  { a: [-79.3, -713.3], b: [-72.5, -716.5], fondo: 9, casas: [
+    [7.5, 6.6, '#f1eee7']] },
+  // de Calderón de la Barca, acera sur, paso 4
+  { a: [-47.8, -718.4], b: [-36.9, -723.4], fondo: 9, casas: [
+    [12, 4.0, '#f1eee7']] },
+  // Menéndez y Pelayo, acera norte, pasos 9-18
+  { a: [40.7, -859.6], b: [167.5, -918.5], fondo: 9, casas: [
+    [9, 4.0, '#f1eee7'], [9, 4.0, '#d9b996'], [8.1, 4.0, '#f1eee7'], [9.9, 4.0, '#f1eee7'], [7.4, 4.0, '#f1eee7'], [8.1, 4.0, '#f1eee7'], [13.9, 4.0, '#efe6c8'], [12.5, 4.0, '#efe6c8'], [7.4, 4.0, '#efe6c8'], [7.4, 4.0, '#efe6c8'], [8.5, 4.0, '#f1eee7'], [8.5, 4.0, '#f1eee7'], [8.5, 4.0, '#f1eee7'], [21.6, 0, B, { fondo: 16 }]] },
+  // Menéndez y Pelayo, acera sur, paso 2
+  { a: [-104.0, -776.1], b: [-97.0, -779.4], fondo: 9, casas: [
+    [7.8, 4.0, '#9d9890']] },
+  // Menéndez y Pelayo, acera sur, pasos 9-18
+  { a: [46.2, -850.1], b: [122.8, -885.7], fondo: 9, casas: [
+    [8.5, 6.6, '#f1eee7'], [8.5, 6.6, '#f1eee7'], [8.1, 4.0, '#f1eee7'], [9.9, 4.0, '#f1eee7'], [7.4, 4.0, '#f1eee7'], [4, 4.0, '#9d9890'], [4, 4.0, '#f1eee7'], [13.9, 4.0, '#9d9890'], [12.5, 6.6, '#f1eee7'], [7.4, 4.0, '#f1eee7'], [7.4, 4.0, '#f1eee7'], [12.7, 4.0, '#d9b996'], [12.7, 0, B, { fondo: 16 }], [4.5, 4.0, '#f1eee7']] },
+  // del Doctor Ramón y Cajal, acera sur, pasos 1-16
+  { a: [114.4, -935.3], b: [23.0, -891.3], fondo: 9, casas: [
+    [4.5, 6.6, '#f1eee7'], [13.9, 4.0, '#f1eee7'], [7.1, 4.0, '#f1eee7'], [10, 4.0, '#f1eee7'], [13.6, 4.0, '#e6d3b8'], [10.3, 4.0, '#f1eee7'], [10.1, 4.0, '#f1eee7'], [10.3, 4.0, '#f1eee7'], [3.5, 4.0, '#f1eee7'], [3.5, 4.0, '#e2c079'], [3.6, 4.0, '#e2c079'], [3.6, 4.0, '#f1eee7'], [7.2, 4.0, '#f1eee7'], [5.2, 4.0, '#f1eee7'], [5.2, 4.0, '#a9abad'], [9.8, 4.0, '#f1eee7'], [7, 6.6, '#f1eee7'], [8.4, 6.6, '#d9b996'], [8.4, 6.6, '#d9b996'], [18.9, 0, B, { fondo: 16 }]] },
+  // del Doctor Ramón y Cajal, acera norte, pasos 1-16
+  { a: [160.4, -966.7], b: [21.0, -899.5], fondo: 9, casas: [
+    [4.5, 4.0, '#f0dd96'], [13.9, 4.0, '#f1eee7'], [7.1, 4.0, '#f1eee7'], [10, 4.0, '#f1eee7'], [13.6, 4.0, '#f1eee7'], [10.3, 4.0, '#f1eee7'], [10.1, 4.0, '#f1eee7'], [5.1, 0, B, { fondo: 16 }], [5.1, 4.0, '#e6d3b8'], [7.1, 4.0, '#f1eee7'], [7.1, 4.0, '#f1eee7'], [7.2, 4.0, '#f1eee7'], [10.3, 4.0, '#f1eee7'], [9.8, 4.0, '#9d9890'], [7, 4.0, '#f1eee7'], [8.4, 4.0, '#f1eee7'], [8.4, 4.0, '#f1eee7'], [8.6, 4.0, '#f1eee7'], [8.6, 4.0, '#f1eee7']] },
+  // de Huelva, acera norte, paso 1
+  { a: [-88.2, -653.7], b: [-63.0, -665.5], fondo: 9, casas: [
+    [9.3, 4.0, '#f1eee7'], [9.3, 4.0, '#f1eee7'], [9.3, 4.0, '#f1eee7']] },
+  // de Huelva, acera norte, paso 2
+  { a: [-63.0, -665.5], b: [-52.1, -670.6], fondo: 9, casas: [
+    [12, 4.0, '#f1eee7']] },
+  // de Huelva, acera sur, paso 4
+  { a: [-16.4, -675.4], b: [-8.1, -679.2], fondo: 9, casas: [
+    [9.2, 6.6, '#a9abad']] },
+  // de Néstor de la Torre, acera norte, paso 2
+  { a: [545.6, -1789.7], b: [557.5, -1787.9], fondo: 9, casas: [
+    [12, 4.0, '#e6d3b8']] },
+  // de Néstor de la Torre, acera norte, paso 4
+  { a: [607.8, -1779.7], b: [620.6, -1777.6], fondo: 9, casas: [
+    [12.9, 4.0, '#f1eee7', { tienda: true }]] },
+  // de Néstor de la Torre, acera sur, pasos 2-4
+  { a: [540.7, -1778.1], b: [621.7, -1765.3], fondo: 9, casas: [
+    [8.3, 4.0, '#f1eee7'], [8.3, 4.0, '#f1eee7'], [8.3, 4.0, '#f1eee7'], [8, 4.0, '#f1eee7'], [8, 4.0, '#f1eee7'], [8, 4.0, '#f1eee7'], [8, 4.0, '#f1eee7'], [12.5, 4.0, '#f1eee7'], [12.5, 4.0, '#e6d3b8']] },
+  // Fasnia, acera sur, paso 8
+  { a: [252.8, -1589.7], b: [270.1, -1587.4], fondo: 9, casas: [
+    [8.7, 4.0, '#e6d3b8'], [8.7, 4.0, '#e6d3b8']] },
+  // Fasnia, acera sur, paso 10
+  { a: [356.8, -1579.0], b: [375.4, -1575.7], fondo: 9, casas: [
+    [9.4, 6.6, '#f0dd96'], [9.4, 6.6, '#f0dd96']] },
+  // Tornajo, acera este, pasos 1-5
+  { a: [375.4, -2034.1], b: [366.3, -1982.3], fondo: 9, casas: [
+    [10.4, 4.0, '#f1eee7'], [8.9, 4.0, '#f1eee7'], [8.9, 4.0, '#f1eee7'], [11.4, 4.0, '#f1eee7'], [5, 4.0, '#f1eee7'], [8, 4.0, '#f1eee7']] },
+  // Tornajo, acera este, paso 6
+  { a: [363.3, -1977.7], b: [360.9, -1964.4], fondo: 9, casas: [
+    [13.5, 4.0, '#f1eee7']] },
+  // Tornajo, acera oeste, pasos 1-6
+  { a: [360.4, -2035.1], b: [348.5, -1967.8], fondo: 9, casas: [
+    [8.7, 4.0, '#f1eee7'], [8.9, 4.0, '#f1eee7'], [8.9, 4.0, '#f1eee7'], [5.7, 4.0, '#d9b996'], [5.7, 4.0, '#f1eee7'], [5, 4.0, '#f1eee7'], [12, 6.6, '#f1eee7'], [13.4, 4.0, '#f1eee7']] },
+  // las Quemadas, acera oeste, pasos 1-2
+  { a: [364.0, -1747.2], b: [371.0, -1785.5], fondo: 9, casas: [
+    [10.5, 6.6, '#f1eee7', { tienda: true }], [10.5, 6.6, '#f1eee7', { tienda: true }], [8.9, 4.0, '#f1eee7'], [8.9, 4.0, '#f1eee7']] },
+  // las Quemadas, acera oeste, paso 13
+  { a: [403.6, -1956.4], b: [406.3, -1970.0], fondo: 9, casas: [
+    [13.9, 4.0, '#f1eee7']] },
+  // las Quemadas, acera oeste, pasos 14-17
+  { a: [407.4, -1975.3], b: [417.4, -2025.4], fondo: 9, casas: [
+    [13.8, 6.6, '#f1eee7'], [9.2, 6.6, '#f1eee7'], [9.2, 6.6, '#f1eee7'], [10.3, 4.0, '#f1eee7'], [8.7, 4.0, '#f1eee7']] },
+  // las Quemadas, acera este, pasos 1-2
+  { a: [385.7, -1751.8], b: [391.7, -1784.7], fondo: 9, casas: [
+    [12.6, 6.6, '#f1eee7'], [10.4, 4.0, '#9d9890'], [10.4, 4.0, '#9d9890']] },
+  // las Quemadas, acera este, pasos 4-6
+  { a: [396.0, -1823.6], b: [400.4, -1847.4], fondo: 9, casas: [
+    [9, 6.6, '#f1eee7'], [9.2, 6.6, '#f1eee7'], [6, 6.6, '#f1eee7']] },
+  // Vizcaya, acera sur, pasos 1-13
+  { a: [612.4, -1061.2], b: [499.8, -1164.7], fondo: 9, casas: [
+    [9.1, 6.6, '#efe6c8'], [9.1, 6.6, '#efe6c8'], [9.1, 6.6, '#efe6c8'], [8.7, 6.6, '#efe6c8'], [8.7, 6.6, '#efe6c8'], [9.3, 6.6, '#efe6c8'], [9.7, 6.6, '#efe6c8'], [5.6, 6.6, '#efe6c8'], [6.9, 6.6, '#efe6c8'], [9.6, 6.6, '#efe6c8'], [5.9, 6.6, '#efe6c8'], [4.5, 6.6, '#efe6c8'], [4.5, 6.6, '#efe6c8'], [4.5, 6.6, '#efe6c8'], [10, 6.6, '#efe6c8'], [10, 6.6, '#efe6c8'], [10, 6.6, '#efe6c8'], [8.9, 4.0, '#9d9890'], [8.9, 4.0, '#9d9890'], [8.9, 4.0, '#9d9890']] },
+  // Vizcaya, acera sur, pasos 15-16
+  { a: [461.1, -1199.9], b: [475.0, -1187.1], fondo: 9, casas: [
+    [9.5, 4.0, '#f1eee7', { tienda: true }], [9.4, 0, B, { fondo: 16 }]] },
+  // Vizcaya, acera sur, pasos 17-19
+  { a: [428.7, -1230.2], b: [409.5, -1248.3], fondo: 9, casas: [
+    [8.2, 6.6, '#f1eee7'], [12.1, 4.0, '#f1eee7', { tienda: true }], [6.2, 4.0, '#f1eee7', { tienda: true }]] },
+  // Vizcaya, acera norte, paso 1
+  { a: [620.2, -1069.3], b: [607.9, -1080.6], fondo: 9, casas: [
+    [8.3, 6.6, '#f1eee7'], [8.3, 6.6, '#f1eee7']] },
+  // Vizcaya, acera norte, pasos 2-7
+  { a: [590.1, -1095.4], b: [560.8, -1122.2], fondo: 9, casas: [
+    [2.6, 6.6, '#e6d3b8'], [2.6, 0, B, { fondo: 16 }], [9.3, 4.0, '#e9b99c'], [9.7, 6.6, '#efe6c8'], [2.8, 6.6, '#f1eee7'], [2.8, 6.6, '#e9b99c'], [6.9, 4.0, '#f1eee7'], [4.5, 4.0, '#9d9890']] },
+  // Vizcaya, acera norte, pasos 8-12
+  { a: [553.6, -1128.9], b: [541.3, -1140.1], fondo: 9, casas: [
+    [4.5, 4.0, '#f1eee7'], [4.5, 4.0, '#f1eee7'], [4.5, 6.6, '#f1eee7'], [4.5, 6.6, '#f1eee7'], [9.6, 0, B, { fondo: 16, solar: 'coches' }]] },
+  // Vizcaya, acera norte, pasos 13-14
+  { a: [518.5, -1162.7], b: [501.8, -1178.1], fondo: 9, casas: [
+    [8.2, 4.0, '#f1eee7'], [8.2, 4.0, '#f1eee7'], [6.4, 0, B, { fondo: 16, solar: 'coches' }]] },
+  // Vizcaya, acera norte, pasos 17-18
+  { a: [439.3, -1234.7], b: [419.8, -1253.0], fondo: 9, casas: [
+    [12.7, 4.0, '#f1eee7'], [7, 4.0, '#f1eee7'], [7, 4.0, '#f1eee7']] },
+  // la Majada, acera este, pasos 2-5
+  { a: [263.5, -2028.1], b: [255.9, -1985.1], fondo: 9, casas: [
+    [9.2, 6.6, '#f1eee7'], [9.2, 6.6, '#f1eee7'], [11.3, 4.0, '#f1eee7'], [8.9, 4.0, '#f1eee7'], [5.1, 4.0, '#f1eee7']] },
+  // la Majada, acera oeste, paso 1
+  { a: [250.8, -2037.2], b: [249.0, -2027.3], fondo: 9, casas: [
+    [10, 4.0, '#f1eee7']] },
+  // la Majada, acera oeste, pasos 2-5
+  { a: [248.3, -2018.0], b: [242.6, -1985.3], fondo: 9, casas: [
+    [5.7, 6.6, '#f1eee7'], [11.3, 6.6, '#f1eee7'], [8.9, 6.6, '#f1eee7'], [7.2, 6.6, '#f1eee7']] },
+  // del Coronel Capaz, acera sur, pasos 2-3
+  { a: [-92.4, -1015.8], b: [-70.2, -1024.7], fondo: 9, casas: [
+    [9.9, 4.0, '#f1eee7'], [14, 4.0, '#f1eee7']] },
+  // De Ángel Ganivet, acera sur, paso 1
+  { a: [139.7, -1059.9], b: [118.5, -1051.4], fondo: 9, casas: [
+    [7.6, 4.0, '#f1eee7', { tienda: true }], [7.6, 4.0, '#f1eee7', { tienda: true }], [7.6, 4.0, '#f1eee7', { tienda: true }]] },
+  // De Ángel Ganivet, acera sur, pasos 2-10
+  { a: [118.4, -1051.7], b: [27.6, -1015.2], fondo: 9, casas: [
+    [8.7, 4.0, '#efe6c8', { tienda: true }], [7.9, 6.6, '#efe6c8'], [7.9, 6.6, '#efe6c8'], [12.3, 4.0, '#e2c079', { tienda: true }], [9.5, 4.0, '#f1eee7'], [12.6, 4.0, '#e6d3b8'], [7.4, 4.0, '#f1eee7'], [7.4, 4.0, '#f1eee7'], [11.6, 4.0, '#f1eee7'], [9.3, 4.0, '#f1eee7'], [4.5, 4.0, '#f1eee7']] },
+  // De Ángel Ganivet, acera sur, paso 12
+  { a: [-42.9, -987.9], b: [-56.7, -982.2], fondo: 9, casas: [
+    [7.5, 6.6, '#f1eee7', { tienda: true }], [7.5, 6.6, '#f1eee7', { tienda: true }]] },
+  // De Ángel Ganivet, acera norte, pasos 1-4
+  { a: [133.9, -1070.3], b: [87.7, -1051.7], fondo: 9, casas: [
+    [6.9, 4.0, '#a9abad'], [6.9, 4.0, '#f1eee7'], [8.1, 4.0, '#f1eee7'], [8.1, 4.0, '#f1eee7'], [7.9, 4.0, '#f1eee7'], [7.9, 4.0, '#f1eee7'], [4.5, 6.6, '#f1eee7', { tienda: true }]] },
+  // De Ángel Ganivet, acera norte, pasos 6-11
+  { a: [81.1, -1049.3], b: [14.5, -1022.5], fondo: 9, casas: [
+    [7.8, 4.0, '#f1eee7'], [7.8, 4.0, '#f1eee7'], [7.8, 4.0, '#f1eee7'], [7.4, 4.0, '#f1eee7'], [7.4, 4.0, '#f1eee7'], [11.6, 6.6, '#d9b996'], [9.3, 4.0, '#f1eee7'], [8.1, 4.0, '#f1eee7'], [8.1, 4.0, '#f1eee7'], [8.1, 4.0, '#f1eee7'], [8.1, 4.0, '#f1eee7'], [4.5, 6.6, '#f1eee7', { tienda: true }]] },
+  // de Honduras, acera norte, paso 3
+  { a: [-94.3, -1140.2], b: [-77.5, -1147.5], fondo: 9, casas: [
+    [9.2, 4.0, '#f1eee7'], [9.2, 4.0, '#f1eee7']] },
+  // de Honduras, acera norte, paso 5
+  { a: [-70.5, -1149.9], b: [-63.9, -1152.8], fondo: 9, casas: [
+    [7.2, 4.0, '#f1eee7']] },
+  // de Juan Sebastián el Cano, acera norte, paso 11
+  { a: [-32.0, -929.6], b: [-26.0, -932.5], fondo: 9, casas: [
+    [6.7, 4.0, '#f1eee7']] },
+  // de Juan Sebastián el Cano, acera sur, paso 11
+  { a: [-27.8, -919.1], b: [-21.1, -922.3], fondo: 9, casas: [
+    [3.7, 4.0, '#f1eee7'], [3.7, 4.0, '#e6d3b8']] },
+  // Garcilaso de la Vega, acera oeste, pasos 2-3
+  { a: [212.1, -970.4], b: [215.7, -991.8], fondo: 9, casas: [
+    [13.8, 4.0, '#e6d3b8'], [7.9, 0, B, { fondo: 16, solar: 'coches' }]] },
+  // Garcilaso de la Vega, acera oeste, pasos 4-8
+  { a: [219.4, -1015.6], b: [227.9, -1069.1], fondo: 9, casas: [
+    [7.3, 0, B, { fondo: 16, solar: 'coches' }], [9.1, 4.0, '#f1eee7'], [9.1, 4.0, '#f1eee7'], [6, 4.0, '#efe6c8'], [6, 4.0, '#a9abad'], [4.5, 4.0, '#9d9890'], [7.1, 4.0, '#9d9890'], [7.1, 4.0, '#f1eee7']] },
+  // Garcilaso de la Vega, acera oeste, pasos 9-13
+  { a: [228.0, -1069.6], b: [234.1, -1110.5], fondo: 9, casas: [
+    [11.8, 4.0, '#f1eee7'], [8.7, 4.0, '#f1eee7'], [8.2, 4.0, '#f1eee7'], [8, 4.0, '#f1eee7'], [4.8, 4.0, '#9d9890']] },
+  // Garcilaso de la Vega, acera oeste, paso 14
+  { a: [234.8, -1111.0], b: [236.4, -1121.6], fondo: 9, casas: [
+    [10.7, 4.0, '#f1eee7']] },
+  // Garcilaso de la Vega, acera este, paso 1
+  { a: [218.1, -942.8], b: [222.4, -969.1], fondo: 9, casas: [
+    [13.3, 6.6, '#f1eee7'], [13.3, 4.0, '#f1eee7']] },
+  // Garcilaso de la Vega, acera este, pasos 2-3
+  { a: [223.9, -977.6], b: [226.0, -990.5], fondo: 9, casas: [
+    [2.4, 4.0, '#f1eee7'], [2.4, 0, B, { fondo: 16 }], [8.3, 4.0, '#f1eee7']] },
+  // Garcilaso de la Vega, acera este, pasos 4-5
+  { a: [230.0, -1015.4], b: [233.0, -1033.4], fondo: 9, casas: [
+    [5.8, 4.0, '#f1eee7'], [12.5, 4.0, '#f1eee7']] },
+  // Garcilaso de la Vega, acera este, pasos 6-14
+  { a: [234.5, -1041.9], b: [245.7, -1117.1], fondo: 9, casas: [
+    [9.2, 6.6, '#efe6c8'], [4.5, 4.0, '#efe6c8'], [6.6, 4.0, '#9d9890'], [6.6, 4.0, '#efe6c8'], [13.4, 4.0, '#f1eee7'], [8.7, 4.0, '#f1eee7'], [8.2, 4.0, '#f1eee7'], [8, 4.0, '#f1eee7'], [8.5, 4.0, '#f1eee7'], [4.5, 4.0, '#f1eee7']] },
+  // de Cádiz, acera oeste, paso 9
+  { a: [368.9, -951.0], b: [372.1, -971.4], fondo: 9, casas: [
+    [10.3, 4.0, '#a9abad', { tienda: true }], [10.3, 4.0, '#a9abad', { tienda: true }]] },
+  // de Valladolid, acera este, pasos 1-2
+  { a: [479.4, -911.5], b: [467.7, -888.8], fondo: 9, casas: [
+    [8.3, 4.0, '#9d9890'], [8.3, 4.0, '#f1eee7'], [8.9, 4.0, '#f1eee7']] },
+  // de Valladolid, acera este, paso 3
+  { a: [461.0, -875.9], b: [458.7, -871.4], fondo: 9, casas: [
+    [5.1, 4.0, '#a9abad']] },
+  // de Valladolid, acera este, pasos 4-6
+  { a: [458.5, -871.5], b: [445.3, -845.7], fondo: 9, casas: [
+    [7.5, 4.0, '#f1eee7'], [7.4, 4.0, '#f1eee7'], [7, 4.0, '#f1eee7'], [7, 4.0, '#f1eee7']] },
+  // de Valladolid, acera este, pasos 8-9
+  { a: [430.8, -816.9], b: [425.3, -806.3], fondo: 9, casas: [
+    [6.1, 6.6, '#efe6c8'], [5.8, 6.6, '#efe6c8']] },
+  // de Valladolid, acera este, paso 10
+  { a: [425.2, -806.3], b: [419.8, -795.7], fondo: 9, casas: [
+    [11.9, 6.6, '#efe6c8']] },
+  // de Valladolid, acera este, paso 11
+  { a: [419.8, -795.7], b: [411.2, -779.0], fondo: 9, casas: [
+    [9.4, 6.6, '#efe6c8'], [9.4, 6.6, '#efe6c8']] },
+  // de Valladolid, acera oeste, pasos 1-2
+  { a: [464.3, -921.5], b: [452.7, -898.8], fondo: 9, casas: [
+    [9.3, 4.0, '#f1eee7'], [9.3, 4.0, '#f1eee7'], [6.9, 4.0, '#f1eee7']] },
+  // de Valladolid, acera oeste, pasos 4-8
+  { a: [448.1, -874.7], b: [420.4, -820.8], fondo: 9, casas: [
+    [5.7, 4.0, '#f1eee7'], [7.4, 4.0, '#e6d3b8'], [10.7, 4.0, '#e6d3b8'], [11, 6.6, '#f1eee7'], [11, 6.6, '#f1eee7'], [15, 0, B, { fondo: 16 }]] },
+  // de Valladolid, acera oeste, paso 12
+  { a: [426.2, -832.7], b: [420.1, -820.9], fondo: 9, casas: [
+    [13.3, 0, B, { fondo: 16 }]] },
+  // Pablo Picasso, acera sur, paso 1
+  { a: [256.0, -1114.6], b: [247.0, -1117.8], fondo: 9, casas: [
+    [9.5, 4.0, '#f1eee7']] },
+  // Pablo Picasso, acera sur, paso 3
+  { a: [225.1, -1125.0], b: [213.6, -1128.6], fondo: 9, casas: [
+    [12, 4.0, '#f1eee7']] },
+  // de San Juan de la Cruz, acera este, pasos 2-6
+  { a: [194.2, -1213.7], b: [207.6, -1289.6], fondo: 9, casas: [
+    [10.8, 4.0, '#f1eee7'], [7.6, 4.0, '#f1eee7'], [7.6, 4.0, '#f1eee7'], [8.9, 4.0, '#f1eee7'], [8.9, 4.0, '#f1eee7'], [8.9, 4.0, '#9d9890'], [8.9, 4.0, '#9d9890'], [7.9, 4.0, '#f1eee7'], [7.9, 4.0, '#f1eee7']] },
+  // Cervantes, acera norte, paso 1
+  { a: [403.9, -1503.5], b: [390.8, -1505.7], fondo: 9, casas: [
+    [13.3, 4.0, '#f1eee7']] },
+  // de Francisco Matallana Cabrera, acera sur, paso 1
+  { a: [146.6, -1978.8], b: [141.6, -1974.5], fondo: 9, casas: [
+    [6.7, 6.6, '#f1eee7', { tienda: true }]] },
+  // Guigua, acera norte, paso 2
+  { a: [-13.9, -1551.4], b: [-4.9, -1549.8], fondo: 9, casas: [
+    [9.2, 6.6, '#f1eee7']] },
+  // Guatisea, acera sur, paso 2
+  { a: [101.4, -1615.9], b: [88.6, -1618.2], fondo: 9, casas: [
+    [13, 4.0, '#9d9890']] },
+  // Guatisea, acera norte, paso 6
+  { a: [64.0, -1645.8], b: [42.1, -1650.1], fondo: 9, casas: [
+    [11.1, 6.6, '#efe6c8'], [11.1, 6.6, '#efe6c8']] },
 ];
 
 // (Version 186) naves y bloques que son un solo edificio (Naos, el polígono, Crispín Corujo): se pinta entero, sin
@@ -2394,6 +2675,11 @@ const ROTULOS = [
   ['Herbania', -3914.0, 322.8, 0.992, -0.128, 'gen'],  // el Caidero, paso 4
   ['Lidl', -4048.3, 337.4, -0.895, -0.446, 'super'],  // de la Hoya, paso 9
   ['Mercadona', -4113.3, 349.3, 0.896, 0.444, 'super'],  // de la Hoya, paso 11
+  // (Version 190) los que se leen en las fotos nuevas de Altavista
+  ['Centro de Formación Educo', 133.3, -1057.3, -0.373, -0.928, 'gen'],  // De Ángel Ganivet, paso 1
+  ['Decoraciones Sigut', 117.6, -1051.4, -0.373, -0.928, 'retail'],  // De Ángel Ganivet, paso 2
+  ['Suelos y Saunas Lanzarote', 369.9, -957.4, 0.988, 0.155, 'retail'],  // de Cádiz, paso 9
+  ['Logar', 434.0, -847.3, 0.890, 0.456, 'gen'],  // de Valladolid, paso 7
 ];
 
 const llano = s => String(s == null ? '' : s).normalize('NFD').replace(/[^a-zA-Z0-9]/g, '').toLowerCase();

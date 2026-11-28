@@ -43,7 +43,7 @@ const CALLES = {
   'Fernando Díaz Cutilla': 2, 'Pescante': 2, 'Tanza': 2, 'Bote': 2, 'Quilla': 2,
   // Altavista
   'Bilbao': 2, 'Muyay': 1, 'Andalucía': 1, 'Chafaris': 1, 'Salvador': 1, 'Arcipreste de Hita': 1, 'Marqués de Santillana': 1,
-  'Telesforo Bravo': 1, 'Calderón de la Barca': 1, 'Menéndez y Pelayo': 1, 'Doctor Ramón y Cajal': 1, 'Huelva': 1,
+  'Telesforo Bravo': 1, 'Calderón de la Barca': 1, 'Menéndez y Pelayo': 1, 'Ramón y Cajal': 1, 'Huelva': 1,
   'Néstor de la Torre': 1, 'Fasnia': 1, 'Tornajo': 1, 'Vizcaya': 2, 'Majada': 2, 'Leopoldo Von Buch': 1, 'Coronel Capaz': 1,
   'Ángel Ganivet': 1, 'Honduras': 1, 'Régulo': 1, 'Juan Sebastián el Cano': 2, 'Garcilaso de la Vega': 1, 'Cádiz': 1,
   'Valladolid': 1, 'Málaga': 1, 'Pablo Picasso': 1,

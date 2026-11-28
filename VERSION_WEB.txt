@@ -3014,3 +3014,34 @@ Version 189 - Las calles estrechas con foto, ensanchadas a 5,75 m para que quepa
 - Sin comprobar: calle por calle (se vieron 6 de las ensanchadas); que las fachadas dibujadas sigan en su casa en
   los 84 tramos movidos (se hizo por cuenta, no se miro una a una); las esquinas donde una fila retranqueada se
   junta con otra que no; de noche; en el movil; la velocidad al jugar.
+
+Version 190 - Altavista, tercera tanda: 93 tramos, 398 casas y 17 solares de las fotos nuevas (28/11/2026)
+- Lo pidio Jose Manuel el 28/11/2026: «Si, ensanchalas y luego Altavista».
+- Material: PC de CASA, Downloads\recursos lava game 2026-11-25 web casa fachadas\altavista, como estaba el 28/11/2026
+  a las 22:39: 42 calles y 379 pasos con coordenada (la cola seguia capturando; el plan de ese barrio son 76 calles).
+  Tres fotos por paso y altavista.csv. Solo se miran. Hecho en el PC de Arrecife.
+- Como se hizo: se volco el mapa de la Version 189 (con las calles ya ensanchadas) y se cruzaron los pasos. 321 fotos
+  de lado dan a casas que seguian genericas, en 31 calles; se montaron 17 hojas en el PC de casa y se vieron todas.
+  No se encontraron en el mapa Temisas, Dos y un paso de la Circunvalacion. Ramon y Cajal viene en el mapa sin
+  «Doctor»: corregido tambien en la lista de coches aparcados (aparcadosFotos.js).
+- Hecho (src/barrios/compartido/fachadasCasa.js, seccion nueva al final de ACERAS): 93 tramos con 398 casas y 17
+  solares. Andalucia (las casas terreras blancas y los bloques crema y amarillo del principio), Ramon y Cajal entera
+  por los dos lados, Menendez y Pelayo, Telesforo Bravo, Garcilaso de la Vega, Vizcaya (la fila de duplex crema con
+  muro blanco y las terreras de enfrente), Angel Ganivet, Valladolid, Tornajo, Las Quemadas, La Majada, Arcipreste
+  de Hita, El Salvador, San Juan de la Cruz, Nestor de la Torre, Pablo Picasso y trozos sueltos de otras 13.
+  * 6 de los solares van como explanada con coches (solar: 'coches'), porque asi salen en la foto: Telesforo Bravo,
+    Garcilaso de la Vega y Vizcaya.
+  * 11 fotos no se pusieron: la fachada del mapa quedaba a mas de 14 m del paso (hueco delante).
+- Fachadas dibujadas (src/fachadasDibujadas/calles/altavista_patron_1.js y _2.js, 398 casas): OJO, por patron, NO
+  casa a casa. De la foto salen el color, las plantas y si el bajo es tienda; puertas, ventanas, garajes y zocalo
+  van con el patron del barrio (casa terrera con garaje, carpinteria verde o marron).
+- Rotulos (lista ROTULOS del mismo archivo): Centro de Formacion Educo y Decoraciones Sigut (Angel Ganivet), Suelos
+  y Saunas Lanzarote (Cadiz) y Logar (Valladolid). Vistos y no puestos por no leerse el nombre entero: una ludoteca
+  (El Salvador) y una floristeria (Francisco Matallana Cabrera).
+- Comprobado: compila; tres cargas en el PC de Arrecife sin errores (dos de mas: las dos primeras tandas de fotos
+  salieron con la camara dentro de la casa de enfrente o en una azotea y hubo que repetirlas); 835 tramos en
+  fachadasCasa, 89 rotulos de la lista en el mapa; 12 fotos a pie de calle (Angel Ganivet, Garcilaso de la Vega,
+  Menendez y Pelayo, Telesforo Bravo, Tornajo, Vizcaya, Andalucia, Valladolid, Ramon y Cajal, Las Quemadas): filas
+  de casas con su fachada dibujada, aceras libres y coches aparcados.
+- Sin comprobar: cada casa contra su foto; los 17 solares uno a uno; de noche; en el movil; la velocidad al jugar.
+- Falta de Altavista: las calles que la cola aun no habia capturado (34 de 76).
