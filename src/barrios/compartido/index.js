@@ -46,6 +46,7 @@ import { buildContenedoresHospital } from '../../contenedoresHospital.js';
 import { tuneRamblaMuroNorte, buildRamblaMuroNorte } from '../../ramblaMuroNorte.js';
 import { tuneFachadasCasa } from './fachadasCasa.js';
 import { tuneSolares, buildSolares } from '../../solares.js';
+import { tuneAparcadosFotos } from '../../aparcadosFotos.js';
 
 export const BARRIO = {
   id: 'compartido',
@@ -98,6 +99,8 @@ export function prepararMapa(map) {
   // (Version 187) los solares que han ido dejando las aceras de todos los barrios: qué es cada uno (tapia, murete,
   // abierto o con coches). Lo último de todo: necesita el mapa ya terminado
   tuneSolares(map);
+  // (Version 188) las calles donde las fotos de frente enseñan coches aparcados en línea (los pone parked.js)
+  tuneAparcadosFotos(map);
 }
 
 /**

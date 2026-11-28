@@ -2937,3 +2937,53 @@ Version 187 - Playa Honda con las fotos de lado (alturas, colores y 299 muros de
   Negras), Roca / Comercial Fuelanza (Pared del Canto), Herbania (El Caidero), Lidl y Mercadona (La Hoya), una nave
   de aluminios (Hoya Grande).
 - No hecho de la carpeta: Altavista (la cola seguia capturando el 28/11/2026); los detalles de las carreteras.
+
+Version 188 - Carreteras: coches aparcados en linea en las calles estrechas de las fotos (18 km), y 56 rotulos de negocios vistos en las capturas (28/11/2026)
+- Lo pidio Jose Manuel el 28/11/2026: «Carreteras y luego los rotulos». No dijo que detalles de las carreteras; se
+  miraron las fotos de frente para ver que le falta al juego.
+- Material: PC de CASA, Downloads\recursos lava game 2026-11-25 web casa fachadas (argana_baja, valterra, el_charco,
+  lomo, playa_honda y altavista). Una foto de frente por calle, la del paso de en medio: 223 calles en 14 hojas
+  montadas en el PC de casa. Solo se miran. Hecho en el PC de Arrecife.
+- Lo que ensenan: en casi todas las calles de casas hay coches aparcados en linea junto al bordillo, a un lado o a
+  los dos (en Playa Honda, con las plazas pintadas). El juego solo aparcaba en las calles de 7,6 m o mas y a un
+  lado, asi que las calles de casas salian vacias.
+- Hecho (src/aparcadosFotos.js, nuevo, y src/parked.js): lista de 174 calles con 1 o 2 lados de coches;
+  tuneAparcadosFotos(map) apunta r.aparca en sus tramos (395 tramos de 173 calles; no se encontro Doctor Ramon y
+  Cajal) y parked.js lo usa: en las calles estrechas aparca solo si la calle es de sentido unico (el trafico va por
+  el centro y pasa) y mide al menos 5,6 m; a los dos lados, solo con 7,4 m o mas. Donde hay foto los coches van mas
+  juntos (hueco cada 7,5 m, 7 de cada 10 ocupados). Salen 127 tramos estrechos nuevos con coches, 18,2 km, en 87
+  calles. En el PC se ven a la vez 22 coches aparcados en vez de 14 (en el movil siguen siendo 8).
+- OJO, lo que NO se pudo: 182 tramos de las calles con foto se quedan sin coches porque en el juego miden menos de
+  5,6 m (ajusteCalles las estrecha hasta lo que dejan las fachadas: Perez Galdos, Tarragona, Jacinto Borges y
+  Fuerteventura estan en 3,6 m) o son de doble sentido con menos de 7,6 m (Extremadura). En la calle de verdad
+  caben; en el juego no sin que el trafico los atraviese.
+- A ojo: de que lado aparcan en las de un lado y cuantos coches hay.
+- Visto en las fotos de frente y NO hecho: contenedores de basura en la calzada, rayas amarillas de bordillo,
+  aceras de loseta roja (Valterra, El Charco y el poligono), el seto de la mediana de Mastil, el carril bici rojo
+  de la Avenida de Naos, el aparcamiento en bateria de Oceano Pacifico, Chalana y Piedras Negras, y los solares de
+  tierra donde se aparca (Isaac Viera, Hernan Cortes, Sarambeque).
+- Rotulos (src/barrios/compartido/fachadasCasa.js, lista ROTULOS): 60 nombres leidos en las fotos de las Versiones
+  186 y 187, cada uno en el punto de fachada del paso donde se ve; el juego pone 56 (4 ya estaban cerca con el mismo
+  nombre). Argana Baja: Mecanico Pepe, Bar Cafeteria Pool Tigoten, Talleres Prado. Valterra: Ca'Mario, Fisiovital,
+  Cafeteria El Papeo, Luxury Beauty, Vehiculos de Ocasion Km.0, Vargas Servicios Graficos, Clinica Dental M. Dolores
+  Jordan Sales, Mi Nino, Colchones Dakota, AHL Informatica, Minimarket Dulceria Yensi. El Charco: Flora,
+  Confecciones Santiago, Allianz, Inmobiliaria Arrecife, Movistar, Galdos Bar, Siemens Maquinaria, Floristeria Los
+  Veroles, Efimera, Fruteria El Lomo, Timanfaya Food, Escuela Insular de Piraguismo. El Lomo y el poligono: Duque
+  Hermanos, IFPP Maritimo Pesquero de Canarias, Flex, Quimiventura, STV Servicio Tecnico, Sothys, Luckia, Tribike,
+  Cash Unide (dos), Hacker Cocinas, Persianas Lanzarote, Wurth, Lagrima Malvasia, BigMat, Nortysur Hogar, Keidea,
+  Bazar Dulceria Como Tu, Murga Los Desahuciados, Sinduarte, M Sails, Congelados San Gines. Playa Honda: Focan,
+  Guacimeta Pizza, San Borondon Cafe, Piko Riko, Farmacia Playa Honda, Restaurante Chino Singapur, Orvecame, Roca,
+  Comercial Fuelanza, Herbania, Lidl, Mercadona.
+  * Solo el nombre: sin telefono ni horario. El sitio a lo largo de la calle es aproximado (la coordenada del paso
+    baila unos metros).
+  * No puestos: los que no tienen nombre propio legible (un bar de tapas y una inmobiliaria de Valterra, un
+    herbolario, un bazar, una lavanderia, una nave de aluminios), los que iban rotulados en un camion y no en un
+    local (Logistica Integral Pedrin, Diversos Canarias, Furgolanz), la sede de un partido, Chacon de Velacho (sin
+    paso apuntado) y los pendientes de antes (El Gorro Blanco, Todocolor, Clean and Detail, el BBVA de junto a
+    Boanva): falta saber la calle o el numero.
+- Comprobado: compila; una carga en el PC de Arrecife sin errores (37 s hasta el boton); 395 tramos marcados, 213
+  que cumplen, 4.517 huecos de aparcamiento en toda la ciudad; 85 rotulos de esta lista en el mapa; 4 fotos de
+  calles con coches y 8 de rotulos (se leen BigMat, El Papeo, Farmacia Playa Honda, Guacimeta Pizza, Orvecame).
+- Sin comprobar: que el trafico no roce a los aparcados en las calles de 5,6 a 6 m (por cuenta caben, con 15 cm de
+  margen); conducir por ellas (queda un carril de unos 3,7 m); cada rotulo contra su foto; de noche; en el movil;
+  la velocidad al jugar (12 cuadros por segundo en la maquina de pruebas, igual que en la 187).

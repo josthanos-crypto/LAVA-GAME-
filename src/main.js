@@ -258,7 +258,7 @@ async function init() {
   player.roofs = new Roofs(map.buildings);
   const traffic = new Traffic(scene, map.roads, { count: isTouchDevice() ? 26 : 44 });
   // coches aparcados por las calles (se pueden robar); en el móvil, menos
-  const parked = new ParkedCars(scene, map, { max: touch ? 8 : 14, colliders });
+  const parked = new ParkedCars(scene, map, { max: touch ? 8 : 22, colliders });
   // gente por la calle (en el móvil, la mitad)
   // un 20% menos de gente (lo pidio Jose Manuel) y, en el PC, con el detalle alto
   const peds = new Peds(scene, map.roads, { count: touch ? 51 : 120, detail: touch ? 1 : 2 });

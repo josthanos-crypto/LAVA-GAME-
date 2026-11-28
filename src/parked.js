@@ -34,8 +34,15 @@ export class ParkedCars {
       // solo calles normales con sitio para que pase el tráfico al lado
       // aparcar correctamente: en linea junto al bordillo, dentro de la calzada; solo
       // en calles con anchura para que el trafico pase al lado (antes iban medio subidos a la acera)
-      if (r.ped || r.major || r.noParking || r.p.length < 2 || r.w < 7.6) return;
-      const side = hash(ri * 7.3) < 0.5 ? 1 : -1;
+      if (r.ped || r.major || r.noParking || r.p.length < 2) return;
+      // (Version 188) las calles con foto (aparcadosFotos.js: r.aparca = 1 o 2 lados). Si es estrecha, solo cuando es
+      // de sentido unico y mide al menos 5,6 m: el trafico va por el centro y pasa junto a los aparcados. Los dos
+      // lados, solo con 7,4 m o mas. Con foto, los coches van mas juntos y hay mas huecos ocupados
+      const foto = r.aparca || 0;
+      if (r.w < 7.6 && !(foto && r.ow && r.w >= 5.6)) return;
+      const lado0 = hash(ri * 7.3) < 0.5 ? 1 : -1;
+      const paso = foto ? 7.5 : STEP, ocupa = foto ? 0.7 : 0.42;
+      for (const side of (foto === 2 && r.w >= 7.4 ? [lado0, -lado0] : [lado0])) {
       let total = 0;
       for (let i = 1; i < r.p.length; i++) total += Math.hypot(r.p[i][0] - r.p[i - 1][0], r.p[i][1] - r.p[i - 1][1]);
       let acc = 0, next = 11;
@@ -50,8 +57,8 @@ export class ParkedCars {
           const x = ax + (bx - ax) * t + uz * off * side;
           const z = az + (bz - az) * t - ux * off * side;
           id++;
-          next += STEP;
-          if (hash(id * 3.1) > 0.42) continue;
+          next += paso;
+          if (hash(id * 3.1) > ocupa) continue;
           if (avoid.some(([qx, qz]) => (qx - x) ** 2 + (qz - z) ** 2 < 49)) continue;
           const { type, color } = pickModel(hash(id * 5.7), hash(id * 9.1));
           if (type === 'taxi') continue;
@@ -69,6 +76,7 @@ export class ParkedCars {
           this.grid.get(k).push(spot);
         }
         acc += len;
+      }
       }
     });
     // las plazas de la calle, pintadas en el asfalto (la raya de fuera y las dos de los extremos)

@@ -2332,6 +2332,68 @@ const ROTULOS = [
   ['Proyecto ARO', -582.2, -346.0, -0.736, -0.677, 'gen'],  // de Santander, paso 5
   ['Quirónprevención', -813.3, -239.2, -0.992, -0.123, 'gen'],  // de Venezuela, paso 7
   ['Gimnasio Pabellón Municipal de Titerroy', -502.2, -683.1, 0.827, -0.563, 'gen'],  // Monseñor Óscar Romero, paso 2
+  // (Version 188) los negocios que se leen en las fotos de Argana Baja, Valterra, El Charco, El Lomo y Playa Honda
+  // (las de las Versiones 186 y 187). José Manuel dijo «luego los rótulos» el 28-11-2026
+  ['Mecánico Pepe', -1845.5, -976.6, 0.144, 0.990, 'gen'],  // los Ancones, paso 4
+  ['Bar Cafetería Pool Tigoten', -1647.9, -699.8, 0.815, -0.579, 'food'],  // Taro, paso 16
+  ['Talleres Prado', -1833.8, -1399.3, 0.707, 0.707, 'gen'],  // de Crispín Corujo, paso 5
+  ['Ca’Mario', 326.1, -246.2, 0.929, -0.370, 'food'],  // de Tarragona, paso 1
+  ['Fisiovital', 282.2, -356.2, 0.930, -0.367, 'gen'],  // de Tarragona, paso 6
+  ['Cafetería El Papeo', 237.2, -476.7, 0.932, -0.363, 'food'],  // de Tarragona, paso 11
+  ['Luxury Beauty', 313.3, -303.8, -0.936, 0.353, 'gen'],  // de Tarragona, paso 3
+  ['Vehículos de Ocasión Km.0', 302.1, -386.0, -0.932, 0.363, 'gen'],  // de Tarragona, paso 7
+  ['Vargas Servicios Gráficos', 336.9, -190.8, 0.419, -0.908, 'gen'],  // del Ingeniero Paz Peraza, paso 1
+  ['Clínica Dental M. Dolores Jordán Sales', 71.5, -321.3, -0.553, 0.834, 'gen'],  // de Vicente Vilas González, paso 7
+  ['Mi Niño', 331.3, -437.4, 0.949, 0.316, 'retail'],  // de Barcelona, paso 2
+  ['Colchones Dakota', -249.7, -410.8, -0.679, 0.734, 'retail'],  // del Puerto Rico, paso 1
+  ['AHL Informática', -249.3, -386.5, 0.507, -0.862, 'tech'],  // del Puerto Rico, paso 3
+  ['Minimarket Dulcería Yensi', 566.8, -387.6, 0.873, 0.488, 'super'],  // de Francisco Fernández Bethencourt, paso 8
+  ['Flora', 321.8, -74.0, 0.294, 0.956, 'retail'],  // la Palma, paso 11
+  ['Confecciones Santiago', 93.9, -25.6, 0.408, 0.913, 'retail'],  // de Pérez Galdós, paso 1
+  ['Allianz', 198.1, -84.9, 0.509, 0.861, 'bank'],  // de Pérez Galdós, paso 10
+  ['Inmobiliaria Arrecife', 205.6, -89.5, 0.509, 0.861, 'gen'],  // de Pérez Galdós, paso 11
+  ['Movistar', 231.0, -105.3, 0.532, 0.847, 'tech'],  // de Pérez Galdós, paso 14
+  ['Galdós Bar', 137.2, -37.8, -0.509, -0.861, 'food'],  // de Pérez Galdós, paso 4
+  ['Siemens Maquinaria', 217.7, -87.0, -0.533, -0.846, 'gen'],  // de Pérez Galdós, paso 12
+  ['Floristería Los Veroles', 235.4, -98.3, -0.532, -0.847, 'retail'],  // de Pérez Galdós, paso 14
+  ['Efímera', 269.2, -127.8, -0.802, -0.597, 'retail'],  // de Pérez Galdós, paso 18
+  ['Frutería El Lomo', 151.4, -119.4, 0.160, 0.987, 'food'],  // de Cataluña, paso 2
+  ['Timanfaya Food', 201.9, -116.6, -0.165, -0.986, 'food'],  // de Cataluña, paso 9
+  ['Escuela Insular de Piragüismo', 489.6, 61.2, -0.107, 0.994, 'gen'],  // la Coruña, paso 2
+  ['Duque Hermanos', 869.8, -204.7, 0.798, 0.603, 'gen'],  // Avenida de Naos, paso 14
+  ['IFPP Marítimo Pesquero de Canarias', 806.3, -113.9, -0.610, -0.792, 'gen'],  // Avenida de Naos, paso 7
+  ['Flex', 1504.6, -1368.7, -0.735, 0.678, 'retail'],  // Oceano Glaciar Artico, paso 2
+  ['Quimiventura', 1431.6, -1410.7, 0.678, 0.735, 'gen'],  // Océano Índico, paso 2
+  ['STV Servicio Técnico', 1415.9, -1394.7, 0.678, 0.735, 'gen'],  // Océano Índico, paso 4
+  ['Sothys', 1349.4, -1186.5, -0.453, -0.891, 'retail'],  // Océano Atlantico, paso 13
+  ['Luckia', 555.3, -717.6, -0.404, 0.915, 'gen'],  // de Palencia, paso 15
+  ['Tribike', 315.0, -789.2, 0.271, -0.962, 'retail'],  // de Palencia, paso 3
+  ['Cash Unide', 1194.7, -1162.6, 0.899, -0.439, 'super'],  // Océano Pacifico, paso 1
+  ['Hacker Cocinas', 1214.8, -1190.0, -0.908, 0.418, 'retail'],  // Océano Pacifico, paso 2
+  ['Persianas Lanzarote', 1485.4, -1281.1, -0.690, -0.724, 'gen'],  // Carretera de los Marmoles, paso 14
+  ['Würth', 1489.0, -1284.5, -0.690, -0.724, 'retail'],  // Carretera de los Marmoles, paso 14
+  ['Lágrima Malvasía', 1353.4, -1188.4, -0.434, -0.901, 'food'],  // Carretera de los Marmoles, paso 22
+  ['BigMat', 1317.4, -1212.1, 0.434, 0.901, 'retail'],  // Carretera de los Marmoles, paso 23
+  ['Nortysur Hogar', 1261.0, -1186.2, 0.429, 0.903, 'retail'],  // Carretera de los Marmoles, paso 26
+  ['Cash Unide', 1191.0, -1154.6, 0.429, 0.903, 'super'],  // Carretera de los Marmoles, paso 30
+  ['Keidea', 1173.5, -1146.9, 0.429, 0.903, 'retail'],  // Carretera de los Marmoles, paso 31
+  ['Bazar Dulcería Como Tú', 542.2, -878.3, 0.888, 0.460, 'retail'],  // de Zamora, paso 2
+  ['Murga Los Desahuciados', 595.6, -749.3, 0.869, 0.494, 'gen'],  // del León, paso 8
+  ['Sinduarte', 891.8, -269.8, 0.775, 0.632, 'gen'],  // de Agustín de la Hoz Betancort, paso 2
+  ['M Sails', 585.3, -242.2, 0.869, 0.495, 'gen'],  // el Claudiano, paso 1
+  ['Congelados San Ginés', 1582.7, -1248.5, 0.557, 0.830, 'food'],  // de los Hermanos Aguilar Sánchez, paso 2
+  ['Focan', -4593.8, 1217.5, 1.000, -0.015, 'gen'],  // Mástil, paso 1
+  ['Guacimeta Pizza', -4570.7, 1226.0, -1.000, 0.018, 'food'],  // Mástil, paso 5
+  ['San Borondón Café', -3969.8, 1014.4, -0.118, -0.993, 'food'],  // de San Borondon, paso 3
+  ['Piko Riko', -3989.2, 1015.8, -0.118, -0.993, 'food'],  // de San Borondon, paso 4
+  ['Farmacia Playa Honda', -4027.1, 1023.2, -0.144, -0.990, 'pharma'],  // de San Borondon, paso 6
+  ['Restaurante Chino Singapur', -4111.7, 1035.5, -0.126, -0.992, 'food'],  // de San Borondon, paso 32
+  ['Orvecame', -4464.6, 572.8, 0.999, 0.034, 'retail'],  // Pared del Canto, paso 1
+  ['Roca', -4451.3, 551.0, -1.000, -0.028, 'retail'],  // Pared del Canto, paso 2
+  ['Comercial Fuelanza', -4449.9, 511.1, -1.000, -0.028, 'retail'],  // Pared del Canto, paso 4
+  ['Herbania', -3914.0, 322.8, 0.992, -0.128, 'gen'],  // el Caidero, paso 4
+  ['Lidl', -4048.3, 337.4, -0.895, -0.446, 'super'],  // de la Hoya, paso 9
+  ['Mercadona', -4113.3, 349.3, 0.896, 0.444, 'super'],  // de la Hoya, paso 11
 ];
 
 const llano = s => String(s == null ? '' : s).normalize('NFD').replace(/[^a-zA-Z0-9]/g, '').toLowerCase();
