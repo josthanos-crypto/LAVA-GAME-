@@ -2811,3 +2811,75 @@ Version 185 - Jose con su sudadera azul y todos los personajes con aspecto de di
 - Sin comprobar: de noche, en movil, la gente de la calle de cerca y la cara de Jose parecida a su dibujo (la cara sigue
   siendo la de siempre; el pelo, la ropa y el color de piel si cambian). No lleva el cigarrillo del dibujo.
 - Archivos: src/humanParts.js, src/humanModel.js, src/andares.js, src/character.js, src/customizer.js.
+
+Version 186 - Argana Baja, Valterra, El Charco y El Lomo: 296 tramos, unas 790 casas y 28 naves, de las capturas de fachadas de casa (28/11/2026)
+- Lo pidio Jose Manuel el 28/11/2026: analizar la carpeta de fachadas del PC de casa, decir lo que no esta hecho y
+  meterlo en el juego (fachadas, carreteras y solares).
+- Material: PC de CASA, Downloads\recursos lava game 2026-11-25 web casa fachadas (la copia sin «Lava Game» delante,
+  la que sigue llenando la cola; hojas cerradas tambien en Downloads\lava game ENTREGAS 2026-11-27). Barrios nuevos
+  respecto a lo ya usado: argana_baja (47 calles con coordenada), valterra (37), el_charco (34), lomo (31),
+  playa_honda (95) y 10 calles mas de altavista. Tres fotos por paso y su CSV. Solo se miran.
+- Como se hizo (hecho en el PC de Arrecife): se volco el mapa de la Version 185 (10.126 edificios en la zona) y se
+  cruzaron los 2.006 pasos. Dan a algo todavia generico 1.746 fotos. De Argana Baja, Valterra, El Charco y El Lomo
+  son 855 fotos en 112 calles: se montaron 45 hojas en el PC de casa, se vieron todas y se apunto casa por casa
+  color, plantas, tienda o solar.
+- Hecho (src/barrios/compartido/fachadasCasa.js, secciones nuevas al final de ACERAS, no cambia nada de lo anterior):
+  * Argana Baja, 32 tramos (lo que quedaba suelto despues de la Version 173: Isaac Viera, Salazones, Taro, Los
+    Ancones, Islote de Fermina, Islote del Quemado, Eduardo Martinon...).
+  * Valterra, 117 tramos: las casas blancas de una planta con carpinteria verde de Adolfo Topham, Francisco
+    Fernandez Bethencourt, Benito Perez Armas, El Malacabado, El Indio y La Sotileza, y las de Tarragona, La Rosa,
+    Velazquez, Extremadura, Cordoba, Neptuno, Apolo, Oviedo...
+  * El Charco (el casco viejo al norte del Charco), 100 tramos: La Palma, Perez Galdos, Sarambeque, Carenero,
+    Fuerteventura, Cataluna, Timanfaya, Asturias, Zonzamas, El Requinto, Norte, Andorina... No toca las manzanas con
+    aspecto propio (zona del Charco y de la Calle Real).
+  * El Lomo, 47 tramos de casas (Salamanca, Zamora, Leon, Palencia, Caceres, Los Marmoles) y 28 naves pintadas
+    enteras con su color y altura, sin partirlas (Naos, Pedro Naveran, los oceanos del poligono, Trinquete,
+    Escotilla, Crispin Corujo en Argana): lista BLOQUES del mismo archivo.
+  * Solares: 60 y pico tramos son solares o aparcamientos de tierra (alto 0): se quita el bloque que el juego tenia
+    encima y queda el suelo de la foto aerea. No se les ha puesto valla, muro ni coches.
+- Fachadas dibujadas (src/fachadasDibujadas/calles/*_patron_*.js, 6 archivos, 788 casas): OJO, NO estan descritas casa
+  a casa como las de la Version 184. De la foto salen el color de la pared, las plantas y si el bajo es tienda; las
+  puertas, ventanas, garajes, zocalo y color de la carpinteria van con el patron del barrio (verde en Valterra y el
+  Charco, marron y blanco en Argana Baja), repartido al azar pero siempre igual para la misma casa. Para hacerlas de
+  verdad hay que describirlas con la skill lava-game-fachadas; tools/fachadas_preparar.py ya conoce los barrios nuevos.
+- A ojo: el ancho de cada casa y su sitio exacto a lo largo de la calle (la coordenada de cada paso baila unos metros).
+- NO hecho:
+  * Playa Honda (741 fotos que dan a 359 edificios): alli el mapa ya trae cada casa por separado, blanca y con su
+    altura; no se han abierto esas fotos. Lo que cambiaria es poco (algun color).
+  * Altavista: la cola sigue capturando (15 de 76 calles el 28/11 a las 19:05). Hay 86 fotos nuevas en 6 calles sin
+    mirar; mejor hacerlo de una vez cuando cierre.
+  * Carreteras: no se ha tocado nada en esta version (las rotondas y los puentes son de la 183).
+  * 53 tramos descartados por el programa (fachada a mas de 18 m, tramo de menos de 5 m o que pisaba una calle), La
+    Coruna pasos 8-24 (captura atascada: dos fotos de un solar repetidas), y 11 calles que no estan en el mapa con ese
+    nombre.
+  * Las descripciones automaticas de ENTREGAS (DESCRIPCION_*.md): solo habia una acera hecha, de prueba; no se usan.
+- Nombres de negocios vistos y NO puestos (falta que los confirme Jose Manuel):
+  Mecanico Pepe (Los Ancones I4), Bar Cafeteria Pool Tigoten (Taro I16), Talleres Prado y Copacan (Crispin Corujo
+  D3-7); Ca'Mario Cafeteria Pizzeria (Tarragona I1), Fisiovital (Tarragona I6), Cafeteria El Papeo (Tarragona I11),
+  Luxury Beauty (Tarragona D3), Vehiculos de Ocasion Km.0 (Tarragona D7), bar Tarragona tapas variadas (La Rosa D2),
+  Inmobiliaria (Velazquez I8), Mercadona (Velazquez D1-5, ya esta en el juego); Vargas servicios graficos e imprenta
+  (Ingeniero Paz Peraza D1), Clinica Dental M. Dolores Jordan Sales (Vicente Vilas D7), Taller multimarca (Extremadura
+  D2), parroquia de Valterra con su plaza y parque infantil (Oviedo I2-4); Mi Nino (Barcelona I2), herbolario
+  «...Semillas» (Neptuno D4), Colchones Dakota (Puerto Rico I1), AHL Informatica (Puerto Rico I3), Minimarket Dulceria
+  Yensi (Francisco Fernandez Bethencourt I8); Flora (La Palma I11), Confecciones Santiago (Perez Galdos I1-2), Allianz
+  (Perez Galdos I10), Inmobiliaria Arrecife (Perez Galdos I11-12), Movistar (Perez Galdos I13-15), Galdos Bar (Perez
+  Galdos D4), Siemens Maquinaria (Perez Galdos D12-13), Floristeria Los Veroles (Perez Galdos D14), Efimera (Perez
+  Galdos D18-19); Farmacia y optica (Ingeniero Paz Peraza), Fruteria El Lomo (Cataluna D2), Timanfaya Food (Cataluna
+  D9), sede PSOE (Asturias D5), Escuela Insular de Piraguismo (La Coruna I2); Movistar y peluqueria (Trinidad de Leon
+  Perdomo I1), Nautica (Avenida de Naos I13), Duque Hermanos maquinaria (Naos I14), Pinturas nauticas (Naos I15), IFPP
+  Maritimo Pesquero de Canarias (Naos D7), Flex (Oceano Glaciar Artico D2), Quimiventura Manipulados y STV Servicio
+  Tecnico (Oceano Indico D2-4), IKEA y Lidl (Oceano Atlantico, ya estan), Sothys (Oceano Atlantico I12-14); Luckia
+  apuestas (Palencia I15), bazar (Palencia I11), Tribike / tienda de bicis (Palencia D2-4), Logistica Integral Pedrin
+  (Pedro Naveran), Cash Unide (Oceano Pacifico I1), Hacker cocinas (Oceano Pacifico D2), Plataforma Logistica (Oceano
+  Pacifico I19), Diversos Canarias (Trinquete D3), Persianas Lanzarote y Wurth (Los Marmoles I14), DISA (Pedro Naveran
+  I1 y Los Marmoles I12, ya estan como gasolineras o no); Bodega Vinagrera Almazara / Lagrima Malvasia (Los Marmoles
+  I22-23), BigMat (Marmoles D23-24), Nortysur Hogar (Marmoles D25-27), Cash Unide y Keidea Muebles-Decoracion
+  (Marmoles D30-31), Euronics / Electron (Marmoles D37-39), Bazar Dulceria Como Tu (Zamora D2), Murga Los Desahuciados
+  (Leon D8-9), Chacon (Velacho), Soldaduras y Herramientas Industriales Sinduarte (Agustin de la Hoz Betancort I2-3),
+  M Sails (Claudiano I1), Congelados San Gines (Hermanos Aguilar Sanchez D2)
+- Comprobado (PC de Arrecife, de dia, una carga): sin errores; entran 742 tramos (446 + 296) y las 28 naves; 28 fotos
+  a pie de calle y 4 de naves desde arriba. Ninguna casa nueva pisa una calzada (por calculo y a la vista).
+- Sin comprobar: cada tramo contra su foto, de noche, en movil y los choques. El juego pasa a unos 11.160 edificios:
+  NO se ha medido si va mas lento.
+- Archivos: src/barrios/compartido/fachadasCasa.js, src/fachadasDibujadas/calles/ (6 nuevos) y
+  tools/fachadas_preparar.py (una linea).

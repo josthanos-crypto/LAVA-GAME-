@@ -19,7 +19,8 @@ FUENTE = RAIZ / 'src/barrios/compartido/fachadasCasa.js'
 DL = Path.home() / 'Downloads'
 COPIA_VIEJA = DL / 'Lava Game/recursos lava game 2026-11-25 web casa fachadas'
 COPIA_NUEVA = DL / 'recursos lava game 2026-11-25 web casa fachadas'
-BARRIOS = {'ALTAVISTA': 'altavista', 'ARGANA ALTA': 'argana_alta', 'TITERROY': 'titerroy'}
+BARRIOS = {'ALTAVISTA': 'altavista', 'ARGANA ALTA': 'argana_alta', 'TITERROY': 'titerroy',
+           'ARGANA BAJA': 'argana_baja', 'VALTERRA': 'valterra', 'EL CHARCO': 'el_charco', 'EL LOMO': 'lomo'}
 
 
 def llano(s):
