@@ -163,7 +163,10 @@ hacer algo que ya hacen los extras, se apaga allí la parte repetida (como se hi
    **Servidor de casa** (desde el 26/11/2026; **solo cuando José Manuel lo pida**): en ese PC hay un Linux
    (`wsl -d servidor-canary`, se entra como root) con nginx en `127.0.0.1:8088` (raíz `/var/www/prueba`) y un túnel de
    Cloudflare que lo saca a `https://servidor.canaryislandconsulting.es`. El juego va en `/var/www/prueba/juego/`
-   (dirección `.../juego/`). Para subirlo: en `Downloads\gta canarias\_github_lava` (copia limpia de GitHub; su
+   (dirección `.../juego/`). OJO (28/11/2026): `_github_lava` es ahora la copia de trabajo de otra conversación (rama
+   `trabajo`, puede tener cambios a medias): NO hacer pull ni compilar ahí. Usar una copia limpia aparte, como
+   `_lava_limpio_v186` (`git clone --no-hardlinks _github_lava <carpeta>`, `git fetch ..\_github_lava
+   refs/remotes/origin/main` y `git checkout --detach FETCH_HEAD`). Lo que sigue vale para esa copia limpia (su
    `node_modules` es un enlace a `..\game\node_modules`), `git pull`, `node node_modules\vite\bin\vite.js build
    --base ./` y, desde `dist` (`carpeta` del conector), `wsl -d servidor-canary -- sh -c "cp -r . /var/www/prueba/juego/
    && chmod -R a+rX /var/www/prueba/juego"`. NO compilar desde `game\`: su `public` lleva los `.php` del registro y
