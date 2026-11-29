@@ -3045,3 +3045,64 @@ Version 190 - Altavista, tercera tanda: 93 tramos, 398 casas y 17 solares de las
   de casas con su fachada dibujada, aceras libres y coches aparcados.
 - Sin comprobar: cada casa contra su foto; los 17 solares uno a uno; de noche; en el movil; la velocidad al jugar.
 - Falta de Altavista: las calles que la cola aun no habia capturado (34 de 76).
+
+Version 192 - Nadar y salir del agua, el Parque Tematico de nuevo en verde y el suelo sin aspecto de foto (29/11/2026)
+- Lo pidio Jose Manuel: al nadar hacia la orilla el muneco no podia salir, nadaba "como de lado" y se veia fatal; y
+  el parque pequeno de junto al Cabildo estaba mejor antes, "hasta verde como antes".
+- Nadar (src/character.js):
+  * Nadaba de lado porque el cuerpo se tumbaba sobre el eje este-oeste del mundo y no sobre el suyo: segun hacia donde
+    nadara, quedaba de costado. Ahora va tumbado mirando hacia donde avanza, girando sobre la cadera (a ras del agua).
+  * Crol de verdad: los brazos dan la vuelta entera (entran delante, tiran por debajo y vuelven por fuera del agua con
+    el codo alto), el cuerpo rueda hacia el brazo que tira, la cabeza gira para respirar y las piernas baten juntas
+    sin doblar la rodilla. Parado, flota casi de pie remando con los brazos y pedaleando. Va a 1,5 m/s.
+  * Saltar (Espacio, y en el movil el boton Saltar) en el agua: si hay orilla delante, sale; si no, una patada fuerte.
+- Salir del agua (src/character.js y src/coast.js):
+  * La orilla era una pared invisible cerrada: nadando no se podia cruzar por ningun sitio. Ahora:
+  * Donde la tierra esta a ras del agua (playas, rampas) se sale andando, y de la arena se entra andando al mar.
+  * Contra el muro del paseo o un muelle: se agarra al borde, se impulsa con los brazos, sube una rodilla, se pone de
+    pie y da un paso (con Saltar, o solo al empujar medio segundo contra el borde). Hasta 2,4 m sobre el mar.
+  * Desde el paseo o un muelle se puede saltar al agua (Saltar corriendo hacia el mar). Andando no se cae.
+  * Debajo de un puente o de una pasarela no se sale (no hay donde agarrarse).
+  * El agua ya no es la rejilla de 4 m: es la linea de la orilla de verdad (antes, junto al paseo, el muneco se ponia
+    de pie dentro del agua o nadaba sobre la acera).
+- El Parque Tematico (src/parqueTematico.js, nuevo; lo engancha barrios/compartido/index.js):
+  * Por que ya no era verde: en la Version 157 el parque paso a ser solo la foto aerea (vista de cerca, borrosa) y sus
+    zonas dejaron de contar como parque, asi que se quedo sin cesped, sin laureles y sin palmeras.
+  * Mirado en las fotos de 2017 a noviembre de 2026 de la ficha del parque y en noticias de La Voz de Lanzarote (solo
+    se miran, no se ha copiado nada al juego) y medido sobre la ortofoto oficial del IGN que ya estaba en el juego.
+  * Hecho en 3D: parterres de picon rojo con matas verdes, pitas y alguna buganvilla; la franja de picon negro de
+    abajo; unas 95 palmeras (washingtonias altas y alguna canaria) y unos 48 laureles de Indias; la plaza oscura de la
+    fuente de pajarita con la vela de la cintura; la plaza grande del roseton; las cinco plazoletas con dibujo
+    (estrella, ajedrez, hexagono, rombos y la redonda); el ovalo oscuro; el camino de asfalto en lazo; los paseos de
+    adoquin beige con su bordillo; las tres rampas al paseo del mar; el parque infantil vallado (suelo de caucho rojo,
+    dos torres de madera con tejadillo, puente, tobogan, columpio de nido, giratorio y balancines); bancos de listones
+    y farolas de columna gris a lo largo de los paseos.
+  * Verde: hoy el parque real casi no tiene cesped (esta seco desde 2018); en 2017 el rectangulo del medio era cesped
+    y asi se ha vuelto a poner, como pidio Jose Manuel. Si lo quiere aun mas verde, se puede poner cesped en mas sitios.
+  * El mapa traia un bloque de pisos de 9 m en medio de la plaza del roseton; en la foto aerea solo hay un circulo
+    gris: se queda como una tarima baja de piedra.
+- Todos los parques y los solares, sin aspecto de foto de satelite (lo pidio Jose Manuel mientras se hacia esto:
+  «termina todos los parques y los solares, que no se vea como una imagen de satelite»):
+  * El suelo de toda la ciudad era la foto aerea (unos 0,7 m por punto): entre las casas, en los solares y en los
+    huecos de los parques se veian los tejados, los coches y las sombras de la foto. Ahora (src/sueloSinFoto.js, nuevo)
+    la foto se mira desenfocada a unos 25 m y llevada hacia el color de la tierra: solo da el tono de cada zona
+    (campo de lava, jable, tierra, lo verde); encima va grano de suelo (piedrecillas y manchas) y, donde la foto es
+    verde, matojo. Vale para la foto general, la del norte y la de Playa Honda. No se toca el suelo fino de las zonas
+    hechas a mano (Reducto, Avenida Fred Olsen, trasera del Hospital), que lleva pintadas de verdad.
+  * Los 189 solares del kit de calles ya tenian su tierra, su tapia o su murete (Version 187): siguen igual.
+  * Parques infantiles (src/parks.js): el suelo de caucho era un degradado rojo-verde que, repetido, parecia un tablero
+    de ajedrez gigante; ahora es caucho rojo teja con su granito. Los muy grandes (mas de 1.200 m2: patios y
+    explanadas) van de losa, con el caucho solo alrededor de los juegos.
+  * Las vallas de los parques infantiles y los setos de los parques iban girados de traves (desde fuera se veian como
+    rayas negras largas que salian del parque): ahora van a lo largo del borde. Lo mismo los paneles del parque del
+    paseo frente a la Calle Real.
+- Archivos: src/character.js, src/coast.js, src/parqueTematico.js y src/sueloSinFoto.js (nuevos), src/parks.js,
+  src/barrios/compartido/index.js, MAPA_CODIGO.md. Sin tocar main.js ni index.html. Copias de antes en ..\_copia_antes_nado, ..\_copia_antes_parque y ..\_copia_antes_suelos.
+- Comprobado en el navegador, de dia: nadar a crol en la Playa del Reducto (fotos de lado con el agua quitada y con
+  ella); salir andando a la arena; trepar el muro del paseo de la Marina (seis fotos de la subida) y saltar al agua
+  desde el paseo; el Parque Tematico desde arriba y a pie (parque infantil, fuente, roseton, ajedrez, cesped);
+  antes y despues del suelo en un patio de manzana, una plaza y el parque grande del norte (z = -1800); en el movil
+  (pantalla de telefono, en horizontal) se nada y sale el boton Saltar. Compila con npx vite build --base ./.
+- Sin comprobar: de noche; nadar en el Charco y en la Marina; todos los parques uno a uno; la velocidad en un movil
+  de verdad (solo emulado en el navegador).
+

@@ -27,6 +27,8 @@ import { tuneRecorridoHonda, buildRecorridoHonda } from '../../recorridoHonda.js
 import { tuneRecintoFerial, buildRecintoFerial } from '../../recintoFerial.js';
 import { tuneRotondaEntrada, buildRotondaEntrada } from '../../rotondaEntrada.js';
 import { tuneReductoFoto, buildReductoFoto } from '../../reductoFoto.js';
+import { tuneParqueTematico, buildParqueTematico } from '../../parqueTematico.js';
+import { suelosSinFoto } from '../../sueloSinFoto.js';
 import { tuneAvenidaFredOlsen, buildAvenidaFredOlsen } from '../../avenidaFredOlsen.js';
 import { buildWalkIndex } from '../../aceras.js';
 import { buildParadasGuagua } from '../../paradasGuagua.js';
@@ -74,6 +76,8 @@ export function prepararMapa(map) {
   tuneRotondaEntrada(map);
   // esa zona (Recinto Ferial, Cabildo y Parque Temático) con la foto aérea oficial como suelo, y el parque sin césped
   tuneReductoFoto(map);
+  // (Version 192) el Parque Temático en 3D, con sus palmeras
+  tuneParqueTematico(map);
   // la Avenida Fred Olsen a lo largo de la Playa del Reducto: foto aérea de suelo y las palmeras de la arena
   tuneAvenidaFredOlsen(map);
   // aceras libres: las calles se ajustan a lo que dejan las fachadas y, si no basta, la fachada se echa atrás
@@ -137,6 +141,7 @@ export function construir({ scene, map, colliders, touch, story }) {
   // la isleta de picón de la rotonda grande de entrada (no venía en la lista de rotondas)
   buildRotondaEntrada(scene);
   buildReductoFoto(scene, colliders);
+  buildParqueTematico(scene, colliders, map, { touch });
   // la Avenida Fred Olsen: carril bici rojo, bancos, torre del socorrista y pasarelas de la playa
   buildAvenidaFredOlsen(scene, colliders);
   // las paradas de guagua reales de toda la ciudad (OpenStreetMap), con su nombre; las guaguas paran en ellas
@@ -169,6 +174,8 @@ export function construir({ scene, map, colliders, touch, story }) {
   // (Version 187) los solares vacíos: tierra, tapia de bloque, portón, matos y escombro. Al final: para entonces ya
   // se sabe dónde hay un aparcamiento hecho a mano (map.firmesAparcamiento) y no se pisa
   buildSolares(scene, colliders, map);
+  // (Version 192) el suelo de foto aérea de la ciudad, sin aspecto de foto de satélite (tierra con grano)
+  suelosSinFoto(scene, { touch });
 
   return { aeropuerto, roundabouts, civic, senales, shops, cityDetail, paradas };
 }
