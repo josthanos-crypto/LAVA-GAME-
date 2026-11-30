@@ -22,6 +22,7 @@ import { redondearQuiebros } from '../../desniveles/quiebros.js';
 import { applyOneWay } from '../../sentidos.js';
 import { ajustarCalles } from '../../ajusteCalles.js';
 import { tuneAparcadosArgana } from '../../aparcadosArgana.js';
+import { tuneAcerasAMano } from '../../acerasAMano.js';
 import { buildExplanadaReducto } from '../../explanadaReducto.js';
 import { tuneRecorridoHonda, buildRecorridoHonda } from '../../recorridoHonda.js';
 import { tuneRecintoFerial, buildRecintoFerial } from '../../recintoFerial.js';
@@ -90,6 +91,8 @@ export function prepararMapa(map) {
   map.ajusteCalles = ajustarCalles(map);
   // Argana Alta: las calles estrechas de sentido único, con coches aparcados en línea (después de medir las aceras)
   tuneAparcadosArgana(map);
+  // (Version 191) aceras a mano donde la medida automática deja escalón o franja gris (acerasAMano.js)
+  tuneAcerasAMano(map);
   // el aparcamiento de fuera del Deiland Plaza, con sus coches (vídeo del recorrido Playa Honda → tanatorio)
   tuneRecorridoHonda(map);
   // la autovía LZ-2 hasta Playa Honda: sus palmeras (kit de vídeos del 20-11-2026)
