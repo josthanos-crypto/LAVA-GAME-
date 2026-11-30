@@ -3045,3 +3045,78 @@ Version 190 - Altavista, tercera tanda: 93 tramos, 398 casas y 17 solares de las
   de casas con su fachada dibujada, aceras libres y coches aparcados.
 - Sin comprobar: cada casa contra su foto; los 17 solares uno a uno; de noche; en el movil; la velocidad al jugar.
 - Falta de Altavista: las calles que la cola aun no habia capturado (34 de 76).
+
+Version 191 - Lo que trajo la cola de capturas despues de la 190: 53 tramos (72 casas, 14 solares) y 3 naves (29/11/2026)
+- Lo pidio Jose Manuel el 29/11/2026: analizar lo subido y lo que hay en la carpeta, dejar Titerroy (la cola lo esta
+  repitiendo ahora) y anadir todo lo demas.
+- Analisis: en la web (main) ya estaba todo hasta la Version 190 (Argana Baja, Valterra, El Charco y El Lomo en la
+  186; Playa Honda en la 187; Altavista hasta el 28/11 a las 22:39 en la 190). Lo nuevo en la carpeta
+  Downloads\recursos lava game 2026-11-25 web casa fachadas son 815 pasos capturados despues: Altavista (Temisa,
+  Blasco Ibanez, Cervantes, Filipinas, Guasia, Guigua, Leopoldo Von Buch, Mosta, Pablo Picasso, Padre Claret, Pena
+  del Espino, Regulo, los muelles y Nicolas Estevanez, casi todas repetidas por la cola con mas pasos), Alfonso XIII
+  (Argana Baja) y cuatro calles de El Lomo. Titerroy NO: la cola lo esta repitiendo (iba por El Tres de Mayo a las
+  13:20).
+- Como se hizo (PC de casa): se cruzo cada foto de lado con el mapa de la Version 190. De 1.630 fotos, 820 no dan a
+  ningun edificio (son de verdad plazas, solares y descampados, ya vacios en el juego), 628 dan a casas ya hechas y
+  182 a bloques que seguian genericos: 61 tramos. Se miraron las 83 fotos en 14 hojas.
+- Hecho:
+  * src/barrios/compartido/fachadasCasa.js, seccion final «FOTOS NUEVAS (Version 191)»: 53 tramos con 72 casas y 14
+    solares (tapia, murete, abierto o con coches, segun la foto). En el juego entran 55 casas: las demas son esquinas
+    que ya ponia otra calle. Destacan el taller y la nave de Temisa con la casa numero 66, la fila tostada de dos
+    plantas con balcones de Temisa, las casas blancas de carpinteria verde, los duplex de Pena del Espino, el bloque
+    tostado de tres plantas de Alfonso XIII y la casa de mamposteria con porton de madera (Alfonso XIII 29).
+  * Tres naves de El Lomo pintadas enteras (lista BLOQUES): Hermanos Aguilar Sanchez y Los Marmoles.
+  * Fachadas dibujadas casa a casa (no por patron): src/fachadasDibujadas/calles/v191_fotos_nuevas.js, con su pared,
+    carpinteria, puertas, ventanas, garajes, persianas, zocalo y numero cuando se lee.
+- No puesto: dos tramos que pisaban una calzada (Temisa paso 48, esquina con Francisco Matallana, y Pablo Picasso
+  paso 8), dos de la plaza de Pablo Picasso (el bloque del mapa no se ve en la foto) y 9 que el programa descarto
+  (cortos o pegados a una calle).
+- Rotulos (lista ROTULOS, confirmados por Jose Manuel el 29/11/2026): Clean and Detail (Blasco Ibanez paso 23) y
+  La Despensa (Padre Claret paso 12). Confirmados pero sin poner porque la foto no deja leer el nombre entero: el bar
+  «Temisa ... bocadillos» (Temisa paso 13) y el local «Tesi...» que se alquila (Leopoldo Von Buch paso 11).
+- Comprobado (PC de casa, de dia, dos cargas): sin errores; 888 tramos en fachadasCasa (835 + 53) y 31 naves; 55
+  casas nuevas en pie y ninguna pisa una calzada (por calculo); las 55 fachadas dibujadas cargan; fotos a pie de
+  calle de Temisa (fila tostada y casas de garaje verde), Alfonso XIII 29 y Mosta 30. Compila.
+- Sin comprobar: el resto de tramos de cerca (en tres fotos la camara quedo en una azotea), de noche, en el movil.
+- Pendiente: Titerroy, cuando la cola termine de repetirlo.
+- Fotos borradas: con permiso de Jose Manuel, los PNG ya usados de altavista, argana_baja, el_charco, lomo, playa_honda
+  y valterra (unos 16 GB); se quedan CSV, hojas y Titerroy. Aviso para la cola en freebuff-lava-mapasotos_borradas.json.
+- Para la siguiente tanda (solo lo capturado despues del 29/11/2026 a las 13:20): tools/fachadas_nuevas.md, con
+  tools/fachadas_pasos_nuevos.py, tools/servir_cruce.mjs y pruebas/cruceFotos.js.
+- Archivos: src/barrios/compartido/fachadasCasa.js, src/fachadasDibujadas/calles/v191_fotos_nuevas.js (nuevo) y las
+  herramientas de arriba (nuevas).
+- De pruebas: se empieza ya en el roadster blanco (turbo salto con la J). En src/main.js, EMPEZAR_EN_ROADSTER = true;
+  poner false para volver al coche elegido.
+- Bajar del coche, mucho mas rapido: a pie los faros se escondian y, al cambiar el numero de luces, three.js rehacia
+  los shaders de toda la ciudad (6-12 s helado). Ahora solo se apagan (intensidad 0). Ademas, en el ordenador la
+  pantalla de carga prepara la ciudad mirando a los cuatro lados antes de jugar (src/calentarVista.js, nuevo).
+- Calle Fajardo, donde empieza la peatonal Hermanos Zerolo: aceras de 4,2 m hasta las casas, sin escalon con el
+  tramo ancho ni franja gris (src/acerasAMano.js, nuevo).
+
+Version 194 - Titerroy entero y lo nuevo de la cola de capturas despues de la 191: 302 tramos (490 casas, 67 solares) con su fachada dibujada (30/11/2026)
+- Lo pidio Jose Manuel el 30/11/2026: analizar la carpeta Downloads\recursos lava game 2026-11-25 web casa fachadas
+  (la cola de capturas sigue metiendo fotos) y meter las fachadas de las casas nuevas. Numero 194: la 192 es la del
+  nado y el parque (PR aparte) y la 193 puede usarla la sesion de rotondas.
+- Analisis: hasta la 191 estaba todo lo capturado antes del 29/11/2026 a las 13:20, menos Titerroy. Nuevo: Titerroy
+  entero (la cola lo repitio el 29/11 de 6:00 a 20:05, 1.154 pasos) y despues de las 13:20 Argana Alta (10 calles),
+  Argana Baja (17), Valterra (15) y El Lomo (16): 742 pasos. En total 1.896 pasos y 5.682 fotos.
+- Como se hizo (PC de casa, copia _lava_v191): cada foto de lado se cruzo con el mapa (pruebas/cruceFotos.js).
+  De 3.786 fotos de lado, 1.430 no dan a ningun edificio, 1.156 dan a casas ya hechas y 1.200 a bloques genericos:
+  349 tramos (y 38 descartados por cortos o por pisar una calzada). Se miraron casa a casa en 363 hojas de fotos.
+  Quedan 302: 47 no se ponen (la foto mira a una plaza, un descampado, a lo largo de la calle o la tapa un camion) y
+  16 que pisaban otro tramo del mismo bloque.
+- Hecho:
+  * src/barrios/compartido/fachadasCasaV194.js (nuevo): los 302 tramos (Titerroy 187, Valterra 52, Argana Alta 29,
+    El Lomo 18, Argana Baja 16) con 490 casas y 67 solares (tapia, murete, abierto o coches). Se junta al final de
+    ACERAS en fachadasCasa.js (dos lineas).
+  * src/fachadasDibujadas/calles/v194_fotos_nuevas.js (nuevo): la fachada dibujada de cada casa, mirando sus fotos:
+    pared, carpinteria, puertas, ventanas, portones, garajes, persianas, zocalo de piedra y numero cuando se lee.
+  * tools/fachadas_v194_montar.py (nuevo): junta lo descrito con los tramos y escribe esos dos archivos.
+    tools/servir_cruce.mjs acepta el puerto como tercer dato.
+- Rotulos: NO puestos. Se leen 35 en las fotos (lista en _trabajo_fachadas\v194\rotulos_leidos.json): Jose Manuel
+  tiene que confirmarlos antes de ponerlos en ROTULOS.
+- Comprobado (PC de casa, de dia): sin errores; 1.190 tramos en fachadasCasa (888 + 302); de 482 casas dibujadas,
+  410 en pie (las demas son esquinas que ya ponia otra calle) y ninguna pisa una calzada (por calculo); fotos a pie
+  de calle en Sabin Berthelot 33-39 (porton de madera y muro de piedra) y Tinguafaya; en movil (horizontal,
+  modo tactil) se pintan igual. Compila.
+- Sin comprobar: casa a casa en el juego (solo unas pocas), de noche, la velocidad en un movil de verdad.
