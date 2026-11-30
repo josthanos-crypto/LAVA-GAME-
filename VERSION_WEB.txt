@@ -3106,3 +3106,8 @@ Version 192 - Nadar y salir del agua, el Parque Tematico de nuevo en verde y el 
 - Sin comprobar: de noche; nadar en el Charco y en la Marina; todos los parques uno a uno; la velocidad en un movil
   de verdad (solo emulado en el navegador).
 
+
+Version 195 - El juego se abre siempre sin sonido (30/11/2026)
+- Al abrir el juego no suena nada: ni el motor, ni la ciudad, ni el mar. El sonido se pone con el botón del altavoz o con la tecla V.
+- Ya no se recuerda la elección de la vez anterior: cada vez que se abre, empieza en silencio.
+- Archivo: src/sound.js. Compila bien.
