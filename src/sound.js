@@ -12,8 +12,9 @@ const KEY = 'atg-sonido';
 const VOLUME = 0.9;
 const IOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 
+// (Version 195) José Manuel: el juego siempre se abre sin sonido; se pone con el botón del altavoz o la tecla V.
 function readMuted() {
-  return store.get(KEY) === 'no';
+  return true;
 }
 
 /** medio segundo de silencio en WAV: el <audio> mudo que en el iPhone abre la sesión de reproducción */

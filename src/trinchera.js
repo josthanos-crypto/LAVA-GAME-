@@ -540,13 +540,10 @@ function puente(t, p, W, S, add) {
   const gp = enMarco(k, M, 'trincheraPuente', null);
   pegarAlTablero(gp, Pc, C, X);
   add(gp, 'stay');
-  // la losa del fondo debajo del puente: tapa el trozo de la calle de arriba que baja con todo y las rayas
-  const e = (W + S) / cn;
-  const losa = paveMesh(trocear(polyTris([Pc(C - e, -X - 0.5), Pc(C + e, -X - 0.5), Pc(C + e, X + 0.5), Pc(C - e, X + 0.5)]), 2), 0.3, asfaltoFondo(), 0xffffff);
-  // (Version 183) la luz que rebota debajo del puente: en la sombra del tablero el asfalto salía casi negro
-  // (puentesLuz.js la baja de noche: si no, brillaba blanca como con luz propia)
-  if (losa) { losa.name = 'losaPuente'; losa.material.emissive.setRGB(0.12, 0.115, 0.105); }
-  add(losa, 'below');
+  // (Version 193) ya no va la losa gris del fondo debajo del puente: tapaba el trozo de la calle de arriba que bajaba a
+  // la zanja, pero también las aceras de la calle de abajo («la acera se mete por debajo del puente»). Ahora world.js no
+  // pinta la calle de arriba dentro de la zanja (sinZanja) y debajo del puente se ve la calle de abajo tal cual; la luz
+  // la ponen las lámparas del tablero (puentesLuz.js)
 }
 
 /** el terraplén: los taludes de tierra, el túnel de la calle, las aletas blancas y la calzada de arriba */

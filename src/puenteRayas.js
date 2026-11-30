@@ -250,8 +250,8 @@ export function buildPuenteRayas(scene, map, nombres = ['Cabildo']) {
       }
     }
     // ── abajo: las rayas de las calzadas que van por el fondo de la zanja (el asfalto del fondo tapa las del mapa) ──
-    const enLosa = (x, z) => losas.some(l => { const dx = x - l.o[0], dz = z - l.o[1]; return Math.abs(dx * l.c[0] + dz * l.c[1]) <= l.S && Math.abs(-dx * l.c[1] + dz * l.c[0]) <= l.Z; });
-    const yAbajo = (x, z) => (enLosa(x, z) ? Y_LOSA : Y_FONDO);
+    // (Version 193) sin losa debajo del puente (trinchera.js): las rayas de abajo, siempre a ras del fondo
+    const yAbajo = () => Y_FONDO;
     for (const r of map.roads) {
       if (r.ped || r.dirt || r.p.length < 2) continue;
       for (const run of recortar(r.p, t.o, t.u, t.llano + t.rampa - 1, t.ancho + 2)) if (aLoLargo(run, t.u) > 0.7) rayasDe(abajo, r, run, yAbajo);

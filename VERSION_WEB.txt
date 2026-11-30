@@ -3045,3 +3045,23 @@ Version 190 - Altavista, tercera tanda: 93 tramos, 398 casas y 17 solares de las
   de casas con su fachada dibujada, aceras libres y coches aparcados.
 - Sin comprobar: cada casa contra su foto; los 17 solares uno a uno; de noche; en el movil; la velocidad al jugar.
 - Falta de Altavista: las calles que la cola aun no habia capturado (34 de 76).
+
+Version 193 - Puente y rotonda del Cabildo: las aceras ya no se meten por debajo del puente (30/11/2026)
+- Lo dijo Jose Manuel: «la rotonda del Cabildo sigue fatal. La acera se mete por debajo del puente y cosas asi».
+- Debajo de cada puente de la circunvalacion habia una losa gris en el fondo de la zanja. Estaba para tapar el trozo de
+  la calle de arriba que el juego hundia en la zanja, pero tambien tapaba las aceras de la calle de abajo: por eso
+  parecia que la acera se metia por debajo del puente. Ahora la calle de arriba (asfalto y rayas) no se pinta dentro
+  de la zanja (ahi ya esta el puente con su asfalto) y la losa ya no hace falta: debajo del puente se ve la calle de
+  abajo tal cual, con sus aceras y sus rayas. Vale para los 12 puentes de zanja.
+- De noche, la luz calida de debajo del puente la daba esa losa: ahora la ponen dos focos que se colocan solos bajo
+  las lamparas del puente mas cercano (solo en el ordenador; en el movil no, para que vaya fluido).
+- La rotonda del Cabildo (Vela Latina) llevaba dos anillos de asfalto a medio centimetro (el suyo y el general de las
+  rotondas) y su acera a 8 mm de la del mapa: se pisaban. Ahora solo va el suyo y su acera 2,5 cm por encima.
+- La circunvalacion en curva dentro de su zanja (enlace de San Bartolome) ya no se toma por una calle que cruza por
+  arriba (no pierde asfalto ni rayas).
+- Comprobado (PC de casa, navegador, calidad alta y modo movil): a pie por la acera bajo el puente del Cabildo, en
+  coche por debajo, de dia y de noche, la rotonda desde arriba; Pereyra Galviaty y San Bartolome por debajo;
+  P.revisar() bien en los 13 cruces. Compila.
+- Sin comprobar: los otros puentes de zanja uno a uno de noche, y en un movil de verdad.
+- Archivos: src/rotondasCalzada.js, src/world.js, src/trinchera.js, src/puenteRayas.js, src/puentesLuz.js,
+  src/rotondaCabildo.js. Copia de antes en ../_copia_antes_cabildo/.

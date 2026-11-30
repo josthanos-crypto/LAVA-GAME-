@@ -15,7 +15,9 @@ export function cruzaZanja(x, z, dx, dz) {
   const L = Math.hypot(dx, dz) || 1;
   for (const t of TRINCHERAS) {
     if (t.tipo !== 'trinchera') continue;
-    if (Math.abs((dx * t.u[0] + dz * t.u[1]) / L) > 0.85) continue;
+    // (Version 193) solo lo que cruza casi de través (más de 60 grados): la circunvalación hace curvas dentro de su zanja
+    // (en el enlace de San Bartolomé) y con 0,85 se quedaba sin asfalto ni rayas en ellas
+    if (Math.abs((dx * t.u[0] + dz * t.u[1]) / L) > 0.5) continue;
     if (dentroZanja(t, x, z)) return true;
   }
   return false;
@@ -88,10 +90,15 @@ const ANILLOS_ENLACE = [
   [-1235.2, -833.1, 47.3, 11],
 ];
 
+/** el centro de la rotonda del Cabildo (rotondaCabildo.js) */
+const CABILDO = [-1283.54, 590.92];
+
 /** las rotondas con sus arcos en el mapa: { cx, cz, r, w, r0, r1, arcos: Set, soloAnillo } */
 export function anillosRotonda(roads) {
   const lista = [
-    ...ROUNDABOUTS.map(ra => ({ ra, r0: islandR(ra), soloAnillo: false,
+    // (Version 193) sin la del Cabildo (Vela Latina): rotondaCabildo.js pone su propio anillo con acera y pasos de cebra;
+    // los dos anillos a medio centímetro se pisaban y salían cuadros blancos y negros en las salidas
+    ...ROUNDABOUTS.filter(ra => Math.hypot(ra[0] - CABILDO[0], ra[1] - CABILDO[1]) > 5).map(ra => ({ ra, r0: islandR(ra), soloAnillo: false,
       esArco: (rd) => rd.glorieta && rd.p.every(([x, z]) => Math.hypot(x - ra[0], z - ra[1]) <= ra[2] + 6) })),
     ...ANILLOS_ENLACE.map(ra => ({ ra, r0: ra[2] - ra[3] / 2, soloAnillo: true,
       esArco: (rd) => !rd.ped && !rd.dirt && rd.p.every(([x, z]) => Math.abs(Math.hypot(x - ra[0], z - ra[1]) - ra[2]) < 1.5) })),
@@ -227,12 +234,39 @@ export function recortar(pts, anillos) {
     const d = Math.hypot(x - a.cx, z - a.cz);
     return d > a.r1 + 0.2 || (a.soloAnillo && d < a.r0 - 0.2);
   });
+  return partir(pts, fuera);
+}
+
+/**
+ * (Version 193) una calle o una raya sin lo que cae dentro de la zanja de una trinchera que cruza por encima: ahí el
+ * sombreador la bajaba al fondo de la zanja, debajo del puente (el puente ya lleva su asfalto y sus rayas). Antes lo
+ * tapaba una losa gris en el fondo, que a su vez tapaba las aceras de la calle de abajo
+ */
+export function sinZanja(pts) {
+  if (pts.length < 2) return [pts];
+  // ¿toca alguna zanja? (mirando cada 3 m; casi ninguna calle la toca y así no se trocea nada)
+  let toca = false;
+  for (let i = 0; i < pts.length - 1 && !toca; i++) {
+    const [ax, az] = pts[i], [bx, bz] = pts[i + 1];
+    const n = Math.max(1, Math.ceil(Math.hypot(bx - ax, bz - az) / 3));
+    for (let k = 0; k <= n && !toca; k++) if (cruzaZanja(ax + (bx - ax) * k / n, az + (bz - az) * k / n, bx - ax, bz - az)) toca = true;
+  }
+  if (!toca) return [pts];
+  // la dirección de cada punto: la del tramo en el que cae
+  let dir = [pts[1][0] - pts[0][0], pts[1][1] - pts[0][1]];
+  const fuera = (q) => !cruzaZanja(q[0], q[1], dir[0], dir[1]);
+  return partir(pts, fuera, (ax, az, bx, bz) => { dir = [bx - ax, bz - az]; });
+}
+
+/** los trozos de una polilínea donde fuera(punto) se cumple; guarda sus puntos y añade los de corte (cada 0,5 m) */
+function partir(pts, fuera, alTramo = null) {
   // se guardan los puntos de la raya y solo se añaden los de entrada y salida del anillo (las discontinuas de
   // world.js necesitan tramos largos: no se puede trocear la raya en pasitos)
   const out = [];
   let run = fuera(pts[0]) ? [pts[0]] : [];
   for (let i = 0; i < pts.length - 1; i++) {
     const [ax, az] = pts[i], [bx, bz] = pts[i + 1];
+    alTramo?.(ax, az, bx, bz);
     const n = Math.max(1, Math.ceil(Math.hypot(bx - ax, bz - az) / 0.5));
     let prev = fuera(pts[i]), prevQ = pts[i];
     for (let k = 1; k <= n; k++) {
