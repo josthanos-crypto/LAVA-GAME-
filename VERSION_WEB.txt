@@ -3256,3 +3256,7 @@ Version 198 - Lo nuevo de la cola de capturas despues de la 197: El Charco y Pla
 - Archivos: src/barrios/compartido/fachadasCasaV198.js (nuevo), src/fachadasDibujadas/calles/v198_fotos_nuevas.js (nuevo), fachadasCasa.js (los junta al final de ACERAS).
 - Rotulos leidos en las fotos, sin poner (hay que confirmarlos): "Donde Celso" (Calle Juan de Quesada, letra cursiva). Graciplus, Oishi, ICSE y Siemens Maquinaria ya estaban en el juego.
 - Las fotos usadas (579 PNG) se borran para siempre al acabar, como pidio Jose Manuel. No probado esta vez en modo movil. Compila bien.
+
+Version 199 - El rotulo de Siemens Maquinaria, en su fachada (30/11/2026)
+- Siemens Maquinaria estaba en la Calle Perez Galdos (paso 12). Se mueve a la fachada donde se ve en la foto de la Version 198: Calle Trinidad de Leon Perdomo (El Charco), paso 4, la casa de color teja con escaparate (tramo v198_034). Lo confirmo Jose Manuel.
+- Archivo: src/barrios/compartido/fachadasCasa.js (lista ROTULOS). Compila bien. El juego sigue sin sonido.

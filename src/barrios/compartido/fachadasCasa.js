@@ -2816,7 +2816,9 @@ const ROTULOS = [
   ['Inmobiliaria Arrecife', 205.6, -89.5, 0.509, 0.861, 'gen'],  // de Pérez Galdós, paso 11
   ['Movistar', 231.0, -105.3, 0.532, 0.847, 'tech'],  // de Pérez Galdós, paso 14
   ['Galdós Bar', 137.2, -37.8, -0.509, -0.861, 'food'],  // de Pérez Galdós, paso 4
-  ['Siemens Maquinaria', 217.7, -87.0, -0.533, -0.846, 'gen'],  // de Pérez Galdós, paso 12
+  // (Version 199) movido a la fachada donde se ve en la foto: Trinidad de León Perdomo, paso 4, tramo v198_034
+  // (antes en 217.7, -87.0, de Pérez Galdós, paso 12)
+  ['Siemens Maquinaria', 221.9, -114.0, 0.251, 0.968, 'gen'],
   ['Floristería Los Veroles', 235.4, -98.3, -0.532, -0.847, 'retail'],  // de Pérez Galdós, paso 14
   ['Efímera', 269.2, -127.8, -0.802, -0.597, 'retail'],  // de Pérez Galdós, paso 18
   ['Frutería El Lomo', 151.4, -119.4, 0.160, 0.987, 'food'],  // de Cataluña, paso 2
