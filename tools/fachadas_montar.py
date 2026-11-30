@@ -1,12 +1,12 @@
 """Junta lo descrito casa a casa (res/*.json) con los tramos (tramos_id.json) y escribe los dos archivos del juego.
 
-Uso: python tools/fachadas_v194_montar.py <carpeta de trabajo> <carpeta del juego>
-Sale src/barrios/compartido/fachadasCasaV194.js (las casas: ancho, alto, color) y
-src/fachadasDibujadas/calles/v194_fotos_nuevas.js (su fachada dibujada). Ver tools/fachadas_nuevas.md.
+Uso: python tools/fachadas_montar.py <carpeta de trabajo> <carpeta del juego> <version>
+Sale src/barrios/compartido/fachadasCasaV<version>.js (las casas: ancho, alto, color) y
+src/fachadasDibujadas/calles/v<version>_fotos_nuevas.js (su fachada dibujada). Ver tools/fachadas_nuevas.md.
 """
 import glob, json, os, re, sys
 
-W, G = sys.argv[1:3]
+W, G, VER = sys.argv[1:4]
 TRAMOS = {t['id']: t for t in json.load(open(os.path.join(W, 'tramos_id.json'), encoding='utf-8'))['tramos']}
 RES = {}
 for f in sorted(glob.glob(os.path.join(W, 'res', '*.json'))):
@@ -140,17 +140,15 @@ for tid in sorted(TRAMOS):
     dib_lines.append(f'    // {tid}: {nota}\n    {{ id: \'{tid}\', a: {js(t["a"])}, b: {js(t["b"])}, anchos: {js(anchos)}, '
                      f'altos: {js(altos)}, casas: [\n{cuerpo}\n    ] }},')
 
-CAB = ('/**\n * (Version 194) Lo que trajo la cola de capturas despues de la Version 191: Titerroy entero (repetido por la cola el\n'
-       ' * 29-11-2026) y lo capturado despues del 29-11-2026 13:20 en Argana Alta, Argana Baja, Valterra y El Lomo.\n'
+CAB = (f'/**\n * (Version {VER}) Casas de la cola de capturas de fachadas (ver VERSION_WEB.txt, Version {VER}).\n'
        ' * Cada tramo: los pasos seguidos que dan al mismo bloque generico (pruebas/cruceFotos.js). Casas de a hacia b:\n'
        ' * [ancho, alto, color, extra]; alto 0 = solar. Se juntan al final de ACERAS en fachadasCasa.js.\n */\n')
-with open(os.path.join(G, 'src', 'barrios', 'compartido', 'fachadasCasaV194.js'), 'w', encoding='utf-8', newline='\n') as f:
+with open(os.path.join(G, 'src', 'barrios', 'compartido', f'fachadasCasaV{VER}.js'), 'w', encoding='utf-8', newline='\n') as f:
     f.write(CAB + 'export default [\n' + '\n'.join(casa_lines) + '\n];\n')
-CAB2 = ('/**\n * Fachadas dibujadas de la Version 194: los tramos de src/barrios/compartido/fachadasCasaV194.js, de las capturas\n'
-        ' * de Look Around que la cola trajo despues de la Version 191 (Titerroy, Argana Alta, Argana Baja, Valterra, El Lomo).\n'
-        ' * Descritas casa a casa mirando cada foto (solo se miran). null = solar.\n */\n\n')
-with open(os.path.join(G, 'src', 'fachadasDibujadas', 'calles', 'v194_fotos_nuevas.js'), 'w', encoding='utf-8', newline='\n') as f:
-    f.write(CAB2 + "export default {\n  nombre: 'fotos nuevas v194',\n  aceras: [\n" + '\n'.join(dib_lines) + '\n  ],\n};\n')
+CAB2 = (f'/**\n * Fachadas dibujadas de la Version {VER}: los tramos de src/barrios/compartido/fachadasCasaV{VER}.js, de las\n'
+        ' * capturas de Look Around de la cola. Descritas casa a casa mirando cada foto (solo se miran). null = solar.\n */\n\n')
+with open(os.path.join(G, 'src', 'fachadasDibujadas', 'calles', f'v{VER}_fotos_nuevas.js'), 'w', encoding='utf-8', newline='\n') as f:
+    f.write(CAB2 + f"export default {{\n  nombre: 'fotos nuevas v{VER}',\n  aceras: [\n" + '\n'.join(dib_lines) + '\n  ],\n};\n')
 json.dump(rotulos, open(os.path.join(W, 'rotulos_leidos.json'), 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
 print(f'tramos {n_tramos}, casas {n_casas}, solares {n_solar}, omitidos {n_omit}, rotulos {len(rotulos)}')
 for a in avisos:

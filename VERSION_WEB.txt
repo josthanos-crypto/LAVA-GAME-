@@ -3236,3 +3236,13 @@ Version 196 - Los puentes, repasados uno a uno por arriba y por abajo; el del Ca
   De noche (23:00) el del Cabildo por abajo: lamparas del tablero encendidas.
 - Sin comprobar: de noche los demas cruces; en un movil de verdad. Quedan dos o tres triangulitos oscuros pequenos
   dentro de la boca del tunel de la LZ-1.
+
+Version 197 - Lo nuevo de la cola de capturas despues de la 194: Rambla Medular (El Lomo) y El Charco, 18 tramos (24 casas, 3 solares) con su fachada dibujada (30/11/2026)
+- Fotos nuevas: las capturadas el 30/11/2026 entre las 09:45 y las 11:42 (81 pasos, 241 fotos): Rambla Medular, Los Alonsos, J, K y L en El Lomo; Franchi Roca, Guanapay, El Salto, El Requinto, Brasil, Braulio de Leon Navarro, Albacete, Domingo Fajardo y otras de El Charco.
+- La mayoria de esas fotos dan a casas que ya estaban hechas (El Charco ya se hizo en la 191) o a edificios con fachada propia: solo 46 fotos de lado dan a bloques genericos. Salen 26 tramos; ninguno pisa casas ya puestas.
+- Cada casa se describio mirando su foto. Quedan fuera 8 tramos: la foto mira a un parque, al mar, a un cruce o a lo largo de la calle, o pisa otro tramo del mismo bloque.
+- En el juego: 1208 aceras de casas (1190 + 18) y 22 casas dibujadas nuevas en pie (las otras 2 se quedan genericas). Sin errores en la consola. El juego sigue sin sonido.
+- Archivos: src/barrios/compartido/fachadasCasaV197.js (nuevo), src/fachadasDibujadas/calles/v197_fotos_nuevas.js (nuevo), fachadasCasa.js (los junta al final de ACERAS).
+- tools/fachadas_v194_montar.py pasa a tools/fachadas_montar.py y lleva el numero de version como tercer dato.
+- Rotulos leidos en las fotos, sin poner (hay que confirmarlos): "Armeria La Fuente" (Calle Guanapay), "Archivo Arrecife" (Calle Brasil). "Restaurante Gopi" ya estaba en el juego.
+- No probado esta vez en modo movil (es el mismo dibujante que en la 194, que si se probo). Compila bien.
