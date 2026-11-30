@@ -3260,3 +3260,9 @@ Version 198 - Lo nuevo de la cola de capturas despues de la 197: El Charco y Pla
 Version 199 - El rotulo de Siemens Maquinaria, en su fachada (30/11/2026)
 - Siemens Maquinaria estaba en la Calle Perez Galdos (paso 12). Se mueve a la fachada donde se ve en la foto de la Version 198: Calle Trinidad de Leon Perdomo (El Charco), paso 4, la casa de color teja con escaparate (tramo v198_034). Lo confirmo Jose Manuel.
 - Archivo: src/barrios/compartido/fachadasCasa.js (lista ROTULOS). Compila bien. El juego sigue sin sonido.
+
+Version 200 - La Delegacion del Gobierno, en su sitio (30/11/2026)
+- Estaba en la acera de enfrente (el edificio de la Biblioteca Universitaria). Va en la esquina de Blas Cabrera Felipe con Jose Betancort, al lado del Casino Club Nautico, como dijo Jose Manuel (en OpenStreetMap: Direccion Insular de la Administracion General del Estado).
+- El castillete con la portada de dos arcos, el balcon verde, las banderas y la placa da a Blas Cabrera Felipe; el ala baja dobla la esquina por Jose Betancort. El edificio de la biblioteca vuelve a ser normal.
+- Las ventanas del edificio quedaban metidas dentro de la pared blanca y no se veian: ahora salen.
+- Archivo: src/delegacion.js. Compila bien. El juego sigue sin sonido.
