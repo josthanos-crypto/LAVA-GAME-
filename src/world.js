@@ -17,7 +17,7 @@ import { applyExtras } from './extraData.js';
 import { zone, markZones, charcoPromenade } from './zones.js';
 import { makeRoadIndex } from './roadIndex.js';
 import { caraArriba } from './caraArriba.js';
-import { anillosRotonda, anilloGeometry, anilloRayas, dentroDeAnillos, recortar, cruzaZanja, aCaballoZanja } from './rotondasCalzada.js';
+import { anillosRotonda, anilloGeometry, anilloRayas, dentroDeAnillos, recortar, cruzaZanja, aCaballoZanja, sinZanja } from './rotondasCalzada.js';
 
 export async function loadMap(onProgress) {
   onProgress?.('Descargando mapa de Arrecife…', 10);
@@ -1373,7 +1373,7 @@ export function buildWorld(scene, map, onProgress, renderer) {
     edgeGeoms.push(bordes);
     if (discontinua) dashGeoms.push(discontinua);
   }
-  const sinAnillo = (pts) => recortar(pts, anillos);
+  const sinAnillo = (pts) => recortar(pts, anillos).flatMap(sinZanja);
   // índice de calzadas para recortar aceras, bordillos y cunetas en los cruces: la acera de una calle
   // ya no cruza por encima del asfalto de otra (se veía en las rotondas y en los cruces grandes)
   const CCELL = 24;
@@ -1434,7 +1434,8 @@ export function buildWorld(scene, map, onProgress, renderer) {
     }
     if (arcoPintado.has(r0)) continue;   // el anillo entero ya está puesto arriba
     const y = 0.14 + (r.major ? 0.02 : 0);
-    roadGeoms.push(roadGeometry(r.p, r.w, y));
+    // (Version 193) sin el trozo que cruza por encima de una zanja (lo pone el puente)
+    for (const run of sinZanja(r.p)) roadGeoms.push(roadGeometry(run, r.w, y));
     // acera elevada 10 cm sobre la calzada (que se note el escalón), con bordillo de piedra clara
     // por encima y la cuneta más oscura al pie (José Manuel: «que se diferencie la acera con relieve»)
     const walkY = y + WALK_RISE;
