@@ -1,5 +1,6 @@
 import { aceras } from '../altavista/kitCalles.js';
 import ACERAS_V194 from './fachadasCasaV194.js';
+import ACERAS_V197 from './fachadasCasaV197.js';
 
 /**
  * (Version 180) Las fachadas que seguían genéricas en Altavista, Argana Alta y Titerroy (y los tramos vecinos de
@@ -20,6 +21,7 @@ import ACERAS_V194 from './fachadasCasaV194.js';
  * seccion final de ACERAS y tres naves de El Lomo al final de BLOQUES.
  * (Version 194) Titerroy entero (la cola lo repitio el 29-11-2026) y lo capturado despues de la 191 en Argana Alta,
  * Argana Baja, Valterra y El Lomo: en fachadasCasaV194.js, que se junta al final de ACERAS.
+ * (Version 197) Lo capturado despues de la 194 (Rambla Medular en El Lomo y El Charco): en fachadasCasaV197.js.
  */
 
 const B = '#f1eee7';
@@ -2706,6 +2708,8 @@ const ACERAS = [
     [10, 9.4, '#e6c79c']] },
   // ===== FOTOS NUEVAS (Version 194): Titerroy entero y lo capturado despues del 29-11-2026 13:20 (fachadasCasaV194.js) =====
   ...ACERAS_V194,
+  // ===== FOTOS NUEVAS (Version 197): Rambla Medular y El Charco, capturado despues del 30-11-2026 09:40 (fachadasCasaV197.js) =====
+  ...ACERAS_V197,
 ];
 
 // (Version 186) naves y bloques que son un solo edificio (Naos, el polígono, Crispín Corujo): se pinta entero, sin
