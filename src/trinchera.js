@@ -4,7 +4,7 @@ import { marco, enMarco, sueloTex, trocear } from './restaurantesCharco.js';
 import { paveMesh, polyTris } from './suelos.js';
 import { montarLucesPuentes } from './puentesLuz.js';
 import { buildPuenteRayas } from './puenteRayas.js';
-import { terrainY } from './terrain.js';
+import { terrainY, extrasTerreno } from './terrain.js';
 
 /**
  * Los cruces a distinto nivel de la circunvalación (LZ-3), pedidos por José Manuel el 09/11/2026 («los puentes de
@@ -64,8 +64,10 @@ export const TRINCHERAS = [
   // el puente del Cabildo (San Francisco Javier): la carretera grande pasa por encima y la calle que baja de la rotonda
   // al Cabildo, con sus dos calzadas, por debajo. La franja es corta por el norte (la calle se va en curva hacia la
   // rotonda): por eso taludes de tierra en vez de muros y sin pantallas, que cortarian la curva
+  // (Version 196) el fondo, 1,8 m más ancho (el camino de peatones del oeste, pegado a la calzada de abajo, caía en la
+  // cuesta) y el tablero 4 m más ancho (la gente de la acera de la carretera andaba por fuera de la valla, en el aire)
   { nombre: 'Cabildo', tipo: 'trinchera', o: [-1343.2, 424], u: [-0.0416, 0.9991], prof: 6.5, llano: 20, rampa: 40,
-    ancho: 13, talud: 8, muros: false, pantallas: false, puentes: [{ o: [-1343, 418], c: [0.9965, -0.083], w: 26 }] },
+    ancho: 14.8, talud: 8, muros: false, pantallas: false, puentes: [{ o: [-1343, 418], c: [0.9965, -0.083], w: 30 }] },
   // los dos enlaces de la Carretera de San Bartolome (LZ-20) en Argana Alta: la carretera pasa hundida y la calle que
   // une las dos rotonditas cruza por encima. Los ramales van pegados (taludes de tierra, sin pantallas) y las rotondas
   // quedan a 20 m del puente (sin las barandillas de las entradas, que caerian encima de ellas)
@@ -205,6 +207,7 @@ const DEFINES = { below: '#define TRENCH_BELOW\n', stay: '#define TRENCH_STAY\n'
 /** mete la franja en un sombreador que ya trae el terreno del juego */
 function parchear(material, shader) {
   const vs = shader.vertexShader;
+  if (vs.includes('trenchAt(')) return;   // (Version 196) ya parcheado (por el gancho general y por terrain.js)
   if (!vs.includes('float terrainDY( vec3 wp ) {') || !vs.includes('return h - base;')) return;
   shader.vertexShader = vs
     .replace('float terrainDY( vec3 wp ) {', (DEFINES[material.userData?.trench] || '') + GLSL + 'float terrainDY( vec3 wp ) {\n  vTrHide = 0.0;')
@@ -257,6 +260,11 @@ export function instalarTrinchera(game) {
   let p = base ? Object.getPrototypeOf(base) : null;
   while (p && !Object.prototype.hasOwnProperty.call(p, 'onBeforeCompile')) p = Object.getPrototypeOf(p);
   if (!p) return false;
+  // (Version 196) y también detrás del terreno de cualquier material, aunque traiga su propio gancho (terrain.js)
+  if (!extrasTerreno.hooks.includes(parchear)) {
+    extrasTerreno.hooks.push(parchear);
+    extrasTerreno.claves.push((m) => '|trinchera:' + (m.userData?.trench || ''));
+  }
   const antes = p.onBeforeCompile, clave = p.customProgramCacheKey;
   p.onBeforeCompile = function (shader, renderer) { antes.call(this, shader, renderer); parchear(this, shader); };
   p.customProgramCacheKey = function () { return clave.call(this) + '|trinchera:' + (this.userData?.trench || ''); };
@@ -532,18 +540,62 @@ function puente(t, p, W, S, add) {
     for (const [a, b] of libres(0.3, 2 * C - 0.3, zz * (X - 0.2))) vallaAlta(k, a, b, zz * (X - 0.2), p.peatonal ? 0.24 : 0.29);
   }
   for (let zz = -X + 1.5; zz < X - 1; zz += 4) k.box(C, -1.2, zz, 2 * C - 0.6, 0.34, 0.9, 0xa29f98);
+  // (Version 196) el canto del tablero a los dos lados, de lo bajo de las vigas (-1,2) a ras de la losa: visto desde la
+  // calle de al lado el tablero era una lámina fina que parecía flotar. Por encima de -1,25 se pega entero a la losa
+  // (pegarAlTablero), no quita altura libre a la calle de abajo y no asoma encima de las calles que entran al puente
+  for (const zz of [-1, 1]) k.box(C, -1.2, zz * (X - 0.12), 2 * C - 0.3, 1.24, 0.24, 0xc9c6bf);
   // la pila del medio, solo si abajo hay mediana (si no, quedaba un muro en mitad de la calzada de abajo)
   let pilaLibre = true;
   for (let zz = -X + 1; zz <= X - 1 && pilaLibre; zz += 1) for (const ds of [-0.9, 0, 0.9]) if (abajo(...M.W(C + ds, zz))) pilaLibre = false;
   if (pilaLibre) k.box(C, -t.prof - 0.1, 0, 1.2, t.prof - 1.1, 2 * X - 2, 0xb0aea6);
-  for (const s of [C - (W + 0.2) / cn, C + (W + 0.2) / cn]) k.box(s, -t.prof - 0.2, 0, 0.6, t.prof - 1.0, 2 * X, 0xb0aea6);
+  // los estribos: con muros, un muro a cada lado al pie del muro de la zanja. (Version 196) Con taludes de tierra, el muro
+  // suelto al pie del talud se veía como una caja gris debajo del puente (lo que vio José Manuel en el del Cabildo): ahí
+  // el talud va forrado de hormigón bajo el tablero (derrame()), como en los pasos de verdad
+  const muros = t.muros !== false;
+  if (muros) for (const s of [C - (W + 0.2) / cn, C + (W + 0.2) / cn]) k.box(s, -t.prof - 0.2, 0, 0.6, t.prof - 1.0, 2 * X, 0xb0aea6);
+  // (Version 196) los estribos de las dos puntas, de la losa hasta 4 m bajo el suelo: el tablero es plano y el terreno
+  // no, y en las puntas quedaba por encima del suelo (en el del Cabildo se veía debajo el asfalto de la carretera, negro
+  // de sombra, y el tablero parecía flotar). La cara de arriba se pega a la losa; la de abajo queda enterrada
+  const E = 1.6 / cn;
+  for (const s of [0.3 + E / 2, 2 * C - 0.3 - E / 2]) k.box(s, -4, 0, E, 2.8, 2 * X - 0.1, 0xb8b5ad);
   const gp = enMarco(k, M, 'trincheraPuente', null);
   pegarAlTablero(gp, Pc, C, X);
   add(gp, 'stay');
+  if (!muros) for (const lado of [-1, 1]) add(derrame(t, p, Pc, lado), 'below');
   // (Version 193) ya no va la losa gris del fondo debajo del puente: tapaba el trozo de la calle de arriba que bajaba a
   // la zanja, pero también las aceras de la calle de abajo («la acera se mete por debajo del puente»). Ahora world.js no
   // pinta la calle de arriba dentro de la zanja (sinZanja) y debajo del puente se ve la calle de abajo tal cual; la luz
   // la ponen las lámparas del tablero (puentesLuz.js)
+}
+
+/**
+ * (Version 196) el talud de un lado forrado de hormigón debajo del tablero (y 1 m más a cada lado): del pie del talud
+ * (a W del eje de la zanja) hasta arriba (W + S). Va en el modo 'below', como el talud de tierra, y un poco por encima
+ */
+function derrame(t, p, Pc, lado) {
+  const n = [-t.u[1], t.u[0]], W = t.ancho, S = t.talud, X = p.tabX + 1;
+  const lat = (q) => (q[0] - t.o[0]) * n[0] + (q[1] - t.o[1]) * n[1];
+  // la s del tablero donde la línea z del tablero llega a la distancia l del eje de la zanja
+  const sDe = (z, l) => { const a = lat(Pc(0, z)), b = lat(Pc(1, z)); return Math.abs(b - a) < 1e-6 ? 0 : (l - a) / (b - a); };
+  const pts = [[-X, W], [-X, W + S], [X, W + S], [X, W]].map(([z, l]) => Pc(sDe(z, lado * l), z));
+  // (por encima de la tierra del talud y empujado hacia delante: si no, la tierra asomaba a manchas negras)
+  const m = paveMesh(trocear(polyTris(pts), 2), 0.12, hormigonTalud(), 0xffffff);
+  if (m) { m.material.polygonOffsetFactor = -2; m.material.polygonOffsetUnits = -4; m.material.needsUpdate = true; }
+  return m;
+}
+
+/** las losas de hormigón del talud de debajo de los puentes, con sus juntas */
+let texHormigon = null;
+function hormigonTalud() {
+  texHormigon ||= sueloTex(256, 4, (g, r, n) => {
+    g.fillStyle = '#a9a59c';
+    g.fillRect(0, 0, n, n);
+    for (let i = 0; i < 2600; i++) { const v = Math.round(150 + r() * 40); g.fillStyle = `rgb(${v},${v - 3},${v - 9})`; g.fillRect(r() * n, r() * n, 1.5, 1.5); }
+    g.strokeStyle = 'rgba(70,66,60,.55)';
+    g.lineWidth = 2;
+    for (let q = 0; q <= n; q += n / 4) { g.beginPath(); g.moveTo(q, 0); g.lineTo(q, n); g.moveTo(0, q); g.lineTo(n, q); g.stroke(); }
+  });
+  return texHormigon;
 }
 
 /** el terraplén: los taludes de tierra, el túnel de la calle, las aletas blancas y la calzada de arriba */
@@ -603,6 +655,17 @@ function terraplen(t, scene, colliders, grupos) {
   add(enMarco(k, M, 'terraplenTunel', null), 'stay');
 }
 
+/** (Version 196) ¿la pieza va en un modo que no baja con la zanja? (fuera de la oclusión ambiental) */
+export function fueraDeAO(obj) {
+  let fuera = false;
+  obj.traverse((o) => {
+    for (const m of Array.isArray(o.material) ? o.material : o.material ? [o.material] : []) {
+      if (['stay', 'wall', 'wing'].includes(m.userData?.trench)) fuera = true;
+    }
+  });
+  return fuera;
+}
+
 /** se monta una vez: cada cruce de la lista */
 export function buildTrincheras(scene, colliders) {
   const grupos = [];
@@ -627,8 +690,13 @@ export function montarTrincheras(scene, colliders) {
         else if (gr.name === 'trincheraPuente') gr.traverse(o => { if (o.isMesh && !o.castShadow) finos.push(o); });
       }
       g.postfx?.excludeFromAO?.(...finos);
+      // (Version 196) y todo lo que no baja con la zanja ('stay', 'wall', 'wing'): el pase de normales de la oclusión
+      // ambiental dibuja con un material suyo que no sabe el modo y lo ponía a otra altura (el túnel subido 6 m, el
+      // tablero hundido): unas estelas fantasma en el cielo encima de las bocas de los túneles
+      g.postfx?.excludeFromAO?.(...hecho.grupos.filter(fueraDeAO));
       // (Version 183) luz debajo de los puentes y fuera la caja vieja del paso de Tenderete (puentesLuz.js)
       try { hecho.luces = montarLucesPuentes(g, hecho.grupos, TRINCHERAS); } catch (e) { console.warn('Luz de los puentes:', e); }
+      g.postfx?.excludeFromAO?.(...(scene || g.scene).children.filter((o) => o.name.startsWith('puentes') && fueraDeAO(o)));
       // (Version 183) el asfalto y las rayas de los puentes, arriba y abajo (puenteRayas.js), en todos: antes solo en el
       // del Cabildo y el de Tenderete (los ponen sus barrios), y en los demás la zanja salía sin rayas
       try {

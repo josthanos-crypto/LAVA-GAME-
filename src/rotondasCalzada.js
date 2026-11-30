@@ -14,7 +14,8 @@ import { TRINCHERAS } from './trinchera.js';
 export function cruzaZanja(x, z, dx, dz) {
   const L = Math.hypot(dx, dz) || 1;
   for (const t of TRINCHERAS) {
-    if (t.tipo !== 'trinchera') continue;
+    // (Version 196) también los terraplenes: las aceras y bordillos de la calle del túnel subían por el terraplén como
+    // unas cuñas oscuras a los lados de la boca (el túnel lleva sus propias aceras)
     // (Version 193) solo lo que cruza casi de través (más de 60 grados): la circunvalación hace curvas dentro de su zanja
     // (en el enlace de San Bartolomé) y con 0,85 se quedaba sin asfalto ni rayas en ellas
     if (Math.abs((dx * t.u[0] + dz * t.u[1]) / L) > 0.5) continue;
@@ -25,8 +26,8 @@ export function cruzaZanja(x, z, dx, dz) {
 
 /** (Version 183) ¿un disco de radio r en (x, z) queda a caballo del borde de una zanja? (medio dentro, medio fuera) */
 export function aCaballoZanja(x, z, r) {
+  // (Version 196) también los terraplenes
   for (const t of TRINCHERAS) {
-    if (t.tipo !== 'trinchera') continue;
     let dentro = 0, fuera = 0;
     for (let k = 0; k <= 8; k++) {
       const a = (k / 8) * Math.PI * 2, q = k === 8 ? [x, z] : [x + Math.cos(a) * r, z + Math.sin(a) * r];
@@ -245,17 +246,54 @@ export function recortar(pts, anillos) {
 export function sinZanja(pts) {
   if (pts.length < 2) return [pts];
   // ¿toca alguna zanja? (mirando cada 3 m; casi ninguna calle la toca y así no se trocea nada)
+  // (Version 196) ni lo que pasa por encima de un túnel (terraplén): ahí el sombreador lo escondía a medias, triángulo a
+  // triángulo, y quedaban dientes oscuros en las bocas (encima del túnel van el asfalto y las rayas de puenteRayas.js)
+  const malo = (x, z, dx, dz) => cruzaZanja(x, z, dx, dz) || bajoTablero(x, z, 0.5, true);
   let toca = false;
   for (let i = 0; i < pts.length - 1 && !toca; i++) {
     const [ax, az] = pts[i], [bx, bz] = pts[i + 1];
     const n = Math.max(1, Math.ceil(Math.hypot(bx - ax, bz - az) / 3));
-    for (let k = 0; k <= n && !toca; k++) if (cruzaZanja(ax + (bx - ax) * k / n, az + (bz - az) * k / n, bx - ax, bz - az)) toca = true;
+    for (let k = 0; k <= n && !toca; k++) if (malo(ax + (bx - ax) * k / n, az + (bz - az) * k / n, bx - ax, bz - az)) toca = true;
   }
   if (!toca) return [pts];
   // la dirección de cada punto: la del tramo en el que cae
   let dir = [pts[1][0] - pts[0][0], pts[1][1] - pts[0][1]];
-  const fuera = (q) => !cruzaZanja(q[0], q[1], dir[0], dir[1]);
+  const fuera = (q) => !malo(q[0], q[1], dir[0], dir[1]);
   return partir(pts, fuera, (ax, az, bx, bz) => { dir = [bx - ax, bz - az]; });
+}
+
+/**
+ * (Version 196) ¿(x, z) cae en la cuesta de tierra de una trinchera sin muros (o a menos de holgura de su pie)? Un camino
+ * de peatones ahí se doblaba cuesta arriba como una cinta blanca torcida a los lados del puente del Cabildo
+ */
+export function enTalud(x, z, holgura = 1.3, todos = false) {
+  for (const t of TRINCHERAS) {
+    // (todos: también los terraplenes y las trincheras con muros; para las farolas, que se torcían en la cuesta)
+    if (!todos && (t.tipo !== 'trinchera' || t.muros !== false)) continue;
+    const qx = x - t.o[0], qz = z - t.o[1];
+    const a = Math.abs(qx * t.u[0] + qz * t.u[1]), l = Math.abs(-qx * t.u[1] + qz * t.u[0]);
+    if (a > t.llano + t.rampa || l < t.ancho - holgura || l > t.ancho + t.talud + 0.5) continue;
+    const s = Math.min(1, Math.max(0, (a - t.llano) / t.rampa));
+    if (Math.abs(t.prof * (a <= t.llano ? 1 : 1 - s * s * (3 - 2 * s))) > 0.3) return true;
+  }
+  return false;
+}
+
+/** (Version 196) ¿(x, z) cae debajo del tablero de un puente (o a menos de margen de él)? */
+export function bajoTablero(x, z, margen = 1, soloTuneles = false) {
+  for (const t of TRINCHERAS) {
+    if (soloTuneles && t.tipo !== 'terraplen') continue;
+    for (const p of t.puentes) {
+      const qx = x - p.o[0], qz = z - p.o[1];
+      if (Math.abs(qx * p.c[0] + qz * p.c[1]) < p.tabC + margen && Math.abs(-qx * p.c[1] + qz * p.c[0]) < p.tabX + margen) return true;
+    }
+  }
+  return false;
+}
+
+/** (Version 196) un camino de peatones sin lo que cruza una zanja por encima ni lo que cae en la cuesta de sus lados */
+export function caminoSinTalud(pts) {
+  return sinZanja(pts).flatMap((run) => partir(run, (q) => !enTalud(q[0], q[1])));
 }
 
 /** los trozos de una polilínea donde fuera(punto) se cumple; guarda sus puntos y añade los de corte (cada 0,5 m) */

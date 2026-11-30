@@ -3205,3 +3205,34 @@ Version 195 - El juego se abre siempre sin sonido (30/11/2026)
 - Al abrir el juego no suena nada: ni el motor, ni la ciudad, ni el mar. El sonido se pone con el botón del altavoz o con la tecla V.
 - Ya no se recuerda la elección de la vez anterior: cada vez que se abre, empieza en silencio.
 - Archivo: src/sound.js. Compila bien.
+
+Version 196 - Los puentes, repasados uno a uno por arriba y por abajo; el del Cabildo, arreglado (30/11/2026)
+- Pedido de Jose Manuel: "mirar todos los puentes por un lado y por el otro y arreglar el puente". El del Cabildo se
+  veia mal en la copia unida: una caja gris debajo del tablero, el tablero como una losa fina flotando, una mancha
+  negra bajo el tablero, barras largas en el cielo, gente andando por el aire encima de la zanja y sin rayas en la
+  bajada.
+- La causa grande (afectaba a todos los puentes): las aceras, bordillos y rayas de las calles no bajaban con la zanja.
+  Sus materiales traen gancho propio (la rotonda del Cabildo los recorta) y terrain.js los envuelve; trinchera.js solo
+  parcheaba el gancho general, asi que se quedaban arriba, flotando sobre la zanja. Ahora terrain.js tiene
+  extrasTerreno: la zanja se mete detras del terreno de cualquier material, en cualquier orden de carga.
+- Hecho en los puentes (trinchera.js):
+  * Debajo de los tableros con taludes de tierra, el talud forrado de hormigon con juntas (como en los pasos de verdad)
+    en vez del muro suelto al pie, que se veia como una caja gris.
+  * Canto del tablero a los dos lados (de lo bajo de las vigas a ras de la losa): ya no parece una lamina.
+  * Estribos en las dos puntas, enterrados: el tablero ya no queda en el aire donde el terreno no es plano.
+  * Cabildo: fondo de la zanja 1,8 m mas ancho (el camino de peatones del oeste caia en la cuesta) y tablero 4 m mas
+    ancho (la gente de la acera andaba por fuera de la valla).
+  * Fuera de la oclusion ambiental (calidad alta) todo lo que no baja con la zanja: dejaba estelas fantasma en el cielo
+    encima de las bocas de los tuneles.
+- Calles (world.js y rotondasCalzada.js): sin disco de asfalto en las esquinas a caballo de una zanja (la mancha negra
+  bajo el tablero del Cabildo); aceras, bordillos y caminos de peatones sin los trozos que suben por la cuesta de una
+  zanja o de un terraplen ni los que pasan por encima de un tunel (dientes oscuros en las bocas); farolas fuera de
+  debajo de los tableros y de las cuestas (salian torcidas).
+- puenteRayas.js: las rayas de la calle de abajo, por encima de su asfalto (en las rampas no se veian).
+- pruebas/puentes.js: foto() (camara fija que no depende de que el juego vaya fluido) y vista(k, i, 'abajo'|'arriba',
+  lado) para mirar cada cruce desde los dos lados.
+- Comprobado (PC de casa, calidad alta, de dia): los 13 cruces por arriba y por abajo desde los dos lados;
+  P.revisar() bien; Cabildo tambien en modo movil (horizontal, tactil). Compila. El juego sigue sin sonido.
+  De noche (23:00) el del Cabildo por abajo: lamparas del tablero encendidas.
+- Sin comprobar: de noche los demas cruces; en un movil de verdad. Quedan dos o tres triangulitos oscuros pequenos
+  dentro de la boca del tunel de la LZ-1.

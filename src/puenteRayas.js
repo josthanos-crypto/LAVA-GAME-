@@ -21,7 +21,9 @@ import { terrainY } from './terrain.js';
 
 const DASH = 3, GAP = 4, HW = 0.07;      // como dashGeometry de world.js
 const TABLERO = 0.16;                     // la cara de arriba de la losa del tablero (trinchera.js)
-const Y_FONDO = 0.10;                     // justo encima del asfalto del fondo de la zanja (0,08)
+// (Version 196) por encima de la calzada de la calle de abajo (0,14 a 0,16), no solo del asfalto del fondo (0,08): en las
+// rampas de la zanja la calzada de world.js las tapaba y la calle de abajo bajaba sin rayas
+const Y_FONDO = 0.19;
 const Y_LOSA = 0.32;                      // justo encima de la losa de debajo del puente (0,30)
 const PASO = 2;                           // las rayas llevan un punto cada 2 m: así siguen la cuesta
 
@@ -261,5 +263,14 @@ export function buildPuenteRayas(scene, map, nombres = ['Cabildo']) {
     if (mb) grupo.add(mb);
   }
   scene.add(grupo);
+  // (Version 196) lo que va pegado al tablero o encima del túnel ('stay'), fuera de la oclusión ambiental (ver fueraDeAO
+  // de trinchera.js); si el juego aún no tiene la oclusión, se espera un poco
+  const fuera = grupo.children.filter((o) => o.material?.userData?.trench === 'stay');
+  const quitar = (n) => {
+    const pf = window.__game?.postfx;
+    if (pf?.excludeFromAO) pf.excludeFromAO(...fuera);
+    else if (n > 0) setTimeout(() => quitar(n - 1), 1000);
+  };
+  if (fuera.length) quitar(30);
   return grupo;
 }

@@ -17,7 +17,7 @@ import { applyExtras } from './extraData.js';
 import { zone, markZones, charcoPromenade } from './zones.js';
 import { makeRoadIndex } from './roadIndex.js';
 import { caraArriba } from './caraArriba.js';
-import { anillosRotonda, anilloGeometry, anilloRayas, dentroDeAnillos, recortar, cruzaZanja, aCaballoZanja, sinZanja } from './rotondasCalzada.js';
+import { anillosRotonda, anilloGeometry, anilloRayas, dentroDeAnillos, recortar, cruzaZanja, aCaballoZanja, sinZanja, caminoSinTalud, enTalud, bajoTablero } from './rotondasCalzada.js';
 
 export async function loadMap(onProgress) {
   onProgress?.('Descargando mapa de Arrecife…', 10);
@@ -81,7 +81,9 @@ function addWindowLights(mat, onRatio = 0.5, strength = 1.6) {
 }
 
 // Flat ribbon along a polyline + discs at joints so corners don't crack open
-function roadGeometry(points, width, y) {
+// (Version 196) disco(x, z, r) false = sin disco en esa esquina: al lado de una zanja el disco (del ancho de la calzada)
+// caía dentro y el sombreador lo bajaba a la cuesta, debajo del puente (la mancha negra del puente del Cabildo)
+function roadGeometry(points, width, y, disco = null) {
   const half = width / 2;
   const positions = [], uvs = [], indices = [];
   let vi = 0, dist = 0;
@@ -110,6 +112,7 @@ function roadGeometry(points, width, y) {
   const DISC = 8;
   for (let i = 1; i < points.length - 1; i++) {
     const [cx, cz] = points[i];
+    if (disco && !disco(cx, cz, half)) continue;
     const center = vi;
     positions.push(cx, y, cz);
     uvs.push(0.5, 0);
@@ -841,7 +844,8 @@ function buildStreetlights(map) {
         const off = (r.w / 2 + 1.1) * side;
         // ángulo hacia la calzada para el brazo de la farola
         const lx = ax + dx * t + (-dz / len) * off, lz = az + dz * t + (dx / len) * off;
-        if (!calz.roadAt(lx, lz, 0.3, r)) spots.push([lx, lz, Math.atan2(dx / len * side, dz / len * side)]);
+        // (Version 196) ni debajo del tablero de un puente (la farola lo atravesaba) ni en la cuesta de una zanja
+        if (!calz.roadAt(lx, lz, 0.3, r) && !bajoTablero(lx, lz) && !enTalud(lx, lz, 0.5, true)) spots.push([lx, lz, Math.atan2(dx / len * side, dz / len * side)]);
         side = -side;
         d += 28;
       }
@@ -1337,6 +1341,21 @@ function buildPalms(map) {
   return group;
 }
 
+/** (Version 196) los trozos seguidos de cen cuyos puntos (ni el de cen ni el de ext, su borde de fuera) no caen en la
+ * cuesta de tierra de una zanja */
+function fueraDeTalud(cen, ext) {
+  const out = [];
+  let cur = [];
+  for (let i = 0; i < cen.length; i++) {
+    if (enTalud(cen[i][0], cen[i][1], 0, true) || enTalud(ext[i][0], ext[i][1], 0, true)) { if (cur.length > 1) out.push(cur); cur = []; } else cur.push(cen[i]);
+  }
+  if (cur.length > 1) out.push(cur);
+  return out;
+}
+
+/** (Version 196) para roadGeometry: sin disco en las esquinas que quedan a caballo del borde de una zanja */
+const sinCaballo = (x, z, r) => !aCaballoZanja(x, z, r);
+
 /** la misma polilínea con puntos intermedios cada `step` metros como mucho */
 function densify(pts, step) {
   const out = [pts[0]];
@@ -1414,7 +1433,8 @@ export function buildWorld(scene, map, onProgress, renderer) {
       const q = pts[i];
       // (Version 183) ni dentro de la zanja de una trinchera que la calle cruza por encima (ver cruzaZanja)
       const a = pts[Math.max(0, i - 1)], b = pts[Math.min(pts.length - 1, i + 1)];
-      const qBad = onOtherRoad(q[0], q[1], self) || cruzaZanja(q[0], q[1], b[0] - a[0], b[1] - a[1]);
+      // (Version 196) ni en la cuesta de una zanja o de un terraplén (subía o bajaba torcido por ella)
+      const qBad = onOtherRoad(q[0], q[1], self) || cruzaZanja(q[0], q[1], b[0] - a[0], b[1] - a[1]) || enTalud(q[0], q[1], 0, true) || bajoTablero(q[0], q[1], 1.5, true);
       const midBad = !qBad && cur.length > 0 && onOtherRoad((q[0] + cur[cur.length - 1][0]) / 2, (q[1] + cur[cur.length - 1][1]) / 2, self);
       if (qBad || midBad) {
         if (cur.length > 1) out.push(cur);
@@ -1429,13 +1449,14 @@ export function buildWorld(scene, map, onProgress, renderer) {
     const r = { ...r0, p: densify(r0.p, 6) };
     if (r0.dirt) continue;   // los caminos de tierra del campo los pinta casaCampo.js, sin acera ni bordillo
     if (r.ped) {
-      pedGeoms.push(roadGeometry(r.p, r.w, 0.13));
+      // (Version 196) sin los trozos que cruzan una zanja por encima o suben por la cuesta de tierra de sus lados
+      for (const run of caminoSinTalud(r.p)) pedGeoms.push(roadGeometry(run, r.w, 0.13, sinCaballo));
       continue;
     }
     if (arcoPintado.has(r0)) continue;   // el anillo entero ya está puesto arriba
     const y = 0.14 + (r.major ? 0.02 : 0);
     // (Version 193) sin el trozo que cruza por encima de una zanja (lo pone el puente)
-    for (const run of sinZanja(r.p)) roadGeoms.push(roadGeometry(run, r.w, y));
+    for (const run of sinZanja(r.p)) roadGeoms.push(roadGeometry(run, r.w, y, sinCaballo));
     // acera elevada 10 cm sobre la calzada (que se note el escalón), con bordillo de piedra clara
     // por encima y la cuneta más oscura al pie (José Manuel: «que se diferencie la acera con relieve»)
     const walkY = y + WALK_RISE;
@@ -1449,7 +1470,11 @@ export function buildWorld(scene, map, onProgress, renderer) {
     for (const side of [1, -1]) {
       // (hasta la fachada si ajusteCalles.js la ha medido: aceraL / aceraR; si no, 2,2 m)
       const aw = (side > 0 ? r0.aceraL : r0.aceraR) || 2.2;
-      for (const run of runs(offsetPolyline(r.p, side * (r.w / 2 + aw / 2)), r0)) walkGeoms.push(roadGeometry(run, aw, walkY));
+      // (Version 196) sin los trozos que se suben por la cuesta de tierra de una zanja: en la calle de abajo del puente del
+      // Cabildo la acera llega hasta las fachadas y su borde de fuera subía por el talud (desde abajo, unas barras
+      // largas en el cielo a los dos lados del puente). Ahí van los caminos de peatones del mapa, en el fondo
+      const cen = offsetPolyline(r.p, side * (r.w / 2 + aw / 2)), ext = offsetPolyline(r.p, side * (r.w / 2 + aw));
+      for (const tramo of fueraDeTalud(cen, ext)) for (const run of runs(tramo, r0)) walkGeoms.push(roadGeometry(run, aw, walkY, sinCaballo));
       for (const run of runs(offsetPolyline(r.p, side * r.w / 2), r0)) curbGeoms.push(curbGeometry(side > 0 ? run : [...run].reverse(), y - 0.02, walkY));
       for (const run of runs(offsetPolyline(r.p, side * (r.w / 2 + 0.1)), r0)) kerbTops.push(lineGeometry(run, walkY + 0.004, 0.1));
       for (const run of runs(offsetPolyline(r.p, side * (r.w / 2 - 0.18)), r0)) gutters.push(lineGeometry(run, y + 0.004, 0.18));

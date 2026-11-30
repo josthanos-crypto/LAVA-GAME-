@@ -452,9 +452,19 @@ function inject(material, shader) {
       .replace('#include <common>', '#include <common>\n' + GLSL_FRAG_PARS)
       .replace('#include <clipping_planes_fragment>', '#include <clipping_planes_fragment>\n' + GLSL_FRAG_DISCARD);
   }
+  for (const h of extrasTerreno.hooks) h(material, shader);
 }
 
-const key = (m) => '|terreno:' + (m.userData?.terrain || 'sigue') + (m.userData?.terrainSeg ? ':' + m.userData.terrainSeg : '');
+/**
+ * (Version 196) lo que otros módulos añaden detrás del terreno (trinchera.js: la zanja de los puentes) y su parte de la
+ * clave del sombreador. Antes trinchera.js solo parcheaba el gancho general: los materiales con gancho propio, que
+ * wrap() envuelve (aceras, bordillos y rayas de las calles, recortados por la rotonda del Cabildo), se quedaban sin
+ * zanja y flotaban por encima de ella a la altura de la calle de arriba
+ */
+export const extrasTerreno = { hooks: [], claves: [] };
+
+const key = (m) => '|terreno:' + (m.userData?.terrain || 'sigue') + (m.userData?.terrainSeg ? ':' + m.userData.terrainSeg : '')
+  + extrasTerreno.claves.map((f) => f(m)).join('');
 
 /** todos los materiales que no tengan su propio onBeforeCompile (incluidos los de sombras) */
 function installDefault() {
