@@ -3246,3 +3246,13 @@ Version 197 - Lo nuevo de la cola de capturas despues de la 194: Rambla Medular 
 - tools/fachadas_v194_montar.py pasa a tools/fachadas_montar.py y lleva el numero de version como tercer dato.
 - Rotulos leidos en las fotos, sin poner (hay que confirmarlos): "Armeria La Fuente" (Calle Guanapay), "Archivo Arrecife" (Calle Brasil). "Restaurante Gopi" ya estaba en el juego.
 - No probado esta vez en modo movil (es el mismo dibujante que en la 194, que si se probo). Compila bien.
+
+Version 198 - Lo nuevo de la cola de capturas despues de la 197: El Charco y Playa Honda, 62 tramos (95 casas, 8 solares) con su fachada dibujada (30/11/2026)
+- Fotos nuevas: las capturadas el 30/11/2026 entre las 11:42 y las 15:32 (193 pasos, 579 fotos). El Charco: Juan de Quesada, La Graciosa, La Puntilla, Las Golondrinas, Liebre, Lugo, Muelle, Murcia, Orense, Pasaje Fotografo Gabriel Fernandez, Pontevedra, Tres Papas, Trinidad de Leon Perdomo, D y Pasaje El Velero. Playa Honda: Avenida Playa Honda, Agua Marina, Ancla, Anzuelo, Barlovento, Bita, Bolardo, Cruceta, Crujia, Estay, Federico Moreno Torroba, Gavia y Goleta.
+- Calle Hermanos Diaz Rijo (Playa Honda) no entra: la cola la estaba capturando en ese momento; va en la siguiente tanda.
+- 191 fotos de lado dan a bloques genericos: salen 69 tramos; ninguno pisa casas ya puestas.
+- Cada casa se describio mirando su foto. Quedan fuera 7 tramos: la foto mira a una plaza, un jardin o a lo largo de la calle, o pisa otro tramo del mismo bloque.
+- En el juego: 1270 aceras de casas (1208 + 62) y 84 casas dibujadas nuevas en pie (el resto se quedan genericas o son solares). Sin errores en la consola. El juego sigue sin sonido.
+- Archivos: src/barrios/compartido/fachadasCasaV198.js (nuevo), src/fachadasDibujadas/calles/v198_fotos_nuevas.js (nuevo), fachadasCasa.js (los junta al final de ACERAS).
+- Rotulos leidos en las fotos, sin poner (hay que confirmarlos): "Donde Celso" (Calle Juan de Quesada, letra cursiva). Graciplus, Oishi, ICSE y Siemens Maquinaria ya estaban en el juego.
+- Las fotos usadas (579 PNG) se borran para siempre al acabar, como pidio Jose Manuel. No probado esta vez en modo movil. Compila bien.
