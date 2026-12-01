@@ -3291,3 +3291,13 @@ Version 203
 Version 204
 - El frente del casino (Real Club Nautico) rehecho como en las fotos (Festival Atlantico 2018, Canarias7 2024): da al norte, al aparcamiento, y es una sola fachada blanca larga y seguida de punta a punta, con los ventanales oscuros, la franja azul marino y la barandilla de barco; el cuerpo alto con el rotulo «Real Club Nautico» en la mitad del este, el porche blanco de la entrada con la puerta y los escalones debajo, las banderas en el extremo del este y la esquina redondeada hacia la curva de Blas Cabrera Felipe. Lo de dentro (pista, piscina, solarium) sigue igual.
 - Archivo: src/casinoNautico.js. Compila bien. El juego sigue sin sonido.
+
+Version 205 - Lo nuevo de la cola de capturas despues de la 198: Playa Honda (y lo de "altavista" que en realidad cae en Playa Honda), 32 tramos (37 casas, 7 solares) con su fachada dibujada (01/12/2026)
+- Fotos nuevas: las capturadas del 30/11/2026 15:32 al 01/12/2026 11:44 (306 pasos, 918 fotos). Playa Honda: Hermanos Diaz Rijo, Joaquin Rodrigo, Joaquin Turina, Jose Maria Gil, La Camuesa, Lancha, Las Adelfas, Las Palmeras, Las Puntas, Los Cactus, Los Hibiscos, Maria Merida, Mascaron, Mayor, Nestor Alamo, Noray, Proa, Red, Sotavento, Tinecheide, Toldilla, Trancanil, Paseo de Sotavento, Residencial Playa Honda y Via Secundino Delgado. Carpeta altavista: Fray Luis De Leon, Testeina, Guillermo Tophan y Guillermo Toledo Duchemin (Maps las llevo a calles de Playa Honda como Chimidas o Granada; cada foto va donde se hizo).
+- Calle Enrique Suarez Lubary (altavista) no entra: se estaba capturando en ese momento; va en la siguiente tanda.
+- La mayoria de las fotos dan a casas ya hechas: 181 fotos de lado dan a bloques genericos y salen 38 tramos; ninguno pisa casas ya puestas.
+- Cada casa se describio mirando su foto. Quedan fuera 6 tramos: la foto mira a lo largo de la calle, a un muro o pegada a la pared, o pisa otro tramo del mismo bloque.
+- En el juego: 1302 aceras de casas (1270 + 32) y 31 casas dibujadas nuevas en pie (el resto se quedan genericas o son solares). Sin errores en la consola. El juego sigue sin sonido.
+- Archivos: src/barrios/compartido/fachadasCasaV205.js (nuevo), src/fachadasDibujadas/calles/v205_fotos_nuevas.js (nuevo), fachadasCasa.js (los junta al final de ACERAS).
+- Rotulos leidos, sin poner (hay que confirmarlos): "Cocinas modulan..." (Residencial Playa Honda, puede estar cortado). "KIROLBET" es un cartel de apuestas de un bar de Calle Mayor, no el nombre del bar.
+- Las fotos usadas (918 PNG) se borran para siempre al acabar, como pidio Jose Manuel. No probado esta vez en modo movil. Compila bien.
