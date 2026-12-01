@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { TRINCHERAS } from './trinchera.js';
 import { asphaltTexture } from './textures.js';
 import { terrainY } from './terrain.js';
+import { esAutovia, rayasAutovia } from './circunvalacion.js';
 
 /**
  * El asfalto y las rayas de los puentes grandes (Version 134, pedido por José Manuel: «el puente del Cabildo se ve
@@ -89,6 +90,13 @@ export function cinta(pos, pts, yDe, hw, trazos) {
 
 /** las rayas de un trozo de calle, como las pinta world.js: bordes continuos en las grandes y discontinua en medio */
 function rayasDe(pos, r, run, yDe) {
+  // (Version 201) la circunvalación: carriles de autovía, como en world.js
+  if (esAutovia(r)) {
+    const { continuas, discontinuas } = rayasAutovia(r);
+    for (const d of continuas) cinta(pos, desplazar(run, d), yDe, 0.08, false);
+    for (const d of discontinuas) cinta(pos, desplazar(run, d), yDe, HW, true);
+    return;
+  }
   if (r.major) {
     cinta(pos, desplazar(run, r.w / 2 - 0.35), yDe, 0.04, false);
     cinta(pos, desplazar(run, -r.w / 2 + 0.35), yDe, 0.04, false);

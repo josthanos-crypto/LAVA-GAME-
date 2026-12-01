@@ -17,6 +17,7 @@ import { applyExtras } from './extraData.js';
 import { zone, markZones, charcoPromenade } from './zones.js';
 import { makeRoadIndex } from './roadIndex.js';
 import { caraArriba } from './caraArriba.js';
+import { esAutovia, rayasAutovia } from './circunvalacion.js';
 import { anillosRotonda, anilloGeometry, anilloRayas, dentroDeAnillos, recortar, cruzaZanja, aCaballoZanja, sinZanja, caminoSinTalud, enTalud, bajoTablero } from './rotondasCalzada.js';
 
 export async function loadMap(onProgress) {
@@ -1465,6 +1466,13 @@ export function buildWorld(scene, map, onProgress, renderer) {
       // borde pintado, para que el anillo se lea como calzada
       edgeGeoms.push(lineGeometry(offsetPolyline(r.p, r.w / 2 - 0.35), y + 0.01, 0.08));
       edgeGeoms.push(lineGeometry(offsetPolyline(r.p, -r.w / 2 + 0.35), y + 0.01, 0.08));
+      continue;
+    }
+    // (Version 201) la circunvalación es autovía: sin aceras ni bordillos, y sus rayas de carriles (circunvalacion.js)
+    if (esAutovia(r0)) {
+      const { continuas, discontinuas } = rayasAutovia(r0);
+      for (const d of continuas) for (const run of sinAnillo(offsetPolyline(r.p, d))) edgeGeoms.push(lineGeometry(run, y + 0.012, 0.08));
+      for (const d of discontinuas) for (const run of sinAnillo(offsetPolyline(r.p, d))) dashGeoms.push(dashGeometry(run, y + 0.012));
       continue;
     }
     for (const side of [1, -1]) {

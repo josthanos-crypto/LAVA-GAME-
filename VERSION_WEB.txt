@@ -3266,3 +3266,28 @@ Version 200 - La Delegacion del Gobierno, en su sitio (30/11/2026)
 - El castillete con la portada de dos arcos, el balcon verde, las banderas y la placa da a Blas Cabrera Felipe; el ala baja dobla la esquina por Jose Betancort. El edificio de la biblioteca vuelve a ser normal.
 - Las ventanas del edificio quedaban metidas dentro de la pared blanca y no se veian: ahora salen.
 - Archivo: src/delegacion.js. Compila bien. El juego sigue sin sonido.
+
+
+Version 201
+- La circunvalacion (LZ-3) arreglada entera, como autovia. Pedido por Jose Manuel en el puente de Francisco Matallana: solo habia un lado hecho, tenia acera y gente patinando.
+- Faltaban trozos de calzada: 127 m del sentido este bajo el puente de Francisco Matallana, 20 m del sentido oeste justo debajo del tablero, y 320 m + 37 m entre el enlace de la LZ-1 y Maneje. Se rellenan con los puntos de OpenStreetMap (se habian perdido al juntar el mapa del norte).
+- Sin aceras ni bordillos en toda la circunvalacion; ni peatones ni patinadores por ella (esta prohibido andar).
+- Rayas de autovia: carriles de 3,5 m, linea continua en los dos bordes y discontinua entre carriles (2 o 3 por sentido segun el tramo), tambien dentro de las zanjas de los puentes. Los coches van por el carril de la derecha.
+- Archivo nuevo: src/circunvalacion.js (retoques en world.js, puenteRayas.js, aceras.js, skaters.js, traffic.js). Compila bien. El juego sigue sin sonido.
+
+
+Version 202
+- El Real Casino Club Nautico (al lado de la Delegacion del Gobierno) como en las fotos: el edificio blanco tipo barco con la franja azul marino, la barandilla de barco, el cuerpo alto con el rotulo «Real Club Nautico» y los mastiles con banderas; el ala de la piscina, la pista verde con su valla y la piscina con el solarium, las tumbonas y el murete al mar. Antes era un solar con tres cajas sueltas.
+- El mollito: el muelle pequeno de adoquin oscuro de enfrente de la Delegacion, pegado a la Biblioteca, con su borde de piedra y la escalerilla de la punta para subir del agua (se puede tirar uno al agua desde alli), y doce barquitas fondeadas en la bahia, meciendose.
+- El Parque Islas Canarias como esta ahora: 16 jardineras con murete de piedra clara, picon negro, buganvillas, tabaibas, arbustos y palmeras; la plaza de losa clara redondeada hacia el casino con el ovalo del mosaico de azulejo roto verde, azul y amarillo; farolas altas de cabeza curvada y bancos. La zona de juegos sigue como estaba.
+- Sacado de fotos de internet (Flickr, Alamy, Canarias7) y de la ortofoto del IGN. Archivos nuevos: src/casinoNautico.js, src/mollito.js, src/parqueIslasCanarias.js. Compila bien. El juego sigue sin sonido.
+
+
+Version 203
+- El esqueleto de ballena (rorcual tropical de 11 m) en su sitio: en el brazo oeste del Charco, en las Cuatro Esquinas (Avenida Cesar Manrique, 11), metido en el agua a unos metros del muro de la avenida, sobre dos columnas blancas, casi recto, con la cabeza hacia el oeste y la cola oscura, como en las fotos de internet y como dijo Jose Manuel. Estaba en el otro lado, fuera del estanque de la entrada del Charco, junto al puente.
+- Archivo: src/charcoEntrada.js. Compila bien. El juego sigue sin sonido.
+
+
+Version 204
+- El frente del casino (Real Club Nautico) rehecho como en las fotos (Festival Atlantico 2018, Canarias7 2024): da al norte, al aparcamiento, y es una sola fachada blanca larga y seguida de punta a punta, con los ventanales oscuros, la franja azul marino y la barandilla de barco; el cuerpo alto con el rotulo «Real Club Nautico» en la mitad del este, el porche blanco de la entrada con la puerta y los escalones debajo, las banderas en el extremo del este y la esquina redondeada hacia la curva de Blas Cabrera Felipe. Lo de dentro (pista, piscina, solarium) sigue igual.
+- Archivo: src/casinoNautico.js. Compila bien. El juego sigue sin sonido.

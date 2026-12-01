@@ -1,3 +1,4 @@
+import { carrilDerecho } from './circunvalacion.js';
 import * as THREE from 'three';
 import { randomTrafficCar } from './carModels.js';
 import { roadSigns, lightState } from './senales.js';
@@ -325,7 +326,8 @@ export class Traffic {
     const a = this.pathPoint(car, car.seg);
     const b = this.pathPoint(car, car.seg + 1);
     // sentido único de un carril: por el centro; si no, por el carril de la derecha
-    const lane = car.road.ow && car.road.w < 9 ? 0 : car.road.w * 0.22;
+    // (Version 201) en la circunvalación, por el centro del carril de la derecha de los pintados (circunvalacion.js)
+    const lane = car.road.autovia ? carrilDerecho(car.road) : car.road.ow && car.road.w < 9 ? 0 : car.road.w * 0.22;
     const dx = b[0] - a[0], dz = b[1] - a[1];
     const len = Math.hypot(dx, dz) || 0.001;
     // por la derecha (en España): la derecha de quien va de a a b es (−dz, dx)

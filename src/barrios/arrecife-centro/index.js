@@ -37,6 +37,9 @@ import { tuneLocalesCharco, buildLocalesCharco } from '../../localesCharco.js';
 import { tuneRestaurantesCharco, buildRestaurantesCharco } from '../../restaurantesCharco.js';
 import { tuneRestaurantesCharco2, buildRestaurantesCharco2 } from '../../restaurantesCharco2.js';
 import { tuneGranHotel, buildGranHotel } from '../../granHotel.js';
+import { tuneCasinoNautico, buildCasinoNautico } from '../../casinoNautico.js';
+import { buildMollito } from '../../mollito.js';
+import { tuneParqueIslasCanarias, buildParqueIslasCanarias } from '../../parqueIslasCanarias.js';
 import { tuneElAlmacen, buildElAlmacen } from '../../elAlmacen.js';
 import { tuneHotelLancelot, buildHotelLancelot } from '../../hotelLancelot.js';
 import { tuneMasLugares, buildMasLugares } from './masLugares.js';
@@ -77,6 +80,9 @@ export function prepararMapa(map) {
   tuneRestaurantesCharco2(map);
   // el Arrecife Gran Hotel: se apunta la torre del mapa para ponerle la piel de las fotos
   tuneGranHotel(map);
+  // (Version 202) el Real Casino Club Náutico y el Parque Islas Canarias como están ahora
+  tuneCasinoNautico(map);
+  tuneParqueIslasCanarias(map);
   // El Almacén de César Manrique: la manzana a una planta encalada y fuera sus rótulos genéricos
   tuneElAlmacen(map);
   // el Hotel Lancelot: fuera su rótulo genérico (lleva el suyo en la fachada)
@@ -170,6 +176,10 @@ export async function construirConLocales({ scene, map, colliders, locales, touc
   const restaurantesCharco2 = buildRestaurantesCharco2(scene, colliders, map, locales);
   // el Arrecife Gran Hotel como en las fotos: la torre de cristal con las franjas blancas y la entrada del norte
   const granHotel = buildGranHotel(scene, colliders, map);
+  // (Version 202) el casino, el mollito de enfrente de la Delegación con sus barquitas y el Parque Islas Canarias
+  buildCasinoNautico(scene, colliders);
+  buildMollito(scene, colliders, { touch });
+  buildParqueIslasCanarias(scene, colliders, { touch });
   // El Almacén como en las fotos: la fachada encalada con la carpintería verde, la celosía y los faroles
   const elAlmacen = buildElAlmacen(scene, colliders, map);
   // el Hotel Lancelot como en la foto: las logias blancas de la fachada de la playa y el paño con el logo

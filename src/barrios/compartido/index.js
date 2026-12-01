@@ -50,6 +50,7 @@ import { tuneRamblaMuroNorte, buildRamblaMuroNorte } from '../../ramblaMuroNorte
 import { tuneFachadasCasa } from './fachadasCasa.js';
 import { tuneSolares, buildSolares } from '../../solares.js';
 import { tuneAparcadosFotos } from '../../aparcadosFotos.js';
+import { tuneCircunvalacion } from '../../circunvalacion.js';
 
 export const BARRIO = {
   id: 'compartido',
@@ -59,6 +60,8 @@ export const BARRIO = {
 
 /** retoques al mapa antes de levantar la ciudad */
 export function prepararMapa(map) {
+  // (Version 201) la circunvalación: los trozos de calzada que faltaban y, como es autovía, sin aceras
+  tuneCircunvalacion(map);
   // las cuestas bruscas de lo que queda fuera de los barrios (carreteras, periferia), suavizadas
   map.desnivelesResto = desnivelesResto();
   // y los pocos picos y uves que quedaban en mitad de una calle, redondeados
