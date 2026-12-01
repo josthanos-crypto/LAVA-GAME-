@@ -3,6 +3,7 @@ import ACERAS_V194 from './fachadasCasaV194.js';
 import ACERAS_V197 from './fachadasCasaV197.js';
 import ACERAS_V198 from './fachadasCasaV198.js';
 import ACERAS_V205 from './fachadasCasaV205.js';
+import ACERAS_V206 from './fachadasCasaV206.js';
 
 /**
  * (Version 180) Las fachadas que seguían genéricas en Altavista, Argana Alta y Titerroy (y los tramos vecinos de
@@ -26,6 +27,7 @@ import ACERAS_V205 from './fachadasCasaV205.js';
  * (Version 197) Lo capturado despues de la 194 (Rambla Medular en El Lomo y El Charco): en fachadasCasaV197.js.
  * (Version 198) Lo capturado despues de la 197 (El Charco y Playa Honda, 30-11-2026 hasta las 15:32): en fachadasCasaV198.js.
  * (Version 205) Lo capturado despues de la 198 (Playa Honda y Altavista, 30-11-2026 15:32 a 01-12-2026 11:44): en fachadasCasaV205.js.
+ * (Version 206) Lo capturado despues de la 205 en altavista (01-12-2026 de 11:44 a 14:40): en fachadasCasaV206.js.
  */
 
 const B = '#f1eee7';
@@ -2718,6 +2720,8 @@ const ACERAS = [
   ...ACERAS_V198,
   // ===== FOTOS NUEVAS (Version 205): Playa Honda y Altavista, capturado del 30-11-2026 15:32 al 01-12-2026 11:44 (fachadasCasaV205.js) =====
   ...ACERAS_V205,
+  // ===== FOTOS NUEVAS (Version 206): Altavista, capturado el 01-12-2026 de 11:44 a 14:40 (fachadasCasaV206.js) =====
+  ...ACERAS_V206,
 ];
 
 // (Version 186) naves y bloques que son un solo edificio (Naos, el polígono, Crispín Corujo): se pinta entero, sin

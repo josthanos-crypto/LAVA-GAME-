@@ -3301,3 +3301,12 @@ Version 205 - Lo nuevo de la cola de capturas despues de la 198: Playa Honda (y 
 - Archivos: src/barrios/compartido/fachadasCasaV205.js (nuevo), src/fachadasDibujadas/calles/v205_fotos_nuevas.js (nuevo), fachadasCasa.js (los junta al final de ACERAS).
 - Rotulos leidos, sin poner (hay que confirmarlos): "Cocinas modulan..." (Residencial Playa Honda, puede estar cortado). "KIROLBET" es un cartel de apuestas de un bar de Calle Mayor, no el nombre del bar.
 - Las fotos usadas (918 PNG) se borran para siempre al acabar, como pidio Jose Manuel. No probado esta vez en modo movil. Compila bien.
+
+Version 206 - Lo nuevo de la cola de capturas en Altavista despues de la 205: 73 tramos (119 casas, 15 solares) con su fachada dibujada (01/12/2026)
+- Fotos nuevas: las de altavista capturadas el 01/12/2026 entre las 11:44:55 y las 14:40:17 (284 pasos, 852 fotos): Enrique Suarez Lubary, Leon y Castillo, Los Caletones, Jacinto Benavente, Muelle Chico, Virgilio Cabrera, Guipuzcoa, La Joaquina, Ibiza, Alava, Mina, Rioja, Garcia Lorca, Palma de Mallorca, Tinguaton, Ruiz de Alarcon, Guacimeta, Vitoria, San Sebastian y Donante de Sangre. Centro no se ha tocado (se estaba capturando).
+- 85 tramos sobre bloques genericos; ninguno pisa casas ya puestas.
+- Cada casa se describio mirando su foto. Quedan fuera 12 tramos: la foto mira a un parque, una plaza, un cruce o la carretera, fotos que no casan entre si, o pisa otro tramo del mismo bloque.
+- En el juego: 1375 aceras de casas (1302 + 73) y 99 casas dibujadas nuevas en pie (el resto se quedan genericas o son solares). Sin errores en la consola. El juego sigue sin sonido.
+- Archivos: src/barrios/compartido/fachadasCasaV206.js (nuevo), src/fachadasDibujadas/calles/v206_fotos_nuevas.js (nuevo), fachadasCasa.js (los junta al final de ACERAS).
+- Rotulos leidos, sin poner (hay que confirmarlos): "Novia Flor" (floristas / atelier) y "Sunfrica". Un "PRO" en el mural de un taller (dudoso). "Suelos y Saunas Lanzarote" ya estaba en el juego.
+- Las fotos usadas (852 PNG de altavista) se borran para siempre al acabar. No probado esta vez en modo movil. Compila bien.
