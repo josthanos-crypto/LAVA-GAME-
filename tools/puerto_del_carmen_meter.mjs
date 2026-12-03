@@ -134,6 +134,7 @@ for (const el of lista('calles')) {
   if (t.tunnel && t.tunnel !== 'no') rd.tu = 1;
   if (t.layer && Number(t.layer)) rd.ly = Number(t.layer);
   if (t.sidewalk) rd.sw = t.sidewalk;
+  if (t.lane_markings === 'no') rd.lm = 0;   // (Version 211) sin rayas pintadas
   if (t.surface && !/asphalt|paved|concrete/.test(t.surface)) rd.sf = t.surface;
   if (t.oneway === 'yes' || t.oneway === '1' || t.oneway === '-1') rd.ow1 = 1;
   roads.push(rd);
@@ -354,6 +355,16 @@ for (const el of lista('senales')) {
   if (t.highway === 'bus_stop') paradas.push([...q, t.name || '', t.shelter === 'yes' ? 1 : 0, t.bench === 'yes' ? 1 : 0]);
 }
 
+// ---------- paradas de taxi (Version 211) ----------
+const taxis = [];
+for (const el of lista('taxis')) {
+  const lat = el.lat ?? el.center?.lat, lon = el.lon ?? el.center?.lon;
+  if (lat == null || lon == null) continue;
+  const q = toXZ(lat, lon).map(v => Math.round(v * 10) / 10);
+  if (q[0] >= X_VIEJO - 0.5 || !dentro(q)) continue;
+  taxis.push(q);
+}
+
 // ---------- límites y salida ----------
 const todos = [...roads.flatMap(r => r.p), ...buildings.flatMap(b => b.p)];
 const bounds = {
@@ -365,7 +376,7 @@ const out = {
     zona: 'Puerto del Carmen (Tías), Matagorda, Los Pocillos y el aeropuerto', fuente: 'OpenStreetMap (ODbL)',
     fecha: new Date().toISOString().slice(0, 10), bounds, roads: roads.length, buildings: buildings.length, signs: signs.length,
   },
-  roads, buildings, signs, fuel, areas, trees, beaches, roundabouts, piscinas, aparcamientos, puentes, aeropuerto,
+  roads, buildings, signs, fuel, areas, trees, beaches, roundabouts, piscinas, aparcamientos, puentes, aeropuerto, taxis,
   sentidos: { one, two, cross, luz, stop, ceda, paradas },
 };
 writeFileSync(SALIDA, JSON.stringify(out));
@@ -377,4 +388,5 @@ console.log('calles: repetidas', cuenta.repetidas, '· enteras al este', cuenta.
 console.log('sentido único', one.length, '· doble', two.length, '· pasos', cross.length, '· semáforos', luz.length);
 console.log('sin acera', roads.filter(r => r.sa).length, '· autovía (trunk de un sentido)', roads.filter(r => /^trunk|^motorway/.test(r.hw) && r.ow1).length);
 console.log('aeropuerto: pistas', aeropuerto.pistas.length, '· rodaduras', aeropuerto.rodaduras.length, '· plataformas', aeropuerto.plataformas.length, '· STOP', stop.length, '· ceda', ceda.length, '· paradas', paradas.length);
+console.log('paradas de taxi', taxis.length, '· calles sin rayas (lane_markings=no)', roads.filter(r => r.lm === 0).length);
 console.log('límites', bounds);

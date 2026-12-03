@@ -1482,6 +1482,8 @@ export function buildWorld(scene, map, onProgress, renderer) {
     }
     // (Version 209) las carreteras y caminos sin casas al lado (r.sinAcera: Puerto del Carmen) no llevan acera ni bordillo
     for (const side of r0.sinAcera ? [] : [1, -1]) {
+      // (Version 211) y las que solo tienen acera a un lado (OpenStreetMap: sidewalk=left o right)
+      if (side > 0 ? r0.sinAceraD : r0.sinAceraI) continue;
       // (hasta la fachada si ajusteCalles.js la ha medido: aceraL / aceraR; si no, 2,2 m)
       const aw = (side > 0 ? r0.aceraL : r0.aceraR) || 2.2;
       // (Version 196) sin los trozos que se suben por la cuesta de tierra de una zanja: en la calle de abajo del puente del
@@ -1493,12 +1495,24 @@ export function buildWorld(scene, map, onProgress, renderer) {
       for (const run of runs(offsetPolyline(r.p, side * (r.w / 2 + 0.1)), r0)) kerbTops.push(lineGeometry(run, walkY + 0.004, 0.1));
       for (const run of runs(offsetPolyline(r.p, side * (r.w / 2 - 0.18)), r0)) gutters.push(lineGeometry(run, y + 0.004, 0.18));
     }
-    if (r.major) {
-      for (const s of [1, -1]) for (const run of sinAnillo(offsetPolyline(r.p, s * (r.w / 2 - 0.35)))) edgeGeoms.push(lineGeometry(run, y + 0.01, 0.08));
+    // (Version 211) las carreteras de Puerto del Carmen (r.borde: sin acera en algún lado) llevan también su raya de
+    // borde, y el arcén por fuera: la raya va al ancho de sus carriles (3,5 m cada uno; 4 m el carril único de un
+    // ramal) cuando la calzada es más ancha que eso
+    if (r.major || r0.borde) {
+      let borde = r.w / 2 - 0.35;
+      if (r0.pdc) {
+        const n = r0.ow ? (r0.lanes || 1) : Math.max(1, (r0.lanes || 2) / 2);
+        borde = Math.min(borde, r0.ow ? (n === 1 ? 2 : n * 1.75) : n * 3.5);
+      }
+      for (const s of [1, -1]) for (const run of sinAnillo(offsetPolyline(r.p, s * borde))) edgeGeoms.push(lineGeometry(run, y + 0.01, 0.08));
     }
     // línea del medio: solo donde separa algo. En doble sentido, discontinua y continua al llegar a un
     // cruce; en sentido único solo si la calle es ancha (dos carriles), como separación de carriles
-    const twoLanes = r0.ow ? r.w >= 9 : (r.major || r.w >= 6.5);
+    // (Version 211) en Puerto del Carmen mandan los datos de la calle: sin raya donde OpenStreetMap dice que no hay
+    // rayas pintadas (lm = 0) o que es de un solo carril, y con ella en las de un sentido con dos carriles
+    const twoLanes = r0.pdc && r0.lm === 0 ? false
+      : r0.pdc && r0.lanes ? (r0.ow ? r0.lanes >= 2 && r.w >= 6.5 : r0.lanes >= 2 && (r.major || r.w >= 6.5))
+        : r0.ow ? r.w >= 9 : (r.major || r.w >= 6.5);
     if (twoLanes) {
       // (sin pintar encima de las bandas de los pasos de peatones: marks.clip)
       const { a0, a1, b0, b1 } = marks.centre(r0);

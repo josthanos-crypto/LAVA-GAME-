@@ -31,6 +31,7 @@ const K = {
   stripe: [0.02, 0.022, 0.025],
   blue: [0.03, 0.11, 0.42],
   yellow: [0.92, 0.66, 0.04],
+  beige: [0.69, 0.55, 0.32],   // el techo de los taxis de Tías (Version 211)
   glass: [0, 0, 0],
   black: [0.03, 0.032, 0.035],
   under: [0.012, 0.012, 0.013],
@@ -214,6 +215,11 @@ const MODELS = {
 };
 // variantes con rotulación: taxi y Policía Local (sobre la berlina blanca)
 MODELS.taxi = { ...MODELS.sedan, name: 'Taxi', taxi: true, colors: [0xf2f2f2] };
+// (Version 211) el taxi de Tías (Puerto del Carmen), como manda el artículo 20 de su Reglamento Municipal de Taxi:
+// «color blanco en todo el vehículo y techo color beige», y en las dos puertas delanteras el escudo del Ayuntamiento
+// y la leyenda «Tías. L.M.» con el número de licencia. No sale en el tráfico al azar (FLEET): lo pone traffic.js
+// en las calles de Puerto del Carmen y taxisPuertoDelCarmen.js en sus paradas.
+MODELS.taxiTias = { ...MODELS.sedan, name: 'Taxi de Tías', taxi: true, tias: true, roofCol: 'beige', colors: [0xf2f2f2] };
 MODELS.police = {
   ...MODELS.sedan, name: 'Policía Local', livery: 'police', checker: 0.24, lightBar: true, colors: [0xf4f5f7],
   rear: { ...MODELS.sedan.rear, text: 'POLICÍA LOCAL' },
@@ -412,10 +418,10 @@ function faceColor(s, j, z, y, c) {
     if (inWin) return s.pillars.some(p => Math.abs(z - p) < 0.045) ? K.black : K.glass;
     return s.pillarCol === 'paint' ? K.paint : K.black;
   }
-  if (tag === 'rail') return s.roofCol === 'black' ? K.black : K.paint;
+  if (tag === 'rail') return s.roofCol === 'black' ? K.black : s.roofCol === 'beige' ? K.beige : K.paint;
   if (s.topGlass.some(([a, b]) => z > a && z < b)) return K.glass;
   if (s.stripes && j === 14) return K.stripe;
-  return s.roofCol === 'black' ? K.black : K.paint;
+  return s.roofCol === 'black' ? K.black : s.roofCol === 'beige' ? K.beige : K.paint;
 }
 
 // ── piezas sueltas (retrovisores, alerones, baca...) con su color ──
@@ -1084,6 +1090,39 @@ function taxiSignMat() {
   taxiMat = new THREE.MeshStandardMaterial({ map: tex, emissive: 0xffffff, emissiveMap: tex, emissiveIntensity: 0.25, roughness: 0.4 });
   return taxiMat;
 }
+// (Version 211) la puerta del taxi de Tías: un escudo sencillo (no es el dibujo de verdad del Ayuntamiento) y la
+// leyenda del reglamento con un número de licencia cualquiera; un material por número, pocos y repartidos
+const TIAS_MATS = new Map();
+function tiasDoorMat(n) {
+  if (TIAS_MATS.has(n)) return TIAS_MATS.get(n);
+  const c = document.createElement('canvas');
+  c.width = 512; c.height = 128;
+  const x = c.getContext('2d');
+  // el escudo, a la izquierda
+  x.save();
+  x.translate(150, 64);
+  x.beginPath();
+  x.moveTo(-30, -44); x.lineTo(30, -44); x.lineTo(30, 6); x.quadraticCurveTo(30, 36, 0, 48); x.quadraticCurveTo(-30, 36, -30, 6); x.closePath();
+  x.fillStyle = '#2f6fb5'; x.fill();
+  x.lineWidth = 5; x.strokeStyle = '#c9a23a'; x.stroke();
+  x.fillStyle = '#f2f2ee'; x.fillRect(-27, -8, 54, 12);
+  x.fillStyle = '#c9a23a'; x.fillRect(-22, -58, 44, 12);
+  x.restore();
+  x.fillStyle = '#16181b';
+  x.textBaseline = 'middle';
+  x.textAlign = 'left';
+  x.font = '800 54px "Barlow Condensed", "Arial Narrow", Arial, sans-serif';
+  x.fillText('TÍAS', 200, 44);
+  x.font = '700 40px "Barlow Condensed", "Arial Narrow", Arial, sans-serif';
+  x.fillText('L.M. ' + n, 200, 94);
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.anisotropy = 4;
+  const m = new THREE.MeshStandardMaterial({ map: tex, transparent: true, depthWrite: false, roughness: 0.5, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
+  TIAS_MATS.set(n, m);
+  return m;
+}
+const TIAS_LICENCIAS = [7, 12, 23, 31, 38, 46, 54, 62];
 const TAXI_GREEN = new THREE.MeshStandardMaterial({ color: 0x0a3a14, emissive: 0x22ff55, emissiveIntensity: 1.2 });
 const TAXI_BOX = new THREE.BoxGeometry(0.56, 0.15, 0.2);
 const TAXI_DOT = new THREE.SphereGeometry(0.035, 10, 8);
@@ -1262,6 +1301,15 @@ export function makeCar(type = 'sedan', bodyColor, { brand = false, rider = fals
     green.position.set(0.22, c.yr + 0.2, -0.25);
     body.add(green);
     deLejos.push(sign, green);
+  }
+  if (s.tias) {
+    // en las dos puertas de delante, el escudo y «Tías L.M. número» (Version 211)
+    const mat = tiasDoorMat(TIAS_LICENCIAS[Math.floor(Math.random() * TIAS_LICENCIAS.length)]);
+    for (const g of liveryGeo(M).doors) {
+      const d = new THREE.Mesh(g, mat);
+      body.add(d);
+      detail.push(d);
+    }
   }
   if (s.ad) {
     // costado de carga: la lona de Canary Consulting o el anuncio de otro negocio de aquí

@@ -43,7 +43,7 @@ export function unirOeste(map, oeste) {
   map.meta.buildings = map.buildings.length;
   map.meta.signs = map.signs.length;
   map.oeste = { antes, bounds: { ...o }, aeropuerto: oeste.aeropuerto || null, sentidos: oeste.sentidos || null, puentes: oeste.puentes || [],
-    piscinas: oeste.piscinas || [], aparcamientos: oeste.aparcamientos || [] };
+    piscinas: oeste.piscinas || [], aparcamientos: oeste.aparcamientos || [], taxis: oeste.taxis || [] };
   return true;
 }
 

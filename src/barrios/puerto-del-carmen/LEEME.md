@@ -43,7 +43,7 @@ todavía (ni fachadas dibujadas: faltan las capturas de Look Around).
 - Alturas de los edificios: son las de OpenStreetMap o una estimación por tipo. Se pueden sacar las plantas de
   verdad del Catastro (como se hizo en Arrecife con `tools/catastro_plantas.py`).
 - El rótulo de arriba del nombre de la calle sigue diciendo «ARRECIFE · LANZAROTE» (está en main.js / index.html).
-- Las guaguas azules de Arrecife también pasan por aquí (traffic.js): habría que poner las de Tías o quitarlas.
+- (Hecho en la Version 211) Guaguas interurbanas blancas (`../../guaguasInterurbanas.js`), taxis de Tías y sus seis paradas (`../../taxisPuertoDelCarmen.js`), y rayas y aceras según los datos de cada calle. Falta el número de línea en el letrero de la guagua.
 - La terminal del aeropuerto tiene en la realidad dos alturas de carretera (salidas arriba, llegadas abajo): aquí
   van las dos a ras de suelo, una al lado de otra.
 - El puente de la LZ-40 sobre el barranco (x −8255, z 2952) va como carretera normal (no cruza ninguna calle).

@@ -24,6 +24,8 @@ QUERIES = {
     "aeropuerto": 'way["aeroway"]%s;out geom;' % BB,
     "senales": '(node["highway"="stop"]%s;node["highway"="give_way"]%s;node["highway"="bus_stop"]%s;);out;' % (BB, BB, BB),
     "paseos": 'way["highway"~"^(footway|cycleway|path)$"]%s;out geom;' % BB,
+    # (Version 211) las paradas de taxi (casi todas sin nombre: la consulta de negocios no las trae)
+    "taxis": 'nwr["amenity"="taxi"]%s;out center tags;' % BB,
 }
 # cada consulta se guarda aparte: si se corta o se anade una consulta, solo se baja lo que falta
 CACHE = pathlib.Path(__file__).resolve().parent.parent.parent / "data" / "pdc_osm"
