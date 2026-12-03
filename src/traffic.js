@@ -175,7 +175,8 @@ export class Traffic {
   vestir(car) {
     const pdc = !!car.road.pdc;
     let clave;
-    if (car.bus) clave = pdc ? 'inter' : 'arrecife';
+    // (Version 212) por Las Caletas y Costa Teguise (r.este) también pasan las interurbanas; los taxis de Tías, no
+    if (car.bus) clave = pdc || car.road.este ? 'inter' : 'arrecife';
     else if (car.base === 'taxi' || car.taxiPdc) clave = pdc ? 'taxiTias' : car.base;
     else return;
     if (clave === car.clave) return;
@@ -373,7 +374,7 @@ export class Traffic {
     // sentido único de un carril: por el centro; si no, por el carril de la derecha
     // (Version 201) en la circunvalación, por el centro del carril de la derecha de los pintados (circunvalacion.js)
     // (en Puerto del Carmen, las de un sentido con dos carriles pintados: por el de la derecha)
-    const dosCarriles = car.road.pdc && car.road.lanes >= 2 && car.road.lm !== 0 && car.road.w >= 6.5;
+    const dosCarriles = (car.road.pdc || car.road.este) && car.road.lanes >= 2 && car.road.lm !== 0 && car.road.w >= 6.5;
     const lane = car.road.autovia ? carrilDerecho(car.road) : car.road.ow && car.road.w < 9 && !dosCarriles ? 0 : car.road.w * 0.22;
     const dx = b[0] - a[0], dz = b[1] - a[1];
     const len = Math.hypot(dx, dz) || 0.001;

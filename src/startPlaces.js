@@ -77,6 +77,22 @@ export function startPlaces(map, locales) {
     list.push({ id: 'pdc', label: 'Puerto del Carmen', keys: ['puerto del carmen', 'pdc', 'carmen', 'avenida de las playas', 'playa grande', 'tias'],
       at: playas.p[k], look: playas.p[Math.min(playas.p.length - 1, k + 1)] });
   }
+  // (Version 212) Las Caletas y Costa Teguise (barrios/costa-teguise)
+  const este = map.roads.filter(r => r.este && !r.ped && !r.autovia);
+  if (este.length) {
+    // Las Caletas: en la calle más cercana al barco hundido (el Telamón, telamon.js), mirando hacia él
+    const TELAMON = [2665, -1472];
+    let cerca = null, dc = 900;
+    for (const r of este) r.p.forEach((q, i) => { const d = Math.hypot(q[0] - TELAMON[0], q[1] - TELAMON[1]); if (d < dc) { dc = d; cerca = q; } });
+    if (cerca) list.push({ id: 'caletas', label: 'Las Caletas', keys: ['las caletas', 'caletas', 'telamon', 'barco hundido', 'barco'], at: cerca, look: TELAMON });
+    // Costa Teguise: en la Avenida Islas Canarias, a mitad
+    const av = este.filter(r => /islas canarias/i.test(r.name || '')).sort((a, b) => b.p.length - a.p.length)[0];
+    if (av) {
+      const k = Math.floor(av.p.length / 2);
+      list.push({ id: 'costateguise', label: 'Costa Teguise', keys: ['costa teguise', 'teguise', 'cucharas', 'jablillo', 'islas canarias'],
+        at: av.p[k], look: av.p[Math.min(av.p.length - 1, k + 1)] });
+    }
+  }
   for (const d of locales.defs) {
     const s = d.spot || d.door;
     list.push({
