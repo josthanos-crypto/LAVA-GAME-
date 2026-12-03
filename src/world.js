@@ -17,16 +17,21 @@ import { applyExtras } from './extraData.js';
 import { zone, markZones, charcoPromenade } from './zones.js';
 import { makeRoadIndex } from './roadIndex.js';
 import { caraArriba } from './caraArriba.js';
+import { unirOeste, unirSentidosOeste, limitesSinOeste } from './mapaOeste.js';
 import { esAutovia, rayasAutovia } from './circunvalacion.js';
 import { anillosRotonda, anilloGeometry, anilloRayas, dentroDeAnillos, recortar, cruzaZanja, aCaballoZanja, sinZanja, caminoSinTalud, enTalud, bajoTablero } from './rotondasCalzada.js';
 
 export async function loadMap(onProgress) {
   onProgress?.('Descargando mapa de Arrecife…', 10);
-  const [res, sen, pla] = await Promise.all([fetch('map/arrecife.json'), fetch('map/sentidos.json').catch(() => null),
-    fetch('map/plantas.json').catch(() => null)]);
-  const map = applyExtras(await res.json());
+  const [res, sen, pla, pdc] = await Promise.all([fetch('map/arrecife.json'), fetch('map/sentidos.json').catch(() => null),
+    fetch('map/plantas.json').catch(() => null), fetch('map/puerto-del-carmen.json').catch(() => null)]);
+  const base = await res.json();
+  // (Version 209) Puerto del Carmen y la franja hasta Playa Honda, de su propio archivo (mapaOeste.js)
+  try { unirOeste(base, pdc && pdc.ok ? await pdc.json() : null); } catch (e) { console.warn('Sin Puerto del Carmen:', e.message); }
+  const map = applyExtras(base);
   // sentidos de las calles y pasos de peatones de OpenStreetMap (sentidos.js); sin ellos, todo doble sentido
   try { map.sentidos = sen && sen.ok ? await sen.json() : null; } catch { map.sentidos = null; }
+  unirSentidosOeste(map);
   // plantas reales de los edificios (Catastro, plantas.js): antes de los retoques a mano de los barrios
   try { map.plantas = aplicarPlantas(map, pla && pla.ok ? await pla.json() : null); } catch { map.plantas = null; }
   return map;
@@ -1475,7 +1480,8 @@ export function buildWorld(scene, map, onProgress, renderer) {
       for (const d of discontinuas) for (const run of sinAnillo(offsetPolyline(r.p, d))) dashGeoms.push(dashGeometry(run, y + 0.012));
       continue;
     }
-    for (const side of [1, -1]) {
+    // (Version 209) las carreteras y caminos sin casas al lado (r.sinAcera: Puerto del Carmen) no llevan acera ni bordillo
+    for (const side of r0.sinAcera ? [] : [1, -1]) {
       // (hasta la fachada si ajusteCalles.js la ha medido: aceraL / aceraR; si no, 2,2 m)
       const aw = (side > 0 ? r0.aceraL : r0.aceraR) || 2.2;
       // (Version 196) sin los trozos que se suben por la cuesta de tierra de una zanja: en la calle de abajo del puente del
@@ -1655,6 +1661,9 @@ export function buildWorld(scene, map, onProgress, renderer) {
   const b = map.meta.bounds;
   const gw = (b.maxX - b.minX) + 3000, gh = (b.maxZ - b.minZ) + 3000;
   const gx0 = (b.minX + b.maxX) / 2 - gw / 2, gz0 = (b.minZ + b.maxZ) / 2 - gh / 2;
+  const ba = limitesSinOeste(map);
+  const uw = (ba.maxX - ba.minX) + 3000, uh = (ba.maxZ - ba.minZ) + 3000;
+  const ux0 = (ba.minX + ba.maxX) / 2 - uw / 2, uz0 = (ba.minZ + ba.maxZ) / 2 - uh / 2;
   // huecos: la foto aérea y los suelos que se pintan aparte (map.groundHoles: el campo de casaCampo.js)
   const holes = [
     ...(ortho ? [{ x0: ortho.x0 + 30, x1: ortho.x1 - 30, z0: ortho.z0 + 30, z1: ortho.z1 - 30 }] : []),
@@ -1686,9 +1695,10 @@ export function buildWorld(scene, map, onProgress, renderer) {
     const g = new THREE.PlaneGeometry(x1 - x0, z1 - z0, Math.ceil((x1 - x0) / cell), Math.ceil((z1 - z0) / cell));
     g.rotateX(-Math.PI / 2);
     g.translate((x0 + x1) / 2, -0.35, (z0 + z1) / 2);
-    // la textura, como si fuera una sola pieza
+    // la textura, como si fuera una sola pieza (con la medida del mapa de antes de Puerto del Carmen: al crecer
+    // el mapa, el grano del suelo de siempre no se estira)
     const p = g.getAttribute('position'), uv = g.getAttribute('uv');
-    for (let i = 0; i < p.count; i++) uv.setXY(i, (p.getX(i) - gx0) / gw, (gz0 + gh - p.getZ(i)) / gh);
+    for (let i = 0; i < p.count; i++) uv.setXY(i, (p.getX(i) - ux0) / uw, (uz0 + uh - p.getZ(i)) / uh);
     return g;
   };
   const big = ([x0, x1, z0, z1]) => x1 - x0 > 1 && z1 - z0 > 1;

@@ -14,7 +14,7 @@ export function buildWalkIndex(roads) {
   grid = new Map();
   for (const r of roads) {
     // los caminos de tierra no tienen acera; la circunvalación tampoco (Version 201)
-    const reach = r.w / 2 + (r.ped || r.dirt || r.autovia ? 0 : Math.max(WALK_W, r.aceraL || 0, r.aceraR || 0));
+    const reach = r.w / 2 + (r.ped || r.dirt || r.autovia || r.sinAcera ? 0 : Math.max(WALK_W, r.aceraL || 0, r.aceraR || 0));
     for (let i = 0; i < r.p.length - 1; i++) {
       const [ax, az] = r.p[i], [bx, bz] = r.p[i + 1];
       const seg = { ax, az, bx, bz, half: r.w / 2, reach, ped: !!(r.ped || r.dirt) };

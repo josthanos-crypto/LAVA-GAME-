@@ -21,6 +21,7 @@ No hace falta leer `main.js` entero ni los archivos de los otros barrios.
 | Altavista | `src/barrios/altavista/` | x −238…498 · z −2080…−495 | La mitad sur (León y Castillo, Mina, Fray Luis de León…) está hecha a mano y se llama desde `valterra/ramblaMedular.js`; la mitad norte sale del mapa (ver su ficha) |
 | Maneje | `src/barrios/maneje/` | x −2200…472 · z −3400…−1035 | El campo de arriba hasta la casa de las fotos (casaCampo.js, campoDatos.js) y el caserío del camino de Anmara (caminoAnmara.js) |
 | Playa Honda | `src/barrios/playa-honda/` | x −5320…−2880 · z −20…1500 | Conforama con su aparcamiento y el ramal de entrada, la fachada de B3RICEJ, el concesionario (sitio aproximado) y el quitamiedos y las palmeras de la entrada por la LZ-301 |
+| Puerto del Carmen | `src/barrios/puerto-del-carmen/` | x −12960…−5320 · z 350…4900 | (Version 209) Puerto del Carmen, Los Pocillos, Matagorda, la LZ-40 y la franja del aeropuerto. Todo de OpenStreetMap y del IGN, en archivos propios (`public/map/puerto-del-carmen.json`, `terreno-oeste.json`, `public/pdc/`); nada a mano todavía. Relieve real sin exagerar, seis cruces a distinto nivel y el aeropuerto de verdad |
 | Compartido | `src/barrios/compartido/` | toda la ciudad | Costa y mar, aeropuerto, naturaleza de los solares, señales y semáforos, rotondas, edificios con nombre de todo Arrecife, tiendas y detalles de azoteas |
 
 Las guaguas azules de Arrecife (`guaguas.js`) no son de ningún barrio: van con el tráfico

@@ -101,7 +101,8 @@ export function suelosSinFoto(scene, { touch = false } = {}) {
       if (m && !Array.isArray(m) && !hechos.has(m) && m.map && !m.map.isCanvasTexture && !(m.map.image instanceof HTMLCanvasElement)
         && m.userData?.terrain === 'ground') {
         // metros por punto de la foto: la general, 0,7 (1,4 en el móvil); la del norte, 1 (2)
-        const mpp = o.parent?.name === 'sueloNorte' ? (touch ? 2 : 1) : (touch ? 1.43 : 0.71);
+        // (Version 209) y la del oeste (Puerto del Carmen) trae apuntada la suya en su grupo
+        const mpp = o.parent?.userData?.mpp || (o.parent?.name === 'sueloNorte' ? (touch ? 2 : 1) : (touch ? 1.43 : 0.71));
         cambiar(m, grano, Math.max(0, Math.log2(DESENFOQUE / mpp)), touch);
         hechos.add(m);
         n++;
