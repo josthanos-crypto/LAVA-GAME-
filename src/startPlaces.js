@@ -70,6 +70,13 @@ export function startPlaces(map, locales) {
     // Playa Honda (barrios/playa-honda): en la Avenida Mamerto Cabrera, mirando a la entrada de Conforama
     { id: 'honda', label: 'Playa Honda', keys: ['playa honda', 'honda', 'conforama', 'mamerto cabrera'], at: [-3790, 552], look: [-3822, 548] },
   ];
+  // (Version 209) Puerto del Carmen (barrios/puerto-del-carmen): en la Avenida de las Playas, a mitad del paseo
+  const playas = map.roads.filter(r => r.pdc && r.name === 'Avenida de las Playas').sort((a, b) => b.p.length - a.p.length)[0];
+  if (playas) {
+    const k = Math.floor(playas.p.length / 2);
+    list.push({ id: 'pdc', label: 'Puerto del Carmen', keys: ['puerto del carmen', 'pdc', 'carmen', 'avenida de las playas', 'playa grande', 'tias'],
+      at: playas.p[k], look: playas.p[Math.min(playas.p.length - 1, k + 1)] });
+  }
   for (const d of locales.defs) {
     const s = d.spot || d.door;
     list.push({

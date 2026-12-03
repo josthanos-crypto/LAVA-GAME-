@@ -11,6 +11,7 @@
 
 import { buildCoast } from '../../coast.js';
 import { buildAeropuerto } from '../../aeropuerto.js';
+import { buildAeropuertoReal } from '../../aeropuertoReal.js';
 import { buildNaturaleza } from '../../naturaleza.js';
 import { buildTrafficSigns } from '../../senales.js';
 import { buildRoundabouts } from '../../roundabouts.js';
@@ -127,7 +128,8 @@ export function construirPrimero({ scene, map, colliders, story }) {
 /** primera fase: antes de crear los locales */
 export function construir({ scene, map, colliders, touch, story }) {
   // aeropuerto de Lanzarote (ACE), borde suroeste de Arrecife
-  const aeropuerto = buildAeropuerto(scene);
+  // (Version 209) con Puerto del Carmen en el mapa va el de verdad, en su sitio (aeropuertoReal.js)
+  const aeropuerto = buildAeropuertoReal(scene, map) || buildAeropuerto(scene);
   // la explanada de aparcar de junto al Cabildo, al oeste del Reducto (capturas de «recursos»)
   buildExplanadaReducto(scene, map);
   // del vídeo Deiland Plaza → tanatorio: aparcamiento del Deiland, cartel del municipio, letras ARRECIFE y jardineras

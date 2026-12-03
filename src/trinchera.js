@@ -86,6 +86,28 @@ export const TRINCHERAS = [
   // por encima y la calle, con sus dos sentidos, por el tunel
   { nombre: 'LZ-2 (paso inferior del oeste)', tipo: 'terraplen', o: [-2213.6, 471.5], u: [0.9985, -0.055], prof: -6, llano: 35, rampa: 100,
     ancho: 17, talud: 8, puentes: [{ o: [-2213.6, 471.5], c: [0.07, 0.9975], w: 12, medio: 8.5 }] },
+  // ——— (Version 209) Puerto del Carmen: los cruces a distinto nivel de la LZ-2 y de la LZ-40 (OpenStreetMap) ———
+  // Aquí «la circunvalación» de cada franja (u) es la carretera que cambia de altura. Donde los ramales van pegados a
+  // la carretera grande se hunde la pequeña (los ramales se quedan a ras de suelo); donde la pequeña une dos rotondas
+  // a 30 m del puente (no hay sitio para bajar), sube la LZ-40 en terraplén, como en el enlace de Playa Honda.
+  // el enlace del aeropuerto: la carretera de la terminal pasa hundida bajo las dos calzadas de la LZ-2
+  { nombre: 'Aeropuerto (LZ-2)', tipo: 'trinchera', o: [-5598, 679.3], u: [-0.4637, 0.886], prof: 6.5, llano: 24, rampa: 44,
+    ancho: 6.5, talud: 1, pantallas: false, puentes: [{ o: [-5598, 679.3], c: [0.9995, -0.03], w: 32, barandillas: false }] },
+  // el ramal de la LZ-2 hacia la LZ-40 (Puerto del Carmen): pasa bajo la calzada que va a Arrecife
+  { nombre: 'LZ-2 (ramal a la LZ-40)', tipo: 'trinchera', o: [-6287.1, 729.4], u: [-0.2044, 0.9789], prof: 6.5, llano: 11, rampa: 44,
+    ancho: 5, talud: 5, muros: false, pantallas: false, puentes: [{ o: [-6287.1, 729.4], c: [0.9975, -0.0703], w: 13, barandillas: false }] },
+  // el enlace de Matagorda: la carretera que baja a Matagorda pasa bajo la LZ-40
+  { nombre: 'LZ-40 (Matagorda)', tipo: 'trinchera', o: [-6653.8, 2349.5], u: [-0.5844, -0.8115], prof: 6.5, llano: 10, rampa: 45,
+    ancho: 5.5, talud: 5, muros: false, pantallas: false, puentes: [{ o: [-6653.8, 2349.5], c: [-0.7693, 0.6388], w: 11, barandillas: false }] },
+  // el enlace de Los Pocillos (LZ-505): la LZ-40 sube y la calle que une las dos rotondas pasa por el túnel
+  { nombre: 'LZ-40 (Los Pocillos)', tipo: 'terraplen', o: [-9154.85, 3654.37], u: [-0.917, 0.399], prof: -6, llano: 20, rampa: 60,
+    ancho: 7, talud: 5, puentes: [{ o: [-9154.85, 3654.37], c: [-0.388, -0.922], w: 9.5, medio: 9 }] },
+  // la calle César Manrique: pasa por el túnel bajo la LZ-40
+  { nombre: 'LZ-40 (César Manrique)', tipo: 'terraplen', o: [-10267.3, 3789.2], u: [-0.9854, -0.17], prof: -6, llano: 22, rampa: 80,
+    ancho: 7.5, talud: 8, puentes: [{ o: [-10267.3, 3789.2], c: [0.3104, -0.9506], w: 6.5, medio: 5.5 }] },
+  // el enlace del oeste (LZ-505 a Tías): la LZ-505, con sus dos calzadas, pasa hundida bajo la LZ-40
+  { nombre: 'LZ-40 (LZ-505)', tipo: 'trinchera', o: [-10834.6, 3619.3], u: [0.3235, -0.9463], prof: 6.5, llano: 14, rampa: 42,
+    ancho: 8.5, talud: 5, muros: false, pantallas: false, puentes: [{ o: [-10834.6, 3619.6], c: [0.982, 0.188], w: 13, barandillas: false }] },
 ];
 // el medio largo (a través de la circunvalación) y el medio ancho de cada tablero
 for (const t of TRINCHERAS) {
@@ -95,7 +117,7 @@ for (const t of TRINCHERAS) {
     p.tabX = p.medio ?? (p.w / 2 + (p.peatonal ? 0.6 : 3) + (p.curva || 0));
   }
 }
-const N = 13, NP = 3;
+const N = TRINCHERAS.length, NP = 3;
 
 // ——— el sombreador ———
 
