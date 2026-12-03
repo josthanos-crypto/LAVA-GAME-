@@ -5,6 +5,7 @@ import ACERAS_V198 from './fachadasCasaV198.js';
 import ACERAS_V205 from './fachadasCasaV205.js';
 import ACERAS_V206 from './fachadasCasaV206.js';
 import ACERAS_V207 from './fachadasCasaV207.js';
+import ACERAS_V208 from './fachadasCasaV208.js';
 
 /**
  * (Version 180) Las fachadas que seguían genéricas en Altavista, Argana Alta y Titerroy (y los tramos vecinos de
@@ -30,6 +31,7 @@ import ACERAS_V207 from './fachadasCasaV207.js';
  * (Version 205) Lo capturado despues de la 198 (Playa Honda y Altavista, 30-11-2026 15:32 a 01-12-2026 11:44): en fachadasCasaV205.js.
  * (Version 206) Lo capturado despues de la 205 en altavista (01-12-2026 de 11:44 a 14:40): en fachadasCasaV206.js.
  * (Version 207) Un tramo generico de Avenida Temisa visto en la cola de altavista (hojas, sin PNG): en fachadasCasaV207.js.
+ * (Version 208) El centro de Arrecife (capturas de centro, 02/12/2026): 414 tramos, en fachadasCasaV208.js.
  */
 
 const B = '#f1eee7';
@@ -2726,6 +2728,8 @@ const ACERAS = [
   ...ACERAS_V206,
   // ===== FOTOS NUEVAS (Version 207): Avenida Temisa, de las hojas de la cola de altavista (fachadasCasaV207.js) =====
   ...ACERAS_V207,
+  // ===== FOTOS NUEVAS (Version 208): el centro de Arrecife, de las capturas de Look Around de centro (fachadasCasaV208.js) =====
+  ...ACERAS_V208,
 ];
 
 // (Version 186) naves y bloques que son un solo edificio (Naos, el polígono, Crispín Corujo): se pinta entero, sin

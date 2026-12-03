@@ -14,7 +14,7 @@ for f in sorted(glob.glob(os.path.join(W, 'res', '*.json'))):
         RES[r['id']] = r
 
 HUECOS = {'P', 'PA', 'PD', 'V', 'VR', 'VC', 'VA', 'B', 'G', 'M', 'Mr', 'E', 'Es', 'VB', 'T', '_'}
-ALTOS = (4.0, 6.6, 9.4, 12.0)
+ALTOS = (4.0, 6.6, 9.4, 12.0, 14.8, 17.6, 20.4)   # (Version 208) el centro tiene bloques de cinco a siete plantas
 SOLARES = {'tapia', 'murete', 'abierto', 'coches'}
 COLOR = re.compile(r'^#[0-9a-fA-F]{6}$')
 avisos = []
