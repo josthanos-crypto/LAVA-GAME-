@@ -6,6 +6,7 @@ import ACERAS_V205 from './fachadasCasaV205.js';
 import ACERAS_V206 from './fachadasCasaV206.js';
 import ACERAS_V207 from './fachadasCasaV207.js';
 import ACERAS_V208 from './fachadasCasaV208.js';
+import ROTULOS_V208 from './rotulosV208.js';
 
 /**
  * (Version 180) Las fachadas que seguían genéricas en Altavista, Argana Alta y Titerroy (y los tramos vecinos de
@@ -32,6 +33,7 @@ import ACERAS_V208 from './fachadasCasaV208.js';
  * (Version 206) Lo capturado despues de la 205 en altavista (01-12-2026 de 11:44 a 14:40): en fachadasCasaV206.js.
  * (Version 207) Un tramo generico de Avenida Temisa visto en la cola de altavista (hojas, sin PNG): en fachadasCasaV207.js.
  * (Version 208) El centro de Arrecife (capturas de centro, 02/12/2026): 414 tramos, en fachadasCasaV208.js.
+ * (Version 210) Los rótulos que se leen enteros en esas fotos del centro: en rotulosV208.js, al final de ROTULOS.
  */
 
 const B = '#f1eee7';
@@ -2882,6 +2884,9 @@ const ROTULOS = [
   // (Version 191) confirmados por José Manuel el 29-11-2026
   ['Clean and Detail', 185.91, -1021.01, -0.951, 0.309, 'gen'],  // Blasco Ibáñez, paso 23
   ['La Despensa', 256.87, -1321.93, 0.139, -0.99, 'super'],  // Padre Claret, paso 12
+  // (Version 210) los que se leen enteros en las fotos del centro (Version 208): José Manuel dijo el 03/12/2026 que se
+  // pusieran todos; si hay que quitar alguno, se quita de rotulosV208.js
+  ...ROTULOS_V208,
 ];
 
 const llano = s => String(s == null ? '' : s).normalize('NFD').replace(/[^a-zA-Z0-9]/g, '').toLowerCase();

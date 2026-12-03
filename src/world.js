@@ -749,7 +749,7 @@ function buildSigns(map, scene) {
     ctx.fillStyle = fg;
     let size = 38;
     let name = s.name.toUpperCase();
-    if (name.length > 26) name = name.slice(0, 25) + '…';
+    if (name.length > 36) name = name.slice(0, 35) + '…';      // la letra ya se encoge hasta caber (Version 210)
     ctx.font = `bold ${size}px "Arial Narrow", Arial, sans-serif`;
     while (ctx.measureText(name).width > CW - 40 && size > 16) {
       size -= 2;
