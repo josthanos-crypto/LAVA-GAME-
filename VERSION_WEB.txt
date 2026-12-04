@@ -3397,3 +3397,4 @@ Version 214 (Titerroy): 35 tramos mas de fachadas de Titerroy descritos con las 
 Version 214 (Titerroy, tanda 3): 304 tramos mas de Titerroy y el trozo del centro que faltaba (632 tramos en total en la Version 214).
 Version 214 (Altavista, tanda 4): 39 tramos de Altavista (671 tramos en total en la Version 214).
 Version 214 (rotulos): 222 rotulos leidos en las fotos de lo que faltaba, puestos todos por orden de José Manuel (04/12/2026); si hay que quitar alguno, se quita de src/barrios/compartido/rotulosV214.js. Los que el mapa ya traia no se repiten.
+Version 214 (tanda 5): 423 tramos mas (Titerroy, Altavista y El Lomo; 1073 en total en la Version 214) y 335 rotulos leidos puestos todos (4/12/2026).
