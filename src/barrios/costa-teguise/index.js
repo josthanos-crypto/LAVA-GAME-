@@ -13,6 +13,7 @@ import { tuneSueloCostaTeguise, buildSueloCostaTeguise } from '../../costaTeguis
 import { buildDetallePuertoDelCarmen } from '../../puertoDelCarmenDetalle.js';
 import { buildMuellesEste } from '../../muellesEste.js';
 import { buildTelamon } from '../../telamon.js';
+import { buildMuelleCaletas } from '../../muelleCaletas.js';
 
 export const BARRIO = {
   id: 'costa-teguise',
@@ -47,7 +48,7 @@ export function prepararMapa(map) {
 }
 
 /** primera fase: antes de crear los locales */
-export function construir({ scene, map }) {
+export function construir({ scene, map, colliders }) {
   if (!map.este) return {};
   buildSueloCostaTeguise(scene, map);
   // las piscinas de los apartamentos y los aparcamientos
@@ -56,5 +57,7 @@ export function construir({ scene, map }) {
   buildMuellesEste(scene, map);
   // el barco hundido de Las Caletas
   const telamon = buildTelamon(scene, map);
-  return { telamon };
+  // la explanada con su murete y su escollera y la rampa de varada de la bahía del Telamón (Version 216)
+  const muelleCaletas = buildMuelleCaletas(scene, map, colliders);
+  return { telamon, muelleCaletas };
 }
