@@ -19,24 +19,28 @@ import { makeRoadIndex } from './roadIndex.js';
 import { caraArriba } from './caraArriba.js';
 import { unirOeste, unirSentidosOeste, limitesSinOeste } from './mapaOeste.js';
 import { unirEste, unirSentidosEste } from './mapaEste.js';
+import { unirTahiche, unirSentidosTahiche } from './mapaTahiche.js';
 import { esAutovia, rayasAutovia } from './circunvalacion.js';
 import { anillosRotonda, anilloGeometry, anilloRayas, dentroDeAnillos, recortar, cruzaZanja, aCaballoZanja, sinZanja, caminoSinTalud, enTalud, bajoTablero } from './rotondasCalzada.js';
 
 export async function loadMap(onProgress) {
   onProgress?.('Descargando mapa de Arrecife…', 10);
-  const [res, sen, pla, pdc, est] = await Promise.all([fetch('map/arrecife.json'), fetch('map/sentidos.json').catch(() => null),
+  const [res, sen, pla, pdc, est, tah] = await Promise.all([fetch('map/arrecife.json'), fetch('map/sentidos.json').catch(() => null),
     fetch('map/plantas.json').catch(() => null), fetch('map/puerto-del-carmen.json').catch(() => null),
-    fetch('map/costa-teguise.json').catch(() => null)]);
+    fetch('map/costa-teguise.json').catch(() => null), fetch('map/tahiche.json').catch(() => null)]);
   const base = await res.json();
   // (Version 209) Puerto del Carmen y la franja hasta Playa Honda, de su propio archivo (mapaOeste.js)
   try { unirOeste(base, pdc && pdc.ok ? await pdc.json() : null); } catch (e) { console.warn('Sin Puerto del Carmen:', e.message); }
   // (Version 212) Las Caletas y Costa Teguise, de su propio archivo (mapaEste.js)
   try { unirEste(base, est && est.ok ? await est.json() : null); } catch (e) { console.warn('Sin Costa Teguise:', e.message); }
+  // (Version 215) la subida a Tahíche y el pueblo, de su propio archivo (mapaTahiche.js)
+  try { unirTahiche(base, tah && tah.ok ? await tah.json() : null); } catch (e) { console.warn('Sin Tahíche:', e.message); }
   const map = applyExtras(base);
   // sentidos de las calles y pasos de peatones de OpenStreetMap (sentidos.js); sin ellos, todo doble sentido
   try { map.sentidos = sen && sen.ok ? await sen.json() : null; } catch { map.sentidos = null; }
   unirSentidosOeste(map);
   unirSentidosEste(map);
+  unirSentidosTahiche(map);
   // plantas reales de los edificios (Catastro, plantas.js): antes de los retoques a mano de los barrios
   try { map.plantas = aplicarPlantas(map, pla && pla.ok ? await pla.json() : null); } catch { map.plantas = null; }
   return map;
@@ -1505,7 +1509,7 @@ export function buildWorld(scene, map, onProgress, renderer) {
     // ramal) cuando la calzada es más ancha que eso
     if (r.major || r0.borde) {
       let borde = r.w / 2 - 0.35;
-      if (r0.pdc || r0.este) {
+      if (r0.pdc || r0.este || r0.tahiche) {
         const n = r0.ow ? (r0.lanes || 1) : Math.max(1, (r0.lanes || 2) / 2);
         borde = Math.min(borde, r0.ow ? (n === 1 ? 2 : n * 1.75) : n * 3.5);
       }
@@ -1515,7 +1519,7 @@ export function buildWorld(scene, map, onProgress, renderer) {
     // cruce; en sentido único solo si la calle es ancha (dos carriles), como separación de carriles
     // (Version 211) en Puerto del Carmen mandan los datos de la calle: sin raya donde OpenStreetMap dice que no hay
     // rayas pintadas (lm = 0) o que es de un solo carril, y con ella en las de un sentido con dos carriles
-    const osm = r0.pdc || r0.este;   // los trozos sacados de OpenStreetMap: el oeste y el este (Version 212)
+    const osm = r0.pdc || r0.este || r0.tahiche;   // los trozos sacados de OpenStreetMap: el oeste, el este (Version 212) y Tahíche (215)
     const twoLanes = osm && r0.lm === 0 ? false
       : osm && r0.lanes ? (r0.ow ? r0.lanes >= 2 && r.w >= 6.5 : r0.lanes >= 2 && (r.major || r.w >= 6.5))
         : r0.ow ? r.w >= 9 : (r.major || r.w >= 6.5);

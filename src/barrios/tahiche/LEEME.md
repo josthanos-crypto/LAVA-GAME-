@@ -1,0 +1,79 @@
+# La subida a Tahíche y Tahíche
+
+**Límites:** x −1000…1900 · z −7300…−3000 (x hacia el este, z hacia el sur), más las dos gasolineras de la carretera
+(x 600 y 700 · z −2800 y −2870), que caen un poco más abajo, donde las calles ya estaban.
+
+El norte de Arrecife por la LZ-1: desde donde se acababan las calles del norte de Arrecife (pasadas las gasolineras)
+hasta pasado el pueblo de Tahíche, y por el este hasta tocar Costa Teguise (x = 1900). Nazaret y Teguise pueblo **no**
+están (otra tanda).
+
+Empezado en la Version 215 (04/12/2026), a petición de José Manuel («la subida de Arrecife para Tahíche, todo lo que
+hay, las gasolineras… y el pueblo de Tahíche también»). Todo sale de datos oficiales o de OpenStreetMap, con el mismo
+método que Puerto del Carmen y Costa Teguise; a mano solo van el muro del centro penitenciario, los carteles de los
+sitios y el Juguete del Viento.
+
+## De dónde sale cada cosa
+
+| Qué | Archivo del juego | Cómo se rehace |
+|---|---|---|
+| Calles, edificios, rótulos, gasolineras, rotondas, canchas, aparcamientos, sentidos, pasos, señales y paradas | `public/map/tahiche.json` (las piezas llevan `tahiche`) | `python tools/tahiche_bajar.py` (baja OpenStreetMap a `../data/tahiche_osm/`, una consulta por archivo) y `node tools/tahiche_meter.mjs` |
+| Relieve (MDT05 del IGN, CC BY 4.0) | `public/map/terreno-tahiche.json` | `python tools/tahiche_relieve.py` |
+| Color del suelo (PNOA del IGN, CC BY 4.0, 4 m por punto) | `public/tahiche/suelo.jpg` y `suelo-m.jpg` | `python tools/tahiche_foto.py` |
+
+Ni `arrecife.json` ni `costa-teguise.json` ni sus relieves se tocan: el juego junta lo nuevo al cargar
+(`src/mapaTahiche.js` y `relieveTahiche` de `src/terrain.js`). Va **encima del este**: si falta el archivo del este, esta
+parte tampoco se pone. Si falta el suyo, el juego sigue sin ella.
+
+Ojo con el nombre de la marca: `norte` ya lo llevan las calles del norte de Arrecife (`public/extras/arrecife-mapa.js`);
+por eso aquí es `tahiche`.
+
+## Cómo está montado
+
+- `index.js` (este barrio): desniveles, calles (lo mismo que Puerto del Carmen y el este: `../compartido/callesOsm.js`),
+  suelo, casas blancas, aparcamientos, el muro del penitenciario, los carteles y el Juguete del Viento.
+- `../../mapaTahiche.js`: junta el archivo al mapa (después del este).
+- `../../desniveles/tahiche.js`: el relieve va **exagerado como en Arrecife y en el este**. En las zonas con casas las
+  cuestas se dejan al 15 % como mucho; las cajas están medidas para no coger la Montaña de Tahíche (su falda se
+  derramaba sobre el pueblo). El pueblo queda alto: la rotonda de arriba sale a unos 300 m en el juego (133 m de verdad).
+- `../../tahicheSuelo.js`: su suelo en losas de 400 m, con el color de la foto aérea.
+- `../../tahicheSitios.js`: el muro de los dos recintos penitenciarios (por el contorno de OpenStreetMap, con hueco donde
+  cruza una calle), un cartel encalado con su nombre de OpenStreetMap junto a la calle para los sitios que no tienen
+  pared propia (polideportivo, consultorio, Cafetería Aloe, Tahiche Garden Centre) y para la Fundación César Manrique, y
+  el **Juguete del Viento (Fobos)** en el centro de la rotonda de la Fundación (x 523 · z −4356, de OpenStreetMap). La
+  forma del juguete (mástil y tres aros con cazoletas que giran) está hecha sin foto delante: es aproximada.
+- Las **gasolineras**: las dos Moeve del km 2 (una a cada lado de la carretera). Usan el modelo de gasolinera del juego
+  (`buildFuelStations` de `world.js`: marquesina, surtidores y tótem con los colores de la marca), colocadas en el centro
+  de su marquesina de OpenStreetMap y giradas como ella; las tiendas son los edificios de su solar.
+- Las calles se **parten en los cruces** (el tráfico del juego solo enlaza las calles por sus puntas): así los coches
+  entran y salen de las rotondas y doblan en las esquinas. Las calzadas de la LZ-1 solo se parten en las rotondas.
+- Las guaguas que pasan son las interurbanas blancas (`traffic.js`); el tráfico es el de siempre.
+- Empalmes: por el sur, las dos calzadas de la LZ-1 y sus vías de servicio acaban justo en la punta de las de siempre
+  (z = −3003); por el este, las cuatro calles que cruzan x = 1900 acaban en la punta de las del este.
+
+## Probar
+
+`?start=tahiche` («Tahíche» en la pantalla de inicio): el coche sale en la calle de la plaza, junto al Teleclub.
+`?start=fundacion` («Fundación César Manrique»): junto a la rotonda del Juguete del Viento.
+`?start=gasolineras` («Gasolineras de Tahíche»): en la vía de servicio de las Moeve.
+Fotos y comprobaciones: `pruebas/tahiche.js`.
+
+## Pendiente (apuntado para José Manuel)
+
+- «Todo cercado nuevo»: no se sabe qué es. En OpenStreetMap, por la zona, solo sale «Cercado Carnero» (un paraje, x 2563 ·
+  z −2464, junto a la Avenida Las Palmeras, camino de Costa Teguise) y una «Calle El Cercado» muy lejos (x −6503). No se
+  ha hecho nada con eso.
+- Fachadas dibujadas: faltan las capturas de Look Around (hoy las casas son bloques blancos genéricos).
+- La Fundación César Manrique: solo están sus edificios como bloques blancos y el cartel. La casa de verdad (las burbujas
+  volcánicas, el mural, el jardín) hay que hacerla a mano con fotos.
+- El Juguete del Viento: repasarlo con una foto. «Ojo de Tahíche» y «La Matrona» (dos obras de arte de la plaza, en
+  OpenStreetMap): sin hacer, no se sabe cómo son.
+- El centro penitenciario: el muro va por el contorno de OpenStreetMap; ni torres, ni puerta, ni vallas.
+- OpenStreetMap llama «Monumento del Campesino» a una pieza de 61 m² en la rotonda de la Fundación: parece un error del
+  mapa (el Monumento al Campesino está en Mozaga) y no se ha rotulado.
+- Cruces a distinto nivel: OpenStreetMap no marca ninguno en esta zona (la LZ-1 cruza todo con rotondas). El túnel de la
+  LZ-1 bajo la circunvalación ya estaba (trinchera.js).
+- Alturas de los edificios: las de OpenStreetMap o una estimación por tipo.
+- Paseos y carril bici: bajados y guardados en `paseos` de `tahiche.json`; sin pintar.
+- Vías de servicio, caminos de tierra y entradas (highway = service y track): bajadas en `../data/tahiche_osm/paseos.json`,
+  sin meter. Entre otras, la entrada al centro penitenciario y la de la Fundación.
+- En el móvil y la fluidez: sin probar.

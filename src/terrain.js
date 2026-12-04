@@ -368,6 +368,45 @@ async function relieveEste(grid, meta, borde) {
 }
 
 /**
+ * (Version 215) El relieve de la subida a Tahíche y del pueblo. `map/terreno-tahiche.json` (tools/tahiche_relieve.py)
+ * trae el MDT05 del IGN del hueco que quedaba al norte de la malla de siempre y al oeste del bloque del este: la malla
+ * ya llegaba hasta ahí (relieveEste la alargó), pero sin dato: repetía hacia el norte su última fila. Aquí no crece:
+ * el dato nuevo se pone encima. Por el sur se funde en los últimos 50 m de la malla de siempre (como el este); por el
+ * este acaba donde el bloque del este ya manda del todo (es el mismo MDT05: coinciden al centímetro) y por el oeste
+ * entra poco a poco en `rampaOeste` metros (más allá sigue la fila repetida). Va exagerado como Arrecife y el este.
+ */
+async function relieveTahiche(grid, meta, borde) {
+  try {
+    const o = await (await fetch('map/terreno-tahiche.json')).json();
+    const cell = meta.cell;
+    const di = (o.x0 - meta.x0) / cell, dj = (o.z0 - meta.z0) / cell;
+    if (!o?.b64 || o.cell !== cell || Math.abs(di - Math.round(di)) > 1e-3 || Math.abs(dj - Math.round(dj)) > 1e-3) return false;
+    const oi = Math.round(di), oj = Math.round(dj);
+    // tiene que caber entero en la malla (si no está el bloque del este, no cabe y no se pone)
+    if (oi < 0 || oj < 0 || oi + o.nx > meta.nx || oj + o.nz > meta.nz) return false;
+    const bin = atob(o.b64), bytes = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    const cm = new Uint16Array(bytes.buffer);
+    if (cm.length < o.nx * o.nz) return false;
+    const rampa = o.rampaOeste || 300;
+    for (let j = 0; j < o.nz; j++) {
+      const z = o.z0 + (j + 0.5) * cell;
+      const wz = Math.max(0, Math.min(1, (borde.zn + FUNDIDO_OESTE - z) / FUNDIDO_OESTE));
+      if (wz <= 0) continue;
+      for (let i = 0; i < o.nx; i++) {
+        const w = Math.min(wz, Math.max(0, Math.min(1, (i + 0.5) * cell / rampa)));
+        if (w <= 0) continue;
+        const k = (j + oj) * meta.nx + i + oi;
+        grid[k] += (cm[j * o.nx + i] / 100 - grid[k]) * w;
+      }
+    }
+    return true;
+  } catch (e) {
+    return false;
+  }
+}
+
+/**
  * (Version 209) Relieve REAL, sin exagerar, al oeste de `xLleno` (Puerto del Carmen): el relieve del juego se
  * exagera 2,35 veces porque Arrecife es llano; allí las cuestas son de verdad y exageradas no se podía ni subir.
  * Entre `xNada` (al este, exagerado como siempre) y `xLleno` (al oeste, real) se pasa poco a poco. Se guarda en
@@ -430,6 +469,8 @@ export async function loadTerrain(map) {
     grid = await relieveOeste(grid, meta, bordeViejo);
     // (Version 212) Las Caletas y Costa Teguise: crece hacia el este y hacia el norte
     grid = await relieveEste(grid, meta, bordeViejo);
+    // (Version 215) la subida a Tahíche y el pueblo: dentro de la malla que ya había, al norte de lo de siempre
+    await relieveTahiche(grid, meta, bordeViejo);
     const N = meta.nx * meta.nz;
     smoothSanJose(grid, meta);
     flattenWater(grid, meta, map);
