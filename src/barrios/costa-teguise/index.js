@@ -14,6 +14,7 @@ import { buildDetallePuertoDelCarmen } from '../../puertoDelCarmenDetalle.js';
 import { buildMuellesEste } from '../../muellesEste.js';
 import { buildTelamon } from '../../telamon.js';
 import { buildMuelleCaletas } from '../../muelleCaletas.js';
+import { tuneRotulosCaletas } from '../../rotulosCaletas.js';
 
 export const BARRIO = {
   id: 'costa-teguise',
@@ -37,6 +38,8 @@ export function prepararMapa(map) {
   const calles = prepararCallesOsm(map, r => r.este, map.este.sentidos?.paradas || []);
   // su suelo: hueco en el suelo general y losas propias con el color de la foto aérea (costaTeguiseSuelo.js)
   tuneSueloCostaTeguise(map);
+  // el rótulo de Grupo Tiagua, en la rotonda de entrada a Las Caletas (Version 216)
+  const rotulos = tuneRotulosCaletas(map);
   // las casas, blancas como en todo Lanzarote (solo las nuevas: las naves de Los Mármoles se quedan como estaban)
   let blancas = 0;
   for (const b of map.buildings) {
@@ -44,7 +47,7 @@ export function prepararMapa(map) {
     b.f = BLANCO;
     blancas++;
   }
-  map.costaTeguise = { ...calles, blancas };
+  map.costaTeguise = { ...calles, blancas, rotulos };
 }
 
 /** primera fase: antes de crear los locales */
