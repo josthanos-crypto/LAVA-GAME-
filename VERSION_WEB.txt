@@ -3392,3 +3392,5 @@ Version 214 (04/12/2026): fachadas que faltaban en el centro de Arrecife, con la
 - Comprobado: compila; carga sin errores en la consola; 17.833 edificios (antes 17.013); fotos de dia de las primeras casas.
 - Sin comprobar: el resto de la tanda dentro del juego; movil; fluidez.
 - Copia de antes: _copia_antes_v214.
+
+Version 214 (Titerroy): 35 tramos mas de fachadas de Titerroy descritos con las fotos de lo que falta (309 en total en la Version 214). Los rotulos leidos estan apuntados en _trabajo_fachadas/v214/rotulos_leidos.json, sin meter hasta confirmarlos.

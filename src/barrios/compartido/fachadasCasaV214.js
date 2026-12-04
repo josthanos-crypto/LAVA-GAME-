@@ -826,4 +826,109 @@ export default [
   // Calle Jose Viera y Clavijo, acera izquierda, pasos 835-840 (centro, intento 0)
   { a: [-411.9, 19.4], b: [-439.6, -38.8], fondo: 9, casas: [
     [11, 9.4, '#f3f1ea', { tienda: true }], [9.5, 9.4, '#f3f1ea', { tienda: true }], [12, 6.6, '#4a4b4f', { tienda: true }], [7.5, 6.6, '#f3f1ea'], [6, 9.4, '#a9abad', { tienda: true }], [18.5, 6.6, '#f3f1ea', { tienda: true }]] },
+  // Calle Triana, acera izquierda, pasos 2114-2124 (titerroy, intento 0)
+  { a: [-430, 172.9], b: [-312.6, 117.6], fondo: 9, casas: [
+    [10.1, 6.6, '#f3f1ea'], [11.1, 12, '#3b3b3d', { tienda: true }], [11.1, 4, '#8e9093'], [12.1, 6.6, '#f3f1ea', { tienda: true }], [12.1, 9.4, '#ecdcae', { tienda: true }], [6, 12, '#8e9093', { tienda: true }], [6, 12, '#b08f86'], [12.1, 12, '#c2ad92', { tienda: true }], [12.1, 9.4, '#f3f1ea', { tienda: true }], [11.1, 12, '#8f8c86', { tienda: true }], [12.1, 12, '#2f2f31', { tienda: true }], [7.1, 6.6, '#f3f1ea', { tienda: true }], [6.8, 4, '#f3f1ea']] },
+  // Calle Triana, acera derecha, pasos 2117-2123 (titerroy, intento 0)
+  { a: [-400.1, 147.2], b: [-328.9, 114.1], fondo: 9, casas: [
+    [17.2, 12, '#f3f1ea', { tienda: true }], [9.1, 12, '#f3f1ea', { tienda: true }], [11.1, 9.4, '#ecd59b', { tienda: true }], [12.2, 12, '#ecd59b', { tienda: true }], [14.2, 12, '#f3f1ea', { tienda: true }], [14.7, 12, '#d8cdb8', { tienda: true }]] },
+  // Calle Triana, acera izquierda, pasos 2125-2135 (titerroy, intento 0)
+  { a: [-296.6, 123.6], b: [-301.8, 112.5], fondo: 9, casas: [
+    [7, 4, '#f3f1ea'], [5.3, 0, '#d9d4c8', { solar: 'tapia' }]] },
+  // Calle Triana, acera derecha, paso 2126 (titerroy, intento 0)
+  { a: [-211.6, 51.8], b: [-209.6, 56.6], fondo: 9, casas: [
+    [5.2, 6.6, '#f3f1ea', { tienda: true }]] },
+  // Calle Triana, acera derecha, pasos 2127-2129 (titerroy, intento 0)
+  { a: [-305.8, 101.6], b: [-270.5, 85.1], fondo: 9, casas: [
+    [12, 6.6, '#f3f1ea', { tienda: true }], [5, 6.6, '#5b5f78'], [9, 6.6, '#f3f1ea', { tienda: true }], [13, 6.6, '#f3f1ea', { tienda: true }]] },
+  // Calle Triana, acera derecha, paso 2132 (titerroy, intento 0)
+  { a: [-241.5, 71.5], b: [-250.5, 75.8], fondo: 9, casas: [
+    [4, 6.6, '#f3f1ea', { tienda: true }], [6, 6.6, '#f3f1ea']] },
+  // Calle Triana, acera derecha, pasos 2135-2137 (titerroy, intento 0)
+  { a: [-236.8, 69.3], b: [-209.3, 56.5], fondo: 9, casas: [
+    [11, 4, '#f3f1ea'], [19.4, 6.6, '#f3f1ea', { tienda: true }]] },
+  // Calle Triana, acera derecha, pasos 2138-2139 (titerroy, intento 0)
+  { a: [-940.7, -54.2], b: [-927.4, -49.3], fondo: 9, casas: [
+    [11.3, 14.8, '#f3f1ea', { tienda: true }], [3, 0, '#f3f1ea', { solar: 'abierto' }]] },
+  // Calle Triana, acera derecha, pasos 2140-2141 (titerroy, intento 0)
+  { a: [-914.2, -27.5], b: [-896.6, -21.1], fondo: 9, casas: [
+    [18.7, 14.8, '#f3f1ea', { tienda: true }]] },
+  // Calle Triana, acera derecha, pasos 2142-2144 (titerroy, intento 0)
+  { a: [-869.4, -3.6], b: [-849.5, 9.2], fondo: 9, casas: [
+    [23.6, 12, '#e8b896', { tienda: true }]] },
+  // Calle Triana, acera derecha, paso 2146 (titerroy, intento 0)
+  { a: [-1304.6, -330.7], b: [-1301.6, -321.2], fondo: 9, casas: [
+    [6, 6.6, '#e4cfc9'], [4, 6.6, '#e6d3b8']] },
+  // Calle Triana, acera derecha, paso 2147 (titerroy, intento 0)
+  { a: [-586.7, 210.9], b: [-580.8, 203.8], fondo: 9, casas: [
+    [9.2, 14.8, '#f3f1ea', { tienda: true }]] },
+  // Calle Triana, acera izquierda, pasos 2148-2150 (titerroy, intento 0)
+  { a: [-570.6, 187.4], b: [-569.4, 194.9], fondo: 9, casas: [
+    [7.6, 9.4, '#f3f1ea', { tienda: true }]] },
+  // Calle Triana, acera derecha, pasos 2148-2150 (titerroy, intento 0)
+  { a: [-578.6, 206.8], b: [-546.4, 211.7], fondo: 9, casas: [
+    [14, 14.8, '#f3f1ea', { tienda: true }], [18.6, 14.8, '#f3f1ea', { tienda: true }]] },
+  // Calle Triana, acera izquierda, paso 2159 (titerroy, intento 0)
+  { a: [-708.1, 90.7], b: [-705.2, 96.5], fondo: 9, casas: [
+    [6.4, 14.8, '#f3f1ea', { tienda: true }]] },
+  // Calle Triana, acera izquierda, paso 2160 (titerroy, intento 0)
+  { a: [-702.9, 101], b: [-697.9, 109.7], fondo: 9, casas: [
+    [10, 14.8, '#f3f1ea', { tienda: true }]] },
+  // Calle Triana, acera izquierda, paso 2161 (titerroy, intento 0)
+  { a: [-692.1, 106.5], b: [-687.6, 115.4], fondo: 9, casas: [
+    [10, 4, '#f3f1ea', { tienda: true }]] },
+  // Calle Triana, acera derecha, pasos 2163-2164 (titerroy, intento 0)
+  { a: [-811.3, 43.8], b: [-797.5, 48.8], fondo: 9, casas: [
+    [14.7, 4, '#f3f1ea', { tienda: true }]] },
+  // Calle Triana, acera derecha, paso 2165 (titerroy, intento 0)
+  { a: [-795.5, 58.8], b: [-786.1, 62.2], fondo: 9, casas: [
+    [10, 12, '#dcc9a8']] },
+  // Calle Triana, acera izquierda, paso 2168 (titerroy, intento 0)
+  { a: [-674, 117.1], b: [-668, 121.6], fondo: 9, casas: [
+    [7.6, 6.6, '#f3f1ea']] },
+  // Calle Triana, acera izquierda, paso 2169 (titerroy, intento 0)
+  { a: [-665.3, 123.6], b: [-657.2, 129.6], fondo: 9, casas: [
+    [10, 6.6, '#f3f1ea']] },
+  // Calle Triana, acera izquierda, pasos 2170-2173 (titerroy, intento 0)
+  { a: [-1385.8, -443.6], b: [-1352.4, -415.9], fondo: 9, casas: [
+    [16, 9.4, '#efe3c4'], [27.4, 9.4, '#efe3c4']] },
+  // Calle Triana, acera derecha, pasos 2174-2175 (titerroy, intento 0)
+  { a: [-1370.3, -386.9], b: [-1360.2, -390], fondo: 9, casas: [
+    [10.5, 0, '#f3f1ea', { solar: 'murete' }]] },
+  // Calle Triana, acera derecha, paso 2176 (titerroy, intento 0)
+  { a: [-665.5, 148], b: [-664.9, 155.1], fondo: 9, casas: [
+    [7.1, 12, '#f3f1ea', { tienda: true }]] },
+  // Calle Triana, acera derecha, pasos 2178-2182 (titerroy, intento 0)
+  { a: [-526.5, 219.3], b: [-474.8, 194.9], fondo: 9, casas: [
+    [10, 6.6, '#f3f1ea'], [8, 6.6, '#f3f1ea', { tienda: true }], [10, 6.6, '#dcb98c'], [7, 6.6, '#f3f1ea', { tienda: true }], [6, 4, '#f3f1ea'], [6, 4, '#f3f1ea', { tienda: true }], [10, 4, '#f3f1ea']] },
+  // Calle Triana, acera izquierda, pasos 2184-2185 (titerroy, intento 0)
+  { a: [-465.2, 177.7], b: [-444.6, 168.1], fondo: 9, casas: [
+    [22.7, 9.4, '#f3f1ea', { tienda: true }]] },
+  // Calle Fayna, acera derecha, paso 2186 (titerroy, intento 0)
+  { a: [-713.1, -1474.5], b: [-723, -1473.9], fondo: 9, casas: [
+    [10, 4, '#f3f1ea']] },
+  // Calle Fayna, acera derecha, pasos 2187-2189 (titerroy, intento 0)
+  { a: [-712, -1465.1], b: [-710, -1432.1], fondo: 9, casas: [
+    [4, 4, '#f3f1ea'], [8, 6.6, '#f3f1ea'], [10, 6.6, '#f3f1ea'], [11, 6.6, '#f3f1ea']] },
+  // Calle Fayna, acera izquierda, pasos 2187-2188 (titerroy, intento 0)
+  { a: [-702.9, -1465], b: [-701.8, -1445.8], fondo: 9, casas: [
+    [8, 6.6, '#f3f1ea'], [5, 6.6, '#f3f1ea'], [6.3, 6.6, '#f3f1ea']] },
+  // Calle Fayna, acera izquierda, paso 2189 (titerroy, intento 0)
+  { a: [-701.3, -1438.5], b: [-701, -1432], fondo: 9, casas: [
+    [6.5, 6.6, '#f3f1ea']] },
+  // Calle Fayna, acera derecha, paso 2190 (titerroy, intento 0)
+  { a: [-710, -1431.8], b: [-709.4, -1421.9], fondo: 9, casas: [
+    [9.8, 6.6, '#e0bf94']] },
+  // Calle Fayna, acera derecha, pasos 2191-2197 (titerroy, intento 0)
+  { a: [-709.3, -1420.1], b: [-704.2, -1335.7], fondo: 9, casas: [
+    [9.1, 4, '#ece7da'], [6, 4, '#f3f1ea'], [10.1, 6.6, '#f3f1ea'], [9.1, 4, '#c9bdb6'], [13.1, 4, '#f3f1ea'], [12.1, 6.6, '#f3f1ea'], [10.1, 6.6, '#f3f1ea'], [9.1, 6.6, '#f3f1ea'], [6, 4, '#a9adc4']] },
+  // Calle Fayna, acera izquierda, pasos 2191-2197 (titerroy, intento 0)
+  { a: [-700.3, -1420.8], b: [-695.5, -1340.9], fondo: 9, casas: [
+    [11, 6.6, '#f3f1ea'], [9, 6.6, '#f3f1ea'], [11, 6.6, '#f3f1ea'], [9, 6.6, '#d9c6a8'], [10, 6.6, '#f3f1ea'], [11, 6.6, '#f3f1ea'], [11, 6.6, '#f3f1ea'], [8, 6.6, '#f3f1ea']] },
+  // Calle Fayna, acera derecha, pasos 2198-2199 (titerroy, intento 0)
+  { a: [-704, -1332.1], b: [-703.1, -1316.9], fondo: 9, casas: [
+    [8, 4, '#f3f1ea'], [7.2, 6.6, '#f3f1ea', { tienda: true }]] },
+  // Calle Fayna, acera izquierda, paso 2198 (titerroy, intento 0)
+  { a: [-678.4, -1330.7], b: [-688.4, -1329.8], fondo: 9, casas: [
+    [10, 0, '#f3f1ea', { solar: 'abierto' }]] },
 ];
