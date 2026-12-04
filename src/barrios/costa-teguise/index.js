@@ -56,7 +56,7 @@ export function construir({ scene, map, colliders }) {
   // los muelles y espigones de la costa
   buildMuellesEste(scene, map);
   // el barco hundido de Las Caletas
-  const telamon = buildTelamon(scene, map);
+  const telamon = buildTelamon(scene, map, colliders);
   // la explanada con su murete y su escollera y la rampa de varada de la bahía del Telamón (Version 216)
   const muelleCaletas = buildMuelleCaletas(scene, map, colliders);
   return { telamon, muelleCaletas };
