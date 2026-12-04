@@ -754,6 +754,63 @@ export default [
   // Calle Igualdad, acera izquierda, pasos 695-699 (centro, intento 0)
   { a: [-303.7, 380.2], b: [-310.5, 380.1], fondo: 9, casas: [
     [6.8, 4, '#c9a47c', { tienda: true }]] },
+  // Calle Igualdad, acera derecha, pasos 695-698 (centro, intento 0)
+  { a: [-305.5, 371.1], b: [-348.8, 376.8], fondo: 9, casas: [
+    [9, 4, '#f3f1ea'], [6, 4, '#f3f1ea'], [8, 4, '#f3f1ea'], [10, 4, '#f3f1ea'], [10.7, 4, '#f3f1ea']] },
+  // Calle Azorin, acera derecha, pasos 703-704 (centro, intento 0)
+  { a: [-68, -21.4], b: [-62.5, -23.2], fondo: 9, casas: [
+    [3.5, 6.6, '#f3f1ea'], [2.3, 12, '#e8c9b0', { tienda: true }]] },
+  // Calle Azorin, acera izquierda, pasos 704-707 (centro, intento 0)
+  { a: [-64.6, -33.7], b: [-22.5, -21.7], fondo: 9, casas: [
+    [7.7, 12, '#d9b99a'], [7, 4, '#f3f1ea'], [8, 4, '#f3f1ea'], [7.9, 4, '#f3f1ea'], [13.2, 12, '#dcc79c']] },
+  // Calle Azorin, acera izquierda, paso 708 (centro, intento 0)
+  { a: [-53.4, -75.4], b: [-55.6, -68], fondo: 9, casas: [
+    [7.7, 12, '#e6d3b8']] },
+  // Calle Azorin, acera izquierda, paso 711 (centro, intento 0)
+  { a: [-61.8, -42.9], b: [-64.1, -33.1], fondo: 9, casas: [
+    [10, 12, '#d9bf9e']] },
+  // Calle Caldera de Taburiente, acera izquierda, paso 714 (centro, intento 0)
+  { a: [-933.9, 148.7], b: [-936.7, 156.6], fondo: 9, casas: [
+    [8.4, 0, '#f3f1ea', { solar: 'tapia' }]] },
+  // Calle Caldera de Taburiente, acera derecha, pasos 716-720 (centro, intento 0)
+  { a: [-965.5, 174], b: [-967.9, 180.5], fondo: 9, casas: [
+    [7, 14.8, '#cdb89a']] },
+  // Calle Caldera de Taburiente, acera derecha, paso 721 (centro, intento 0)
+  { a: [-983.8, 239.4], b: [-986.3, 246.1], fondo: 9, casas: [
+    [7.2, 12, '#f3f1ea']] },
+  // Calle Caldera de Taburiente, acera derecha, pasos 727-728 (centro, intento 0)
+  { a: [-1020.5, 337.4], b: [-1028.9, 358.9], fondo: 9, casas: [
+    [19.8, 12, '#f3f1ea'], [3.3, 0, '#f3f1ea', { solar: 'abierto' }]] },
+  // Calle Janubio, acera izquierda, paso 731 (centro, intento 0)
+  { a: [10.3, -57.3], b: [19.3, -52.9], fondo: 9, casas: [
+    [10, 4, '#f3f1ea']] },
+  // Calle Janubio, acera derecha, pasos 732-734 (centro, intento 0)
+  { a: [-15.5, -12], b: [-5.8, -39.8], fondo: 9, casas: [
+    [9, 4, '#f3f1ea'], [10, 4, '#f3f1ea'], [10.4, 4, '#f3f1ea']] },
+  // Calle Janubio, acera derecha, paso 735 (centro, intento 0)
+  { a: [-4, -45], b: [-1.3, -52.7], fondo: 9, casas: [
+    [8.1, 4, '#ecebe4']] },
+  // Calle Janubio, acera izquierda, pasos 737-738 (centro, intento 0)
+  { a: [-18.9, -2.1], b: [-22.4, 7.8], fondo: 9, casas: [
+    [5, 6.6, '#f3f1ea'], [5.5, 6.6, '#f3f1ea']] },
+  // Calle Janubio, acera derecha, paso 738 (centro, intento 0)
+  { a: [-30.8, 2.7], b: [-28.1, 12.3], fondo: 9, casas: [
+    [4, 12, '#d8bfa6'], [6, 4, '#f3f1ea']] },
+  // Calle Nicaragua, acera izquierda, pasos 740-746 (centro, intento 0)
+  { a: [-249.9, -147.5], b: [-187.6, -91.9], fondo: 9, casas: [
+    [4.5, 6.6, '#e6dcc0'], [9, 6.6, '#f3f1ea'], [8, 6.6, '#f3f1ea'], [7, 6.6, '#f3f1ea'], [9, 9.4, '#f3f1ea'], [10, 9.4, '#f3f1ea', { tienda: true }], [7, 9.4, '#d9b87a'], [6, 6.6, '#f3f1ea'], [5, 6.6, '#a9a49a', { tienda: true }], [7, 6.6, '#f3f1ea'], [5, 9.4, '#8a6a5c'], [6, 9.4, '#5e5f62', { tienda: true }]] },
+  // Calle Nicaragua, acera derecha, pasos 740-743 (centro, intento 0)
+  { a: [-257.6, -138], b: [-226.1, -110.2], fondo: 6, casas: [
+    [2.2, 4, '#f3f1ea'], [8, 4, '#f3f1ea'], [11, 9.4, '#d8c0a0'], [11, 9.4, '#ecebe6', { tienda: true }], [9.8, 6.6, '#f3f1ea']] },
+  // Calle Nicaragua, acera derecha, pasos 744-745 (centro, intento 0)
+  { a: [-219.6, -103.9], b: [-205.9, -91.4], fondo: 9, casas: [
+    [5, 9.4, '#f3f1ea', { tienda: true }], [4.5, 6.6, '#f3f1ea'], [9, 6.6, '#efe3c4']] },
+  // Calle Nicaragua, acera derecha, pasos 747-748 (centro, intento 0)
+  { a: [-161.7, -50.7], b: [-148.6, -38.8], fondo: 9, casas: [
+    [5, 6.6, '#f3f1ea'], [7, 6.6, '#f3f1ea'], [5.6, 6.6, '#f3f1ea']] },
+  // Calle Nicaragua, acera izquierda, pasos 749-750 (centro, intento 0)
+  { a: [-130.7, -40], b: [-117.1, -28.1], fondo: 9, casas: [
+    [18.1, 12, '#e6d3b8', { tienda: true }]] },
   // Calle Paraguay, acera derecha, pasos 751-758 (centro, intento 0)
   { a: [-475.3, 72.8], b: [-511.9, -4.3], fondo: 9, casas: [
     [7, 4, '#f3f1ea'], [11, 4, '#f3f1ea'], [16, 9.4, '#a9abad', { tienda: true }], [9, 6.6, '#f3f1ea'], [8, 6.6, '#f3f1ea', { tienda: true }], [7, 6.6, '#f3f1ea'], [10, 6.6, '#e6d3b8'], [17.3, 4, '#a9abad']] },
