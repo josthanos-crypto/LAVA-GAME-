@@ -3382,3 +3382,13 @@ Version 213 - La sede de VOX de la Calle Doctor Fleming con su fachada, el carte
 - Comprobado en el juego (calidad alta): compila; carga sin errores en la consola; foto de dia de la fachada entera; foto de cerca de la pulsera; foto de noche con el cartel encendido y el resplandor verde en la pared y la acera. El juego sigue sin sonido.
 - Sin comprobar: en modo movil; hablar con el hombre (T); los rotulos corregidos uno a uno dentro del juego.
 - Quedan 74 rotulos en rotulosV208.js. Copia de antes: _copia_antes_v213.
+
+Version 214 (04/12/2026): fachadas que faltaban en el centro de Arrecife, con las fotos de la cola «lo que falta».
+- El juego cuenta cuanto sigue con bloque generico: 224 km de fachada dan a una calle, 108 km hechos y 116 km sin hacer
+  (pruebas/fachadasFaltan.js, guia tools/fachadas_faltan.md). La cola fotografia solo esos puntos, de frente al lado que falta.
+- Primera tanda del centro: 289 tramos de calles (Manolo Millares, Canalejas, Ajey, Isaac Peral y otras) con sus casas
+  descritas mirando cada foto. Va en fachadasCasaV214.js y v214_fotos_nuevas.js. 14 trozos; 13 descritos (el trozo c11 queda por describir).
+- Los rotulos que se leen en esas fotos (Multiopticas, Generali, El Super Barato...) NO van al juego todavia: hay que confirmarlos.
+- Comprobado: compila; carga sin errores en la consola; 17.833 edificios (antes 17.013); fotos de dia de las primeras casas.
+- Sin comprobar: el resto de la tanda dentro del juego; movil; fluidez.
+- Copia de antes: _copia_antes_v214.

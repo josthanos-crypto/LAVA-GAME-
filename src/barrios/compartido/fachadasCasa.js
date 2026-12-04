@@ -6,6 +6,7 @@ import ACERAS_V205 from './fachadasCasaV205.js';
 import ACERAS_V206 from './fachadasCasaV206.js';
 import ACERAS_V207 from './fachadasCasaV207.js';
 import ACERAS_V208 from './fachadasCasaV208.js';
+import ACERAS_V214 from './fachadasCasaV214.js';
 import ROTULOS_V208 from './rotulosV208.js';
 
 /**
@@ -34,6 +35,8 @@ import ROTULOS_V208 from './rotulosV208.js';
  * (Version 207) Un tramo generico de Avenida Temisa visto en la cola de altavista (hojas, sin PNG): en fachadasCasaV207.js.
  * (Version 208) El centro de Arrecife (capturas de centro, 02/12/2026): 414 tramos, en fachadasCasaV208.js.
  * (Version 210) Los rótulos que se leen enteros en esas fotos del centro: en rotulosV208.js, al final de ROTULOS.
+ * (Version 214) Lo que seguía genérico en todo Arrecife, con las fotos punto a punto de «lo que falta» (04/12/2026): en
+ * fachadasCasaV214.js (ver tools/fachadas_faltan.md).
  */
 
 const B = '#f1eee7';
@@ -2732,6 +2735,7 @@ const ACERAS = [
   ...ACERAS_V207,
   // ===== FOTOS NUEVAS (Version 208): el centro de Arrecife, de las capturas de Look Around de centro (fachadasCasaV208.js) =====
   ...ACERAS_V208,
+  ...ACERAS_V214,
 ];
 
 // (Version 186) naves y bloques que son un solo edificio (Naos, el polígono, Crispín Corujo): se pinta entero, sin
