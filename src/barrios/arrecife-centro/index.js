@@ -29,6 +29,7 @@ import { buildEscuelaZerolo } from '../../escuelaZerolo.js';
 import { buildEsquinaMillares } from '../../esquinaMillares.js';
 import { buildTerrace } from '../../terrace.js';
 import { buildMayor } from '../../mayor.js';
+import { buildSedeVox } from '../../sedeVox.js';
 import { tuneAparcamientoGinory, buildAparcamientoGinory, buildGorrillasGinory } from '../../aparcamientoGinory.js';
 import { tuneCharcoVivo, buildCharcoVivo } from '../../charcoVivo.js';
 import { buildPiraguas, buildPiraguasOrilla } from '../../piraguas.js';
@@ -163,6 +164,8 @@ export async function construirConLocales({ scene, map, colliders, locales, touc
   const terrace = buildTerrace(scene, map, colliders, { locales, touch });
   // el alcalde, en la puerta del Ayuntamiento (se habla con él con T)
   const mayor = buildMayor(map, locales);
+  // (Version 213) la sede de VOX de la Calle Doctor Fleming, con su cartel luminoso y el hombre de la puerta
+  buildSedeVox(scene, map, locales);
   // los gorrillas del aparcamiento de enfrente de la Casa Ginory, con su chaleco amarillo (se habla con ellos con T)
   const gorrillas = buildGorrillasGinory(locales);
   // el grupo de las piraguas en el paseo del Charco, preparándose (se habla con ellos con T)

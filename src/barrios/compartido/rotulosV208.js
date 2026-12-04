@@ -4,6 +4,10 @@
  * su sitio a lo largo de la calle es aproximado. José Manuel dijo el 03/12/2026 que se pusieran todos y que, si hay que
  * quitar alguno, se quita más adelante. Si el mapa ya trae ese nombre cerca, no se repite (lo mira fachadasCasa.js).
  * Sale de _trabajo_fachadas/v208/v208_rotulos.py. Formato: [nombre, x, z, normal hacia la calle (x, z), tipo].
+ * (Version 213) Repasados contra su foto los que parecían palabras sueltas: son el cartel de verdad (HOME, TABLA, FERRER,
+ * CONSULTING, LISTAS DE BODA, TIENDA DE ANIMALES, ESCUELA de DANZA, Mercedes-Benz). Corregidos: la autoescuela es
+ * «AUTOESCUELA BIT» y la clínica, «CLÍNICA DENTAL ROCH»; Islacolor y Kodak express eran un solo cartel; TABLA es un bar
+ * y FERRER, una tienda de ropa. La sede de VOX pasa a tener su fachada entera (src/sedeVox.js).
  */
 export default [
   ['Viajes Insular', -284.3, 501.6, 0.084, 0.996, 'gen'],  // Avenida Doctor Rafael González Hernández, paso 5, tramo v208_004
@@ -39,12 +43,12 @@ export default [
   ['Ponte Bonita', -267.3, 248.3, 0.97, -0.243, 'retail'],  // Calle Coronel Bens, paso 19, tramo v208_128
   ['PELUQUERIA SITO (LA UNICA)', -265.1, 222.3, -0.956, 0.292, 'gen'],  // Calle Coronel Bens, paso 20, tramo v208_129
   ['CIN PINTURAS CIN CANARIAS', -324.1, 91.2, 0.907, -0.421, 'retail'],  // Calle Doctor Fleming, paso 8, tramo v208_m11 (recolocado en el juego)
-  ['AUTOESCUELA', -342.5, 50.0, 0.899, -0.439, 'gen'],  // Calle Doctor Fleming, paso 14, tramo v208_m12
-  ['VOX Isla de Lanzarote', -346.3, 42.1, 0.899, -0.439, 'gen'],  // Calle Doctor Fleming, paso 15, tramo v208_m12
+  ['AUTOESCUELA BIT', -342.5, 50.0, 0.899, -0.439, 'gen'],  // Calle Doctor Fleming, paso 14, tramo v208_m12
+  // (Version 213) «VOX Isla de Lanzarote» ya no va como rótulo de cajón: su fachada entera está en src/sedeVox.js
   ['TOKO BRAVO', -384.4, -79.1, -0.529, 0.849, 'gen'],  // Calle Doctor Fleming, paso 25, tramo v208_144
   ['MERCADO ARRECIFE', -381.1, -77.0, -0.529, 0.849, 'super'],  // Calle Doctor Fleming, paso 25, tramo v208_144
   ['Cabrera Medina', -139.1, 519.3, -0.998, 0.06, 'gen'],  // Calle Doctor Ruperto Gonzalez Negrin, paso 2, tramo v208_146
-  ['TABLA', -138.4, 530.2, -0.998, 0.06, 'gen'],  // Calle Doctor Ruperto Gonzalez Negrin, paso 3, tramo v208_146
+  ['TABLA', -138.4, 530.2, -0.998, 0.06, 'food'],  // Calle Doctor Ruperto Gonzalez Negrin, paso 3, tramo v208_146
   ['LA FABRICA DEL CARTUCHO', -428.2, 332.9, 0.028, 1.0, 'tech'],  // Calle El Daute, paso 1, tramo v208_151
   ['MAXCOOP', -642.3, 400.8, 0.279, -0.96, 'retail'],  // Calle El Greco, paso 3, tramo v208_m14
   ['Cash Fruta', -540.2, 235.5, 0.949, -0.315, 'super'],  // Calle Eugenio d'Ors, paso 2, tramo v208_181
@@ -74,12 +78,11 @@ export default [
   ['ulises', -404.0, 93.1, 0.424, 0.906, 'gen'],  // Calle Portugal, paso 17, tramo v208_m24 (recolocado en el juego)
   ['Atlantis Servicio Jurídico', -147.9, 339.0, 0.082, -0.997, 'gen'],  // Calle Sol, paso 3, tramo v208_428
   ['Radiología Dental Canaria', -125.2, 340.8, 0.082, -0.997, 'pharma'],  // Calle Sol, paso 5, tramo v208_428
-  ['FERRER', -719.7, 240.3, 0.096, 0.995, 'gen'],  // Calle Tagoror, paso 5, tramo v208_432
+  ['FERRER', -719.7, 240.3, 0.096, 0.995, 'retail'],  // Calle Tagoror, paso 5, tramo v208_432
   ['Gestoría Administrativa', -743.6, 242.6, 0.096, 0.995, 'gen'],  // Calle Tagoror, paso 7, tramo v208_432
   ['FREMAP', -598.0, 317.7, 0.995, -0.097, 'pharma'],  // Calle Usaje, paso 1, tramo v208_459
   ['CENTRO ASISTENCIAL', -600.4, 292.2, 0.995, -0.097, 'pharma'],  // Calle Usaje, paso 2, tramo v208_459
-  ['Kodak express', -609.2, 220.7, -0.071, -0.998, 'tech'],  // Calle Yuco, paso 2, tramo v208_463
-  ['Islacolor', -613.1, 221.0, -0.071, -0.998, 'tech'],  // Calle Yuco, paso 2, tramo v208_463
+  ['Islacolor · Kodak express', -611.1, 220.9, -0.071, -0.998, 'tech'],  // Calle Yuco, paso 2, tramo v208_463 (un solo cartel: antes iban como dos)
   ['Mercedes-Benz', -637.7, 222.9, -0.081, -0.997, 'retail'],  // Calle Yuco, paso 4, tramo v208_465
-  ['CLINICA DENTAL', -640.1, 211.2, 0.07, 0.998, 'pharma'],  // Calle Yuco, paso 4, tramo v208_466
+  ['CLÍNICA DENTAL ROCH', -640.1, 211.2, 0.07, 0.998, 'pharma'],  // Calle Yuco, paso 4, tramo v208_466
 ];

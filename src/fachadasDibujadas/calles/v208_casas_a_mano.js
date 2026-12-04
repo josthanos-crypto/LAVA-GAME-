@@ -94,7 +94,8 @@ export default {
     // v208_m12: Calle Doctor Fleming: acera hecha a mano de src/barrios/arrecife-centro/fachadas.js (pasos 14, 15, 16)
     { id: 'v208_m12', a: [-353.9, 26.6], b: [-337.1, 61], anchos: [12.8, 12.8, 12.8], altos: [4, 4, 4], casas: [
       { pared: '#efe3c4', carp: '#1f7a45', bajo: 'Es:1.8 Es:3.5', marcoEscaparate: '#1f7a45', cables: true },
-      { pared: '#efe3c4', carp: '#1f7a45', bajo: 'P Es:2.8 Es:2', marcoEscaparate: '#1f7a45', cables: true },
+      // (Version 213) la sede de VOX: la pared lisa; el ventanal, la puerta y el cartel los pone src/sedeVox.js
+      { pared: '#efe3c4', carp: '#1d6b3f', bajo: '_' },
       { pared: '#f3f1ea', carp: '#8b8f93', bajo: 'Es:3 P Es', zoc: { t: 'granito', c: '#3a3d42', h: 1 }, franja: { c: '#e8892b', y: 2.9, h: 0.6 }, marcoEscaparate: '#8b8f93' },
     ] },
     // v208_m13: Calle Doctor Fleming: acera hecha a mano de src/barrios/arrecife-centro/fachadas.js (pasos 14, 15, 16)
