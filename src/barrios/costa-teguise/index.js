@@ -16,6 +16,7 @@ import { buildTelamon } from '../../telamon.js';
 import { buildMuelleCaletas } from '../../muelleCaletas.js';
 import { tuneRotulosCaletas } from '../../rotulosCaletas.js';
 import { tuneGolfCostaTeguise, buildGolfCostaTeguise } from '../../golfCostaTeguise.js';
+import { tuneTaxisCostaTeguise, buildTaxisCostaTeguise } from '../../taxisCostaTeguise.js';
 
 export const BARRIO = {
   id: 'costa-teguise',
@@ -41,6 +42,8 @@ export function prepararMapa(map) {
   tuneSueloCostaTeguise(map);
   // el campo de golf: las losas de suelo de debajo de su césped van finas (Version 216)
   const golf = tuneGolfCostaTeguise(map);
+  // las dos paradas de taxi, antes de que parked.js reparta los coches aparcados (Version 216)
+  const paradasTaxi = tuneTaxisCostaTeguise(map);
   // el rótulo de Grupo Tiagua, en la rotonda de entrada a Las Caletas (Version 216)
   const rotulos = tuneRotulosCaletas(map);
   // las casas, blancas como en todo Lanzarote (solo las nuevas: las naves de Los Mármoles se quedan como estaban)
@@ -50,7 +53,7 @@ export function prepararMapa(map) {
     b.f = BLANCO;
     blancas++;
   }
-  map.costaTeguise = { ...calles, blancas, golf, rotulos };
+  map.costaTeguise = { ...calles, blancas, golf, paradasTaxi, rotulos };
 }
 
 /** primera fase: antes de crear los locales */
@@ -67,5 +70,7 @@ export function construir({ scene, map, colliders }) {
   const muelleCaletas = buildMuelleCaletas(scene, map, colliders);
   // el campo de golf: calles, greens y salidas (Version 216)
   const golf = buildGolfCostaTeguise(scene, map);
-  return { telamon, muelleCaletas, golf };
+  // las paradas de taxi: sus plazas pintadas y el poste (los taxis los pone parked.js)
+  const taxis = buildTaxisCostaTeguise(scene, map);
+  return { telamon, muelleCaletas, golf, taxis };
 }
