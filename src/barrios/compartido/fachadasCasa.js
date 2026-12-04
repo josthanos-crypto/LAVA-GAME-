@@ -8,6 +8,7 @@ import ACERAS_V207 from './fachadasCasaV207.js';
 import ACERAS_V208 from './fachadasCasaV208.js';
 import ACERAS_V214 from './fachadasCasaV214.js';
 import ROTULOS_V208 from './rotulosV208.js';
+import ROTULOS_V214 from './rotulosV214.js';
 
 /**
  * (Version 180) Las fachadas que seguían genéricas en Altavista, Argana Alta y Titerroy (y los tramos vecinos de
@@ -2891,6 +2892,8 @@ const ROTULOS = [
   // (Version 210) los que se leen enteros en las fotos del centro (Version 208): José Manuel dijo el 03/12/2026 que se
   // pusieran todos; si hay que quitar alguno, se quita de rotulosV208.js
   ...ROTULOS_V208,
+  // (Version 214) los leidos en las fotos de lo que faltaba: José Manuel dijo el 04/12/2026 que se pusieran todos
+  ...ROTULOS_V214,
 ];
 
 const llano = s => String(s == null ? '' : s).normalize('NFD').replace(/[^a-zA-Z0-9]/g, '').toLowerCase();
