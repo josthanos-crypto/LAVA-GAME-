@@ -17,6 +17,7 @@ import { buildMuelleCaletas } from '../../muelleCaletas.js';
 import { tuneRotulosCaletas } from '../../rotulosCaletas.js';
 import { tuneGolfCostaTeguise, buildGolfCostaTeguise } from '../../golfCostaTeguise.js';
 import { tuneTaxisCostaTeguise, buildTaxisCostaTeguise } from '../../taxisCostaTeguise.js';
+import { buildPuentesEste } from '../../puentesEste.js';
 
 export const BARRIO = {
   id: 'costa-teguise',
@@ -72,5 +73,7 @@ export function construir({ scene, map, colliders }) {
   const golf = buildGolfCostaTeguise(scene, map);
   // las paradas de taxi: sus plazas pintadas y el poste (los taxis los pone parked.js)
   const taxis = buildTaxisCostaTeguise(scene, map);
-  return { telamon, muelleCaletas, golf, taxis };
+  // los pretiles de los seis puentes pequeños (Version 216)
+  const puentes = buildPuentesEste(scene, map, colliders);
+  return { telamon, muelleCaletas, golf, taxis, puentes };
 }
