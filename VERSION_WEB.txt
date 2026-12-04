@@ -3395,3 +3395,4 @@ Version 214 (04/12/2026): fachadas que faltaban en el centro de Arrecife, con la
 
 Version 214 (Titerroy): 35 tramos mas de fachadas de Titerroy descritos con las fotos de lo que falta (309 en total en la Version 214). Los rotulos leidos estan apuntados en _trabajo_fachadas/v214/rotulos_leidos.json, sin meter hasta confirmarlos.
 Version 214 (Titerroy, tanda 3): 304 tramos mas de Titerroy y el trozo del centro que faltaba (632 tramos en total en la Version 214).
+Version 214 (Altavista, tanda 4): 39 tramos de Altavista (671 tramos en total en la Version 214).
