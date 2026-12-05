@@ -318,6 +318,56 @@ async function relieveOeste(grid, meta, bordeViejo) {
 }
 
 /**
+ * (Version 212) El relieve de Las Caletas y Costa Teguise. `map/terreno-este.json` (tools/costa_teguise_relieve.py)
+ * trae el MDT05 del IGN del bloque que queda al este y al norte de la malla de siempre, con su misma malla de 10 m.
+ * Se cose igual que el del oeste: la malla crece hacia el este y hacia el norte y lo de siempre no cambia, salvo en
+ * su borde: al este de `borde.x1` (los últimos 300 m de terreno.json venían a 0, sin dato) y en los últimos 50 m del
+ * norte entra el dato nuevo, fundido en 50 m. Aquí las cuestas se exageran como en Arrecife (es igual de llano).
+ */
+async function relieveEste(grid, meta, borde) {
+  try {
+    const o = await (await fetch('map/terreno-este.json')).json();
+    const cell = meta.cell;
+    const dx = (meta.x0 - o.x0) / cell, dz = (meta.z0 - o.z0) / cell;
+    if (!o?.b64 || o.cell !== cell || Math.abs(dx - Math.round(dx)) > 1e-3 || Math.abs(dz - Math.round(dz)) > 1e-3) return grid;
+    const bin = atob(o.b64), bytes = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    const cm = new Uint16Array(bytes.buffer);
+    if (cm.length < o.nx * o.nz) return grid;
+    const ci0 = Math.min(0, -Math.round(dx)), cj0 = Math.min(0, -Math.round(dz));
+    const ci1 = Math.max(meta.nx, o.nx - Math.round(dx)), cj1 = Math.max(meta.nz, o.nz - Math.round(dz));
+    const NX = ci1 - ci0, NZ = cj1 - cj0;
+    const X0 = meta.x0 + ci0 * cell, Z0 = meta.z0 + cj0 * cell;
+    const out = new Float32Array(NX * NZ);
+    for (let j = 0; j < meta.nz; j++) out.set(grid.subarray(j * meta.nx, (j + 1) * meta.nx), (j - cj0) * NX - ci0);
+    // al norte de la malla de siempre no había nada y la tarjeta gráfica repetía su última fila: se deja igual
+    // (esa fila, repetida hacia el norte) donde no llega el bloque nuevo, para que no aparezca un escalón
+    for (let j = 0; j < -cj0; j++) out.set(grid.subarray(0, meta.nx), j * NX - ci0);
+    const oi = Math.round((o.x0 - X0) / cell), oj = Math.round((o.z0 - Z0) / cell);
+    const vx1 = meta.x0 + meta.nx * cell, vz1 = meta.z0 + meta.nz * cell;
+    for (let j = 0; j < o.nz; j++) {
+      const z = o.z0 + (j + 0.5) * cell;
+      const wz = Math.max(0, Math.min(1, (borde.zn + FUNDIDO_OESTE - z) / FUNDIDO_OESTE));
+      for (let i = 0; i < o.nx; i++) {
+        const x = o.x0 + (i + 0.5) * cell;
+        // peso del dato nuevo: 1 fuera de la malla vieja; dentro, solo al este y al norte de lo que tenía dato
+        // (y al norte, donde solo había la fila repetida, entra poco a poco desde su borde del oeste: en 300 m)
+        const dentro = x >= meta.x0 && x < vx1 && z >= meta.z0 && z < vz1;
+        const w = dentro ? Math.max(wz, Math.max(0, Math.min(1, (x - borde.x1) / FUNDIDO_OESTE)))
+          : (z < meta.z0 && x < vx1) ? Math.max(0, Math.min(1, (x - o.x0) / 300)) : 1;
+        if (w <= 0) continue;
+        const k = (j + oj) * NX + i + oi;
+        out[k] += (cm[j * o.nx + i] / 100 - out[k]) * w;
+      }
+    }
+    Object.assign(meta, { x0: X0, z0: Z0, nx: NX, nz: NZ });
+    return out;
+  } catch (e) {
+    return grid;
+  }
+}
+
+/**
  * (Version 209) Relieve REAL, sin exagerar, al oeste de `xLleno` (Puerto del Carmen): el relieve del juego se
  * exagera 2,35 veces porque Arrecife es llano; allí las cuestas son de verdad y exageradas no se podía ni subir.
  * Entre `xNada` (al este, exagerado como siempre) y `xLleno` (al oeste, real) se pasa poco a poco. Se guarda en
@@ -371,12 +421,15 @@ export async function loadTerrain(map) {
     const raw = new Float32Array(n);
     for (let i = 0; i < n; i++) raw[i] = cm[i] / 100;
     // hasta dónde llegaba el mapa cuando se hizo terreno.json (su malla lleva 300 m de borde sin dato)
-    const bordeViejo = { x0: meta.x0 + 300, z1: meta.z0 + meta.nz * meta.cell - 300 };
+    const bordeViejo = { x0: meta.x0 + 300, z1: meta.z0 + meta.nz * meta.cell - 300, x1: meta.x0 + meta.nx * meta.cell - 300 };
     let grid = extendNorth(raw, meta);
+    bordeViejo.zn = meta.z0;   // hasta donde llega por el norte, con las filas de extendNorth
     // (Version 146) y encima, donde lo hay, el relieve de verdad del norte
     await relieveNorteReal(grid, meta);
     // (Version 209) Puerto del Carmen: la malla crece hacia el oeste y hacia el sur
     grid = await relieveOeste(grid, meta, bordeViejo);
+    // (Version 212) Las Caletas y Costa Teguise: crece hacia el este y hacia el norte
+    grid = await relieveEste(grid, meta, bordeViejo);
     const N = meta.nx * meta.nz;
     smoothSanJose(grid, meta);
     flattenWater(grid, meta, map);

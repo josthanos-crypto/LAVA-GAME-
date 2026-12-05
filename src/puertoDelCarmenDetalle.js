@@ -31,11 +31,11 @@ function malla(geoms, nombre, opciones) {
   return m;
 }
 
-export function buildDetallePuertoDelCarmen(scene, map) {
-  const o = map.oeste;
+export function buildDetallePuertoDelCarmen(scene, map, o = map.oeste, nombre = 'detallePuertoDelCarmen') {
+  // (Version 212: vale también para el este, con `map.este` y su nombre)
   if (!o) return null;
   const grupo = new THREE.Group();
-  grupo.name = 'detallePuertoDelCarmen';
+  grupo.name = nombre;
   const piscinas = o.piscinas || [], aparcamientos = o.aparcamientos || [];
   const bordes = malla(piscinas.map(p => sinColor(flatPoly(agrandar(p, 0.9), 0.1, 0xffffff))), 'piscinasBorde', { color: 0xe6e1d6, roughness: 0.9, metalness: 0 });
   const agua = malla(piscinas.map(p => sinColor(flatPoly(p, 0.13, 0xffffff))), 'piscinasAgua', { color: 0x38b6dc, roughness: 0.18, metalness: 0.05 });

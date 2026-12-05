@@ -19,6 +19,7 @@ import * as centro from './arrecife-centro/index.js';
 import * as sanFranciscoJavier from './san-francisco-javier/index.js';
 import * as playaHonda from './playa-honda/index.js';
 import * as puertoDelCarmen from './puerto-del-carmen/index.js';
+import * as costaTeguise from './costa-teguise/index.js';
 import * as compartido from './compartido/index.js';
 import { tuneNegociosGoogle } from '../negociosGoogle.js';
 
@@ -33,6 +34,7 @@ export const BARRIOS = {
   maneje,
   'playa-honda': playaHonda,
   'puerto-del-carmen': puertoDelCarmen,
+  'costa-teguise': costaTeguise,
   compartido,
 };
 

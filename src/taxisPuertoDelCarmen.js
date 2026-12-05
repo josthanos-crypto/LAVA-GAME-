@@ -15,13 +15,17 @@ import { canvasTex } from './interiorKit.js';
 const PLAZAS = 3, PASO = 5.6, ANCHO = 2.1, LARGO = 5.0;
 const AMARILLO = 0xe0b020;
 
-/** antes de levantar la ciudad: dónde va cada parada y sus plazas (para parked.js) */
-export function tuneTaxisPuertoDelCarmen(map) {
+/**
+ * antes de levantar la ciudad: dónde va cada parada y sus plazas (para parked.js).
+ * (Version 216) Sirve también para otros pueblos (taxisCostaTeguise.js): `puntos` son las paradas, `calle` dice qué
+ * calles valen, `tipo` es el modelo de taxi de sus plazas (sin él, el de Tías) y `clave` dónde se guardan en el mapa.
+ */
+export function tuneTaxisPuertoDelCarmen(map, { puntos = map.oeste?.taxis || [], calle = (r) => r.pdc, tipo = null, clave = 'paradasTaxi' } = {}) {
   const paradas = [], spots = [];
-  for (const [x, z] of map.oeste?.taxis || []) {
+  for (const [x, z] of puntos) {
     let best = null, bd = 30;
     for (const r of map.roads) {
-      if (!r.pdc || r.ped || r.rb || r.autovia || r.p.length < 2) continue;
+      if (!calle(r) || r.ped || r.rb || r.autovia || r.p.length < 2) continue;
       for (let i = 0; i + 1 < r.p.length; i++) {
         const [ax, az] = r.p[i], [bx, bz] = r.p[i + 1], dx = bx - ax, dz = bz - az, L = Math.hypot(dx, dz);
         if (L < 0.5) continue;
@@ -41,12 +45,12 @@ export function tuneTaxisPuertoDelCarmen(map) {
     const cx = qx - uz * off * side, cz = qz + ux * off * side;
     for (let k = 0; k < PLAZAS; k++) {
       const s = (k - (PLAZAS - 1) / 2) * PASO;
-      spots.push([+(cx + ux * s).toFixed(2), +(cz + uz * s).toFixed(2), heading]);
+      spots.push([+(cx + ux * s).toFixed(2), +(cz + uz * s).toFixed(2), heading, ...(tipo ? [tipo] : [])]);
     }
     paradas.push({ x: cx, z: cz, ux, uz, side, heading, w: r.w, calle: r.name || '' });
   }
   map.taxiSpots = [...(map.taxiSpots || []), ...spots];
-  map.paradasTaxi = paradas;
+  map[clave] = paradas;
   return paradas.length;
 }
 
@@ -60,8 +64,8 @@ function placa(g, w, h) {
 }
 
 /** las plazas pintadas y el poste de cada parada */
-export function buildTaxisPuertoDelCarmen(scene, map) {
-  const paradas = map.paradasTaxi || [];
+export function buildTaxisPuertoDelCarmen(scene, map, { clave = 'paradasTaxi', nombre = 'paradas de taxi de Puerto del Carmen' } = {}) {
+  const paradas = map[clave] || [];
   if (!paradas.length) return null;
   const rayas = [], postes = [], placas = [];
   for (const p of paradas) {
@@ -87,7 +91,7 @@ export function buildTaxisPuertoDelCarmen(scene, map) {
     }
   }
   const grupo = new THREE.Group();
-  grupo.name = 'paradas de taxi de Puerto del Carmen';
+  grupo.name = nombre;
   const m1 = new THREE.Mesh(mergeGeometries(rayas, false), new THREE.MeshStandardMaterial({ color: AMARILLO, roughness: 0.85 }));
   m1.receiveShadow = true;
   const m2 = new THREE.Mesh(mergeGeometries(postes, false), new THREE.MeshStandardMaterial({ color: 0x8a8e92, roughness: 0.5, metalness: 0.5 }));

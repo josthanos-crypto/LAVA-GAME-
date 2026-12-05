@@ -21,8 +21,14 @@ const SENTIDOS = ['one', 'two', 'cross', 'luz', 'stop', 'ceda', 'paradas'];
  * del suelo de siempre). El oeste solo alarga el mapa hacia el oeste y hacia el sur.
  */
 export function limitesSinOeste(map) {
-  const b = map.meta.bounds, a = map.oeste?.antes;
-  return a ? { minX: Math.max(b.minX, a.minX), maxX: b.maxX, minZ: b.minZ, maxZ: Math.min(b.maxZ, a.maxZ) } : b;
+  const b = map.meta.bounds, a = map.oeste?.antes, e = map.este?.antes;
+  if (!a && !e) return b;
+  // (Version 212) ni el este (mapaEste.js), que lo alarga hacia el este y hacia el norte: por el norte, lo de siempre
+  // llegaba a z = -3700 (extraData.js)
+  return {
+    minX: a ? Math.max(b.minX, a.minX) : b.minX, maxZ: a ? Math.min(b.maxZ, a.maxZ) : b.maxZ,
+    maxX: e ? Math.min(b.maxX, e.maxX) : b.maxX, minZ: e ? Math.max(b.minZ, Math.min(e.minZ, -3700)) : b.minZ,
+  };
 }
 
 /** mete el oeste en el mapa recién bajado (antes de applyExtras) */
