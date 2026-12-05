@@ -91,6 +91,22 @@ export default [
   ['Caracol', -8871.3, 4457.5, 0.978, 0.21, 'gen'],  // Avenida de las Playas, paso 8382, tramo v214_2516
   ['RESTAURANTE CHINA', -8876.3, 4480.8, 0.978, 0.21, 'food'],  // Avenida de las Playas, paso 8384, tramo v214_2516
   ['PLUS CAR', -8878.3, 4490.4, 0.978, 0.21, 'gen'],  // Avenida de las Playas, paso 8385, tramo v214_2516
+  ['Mulligan\'s', -10162.8, 4776.1, -0.571, 0.821, 'gen'],  // Avenida de las Playas, paso 8399, tramo v214_2802
+  ['Next Electronics', -10230.1, 4724.5, -0.573, 0.819, 'gen'],  // Avenida de las Playas, paso 8403, tramo v214_2803
+  ['Pinocchio', -10261.5, 4708.8, -0.555, 0.832, 'gen'],  // Avenida de las Playas, paso 8406, tramo v214_2804
+  ['Mojito', -10264.8, 4706.7, -0.555, 0.832, 'gen'],  // Avenida de las Playas, paso 8406, tramo v214_2804
+  ['Pandora', -10338.5, 4665.7, -0.155, 0.988, 'gen'],  // Avenida de las Playas, paso 8412, tramo v214_2805
+  ['Bella Sunshine', -10413.0, 4662.0, 0.064, 0.998, 'gen'],  // Avenida de las Playas, paso 8417, tramo v214_2806
+  ['The Big Easy', -10424.7, 4662.8, 0.064, 0.998, 'gen'],  // Avenida de las Playas, paso 8418, tramo v214_2806
+  ['Dalia perfumerías', -10452.7, 4665.9, 0.047, 0.999, 'gen'],  // Avenida de las Playas, paso 8420, tramo v214_2807
+  ['ENJOY ASIAN RESTAURANT', -10470.4, 4666.9, 0.051, 0.999, 'food'],  // Avenida de las Playas, paso 8421, tramo v214_2808
+  ['L\'ITALIANO', -10598.1, 4672.0, 0.045, 0.999, 'gen'],  // Avenida de las Playas, paso 8431, tramo v214_2810
+  ['THE BLACK BUFFALO', -10610.7, 4672.6, 0.045, 0.999, 'gen'],  // Avenida de las Playas, paso 8432, tramo v214_2810
+  ['CANTINA Don Rafael', -10621.3, 4673.1, 0.045, 0.999, 'gen'],  // Avenida de las Playas, paso 8433, tramo v214_2810
+  ['Rent a Car', -11293.1, 4697.9, 0.955, 0.298, 'gen'],  // Calle Acatife, paso 11786, tramo v214_3197
+  ['Bella\'s Boutique', -11291.9, 4694.2, 0.955, 0.298, 'gen'],  // Calle Acatife, paso 11786, tramo v214_3197
+  ['INTERNATIONAL CLINIC', -11286.3, 4657.9, 0.954, 0.299, 'pharma'],  // Calle Acatife, paso 11789, tramo v214_3200
+  ['Roper Properties', -11279.2, 4635.5, 0.954, 0.299, 'gen'],  // Calle Acatife, paso 11791, tramo v214_3200
   ['Soldaduras y Herramientas Industriales', 901.7, -280.2, 0.939, -0.344, 'gen'],  // Calle Agustin de La Hoz Betancort, paso 4458, tramo v214_1040
   ['Cervecería Meridiano', 863.4, -228.6, -0.618, -0.786, 'gen'],  // Calle Agustin de La Hoz Betancort, paso 4462, tramo v214_1043
   ['NAVITEC radioelectrónica', 830.9, -209.7, 0.812, 0.584, 'gen'],  // Calle Agustin de La Hoz Betancort, paso 4465, tramo v214_1044
@@ -126,6 +142,8 @@ export default [
   ['MASTER ENVIOS', -751.9, -29.0, 0.439, 0.899, 'tech'],  // Calle Augusto Lorenzo, paso 580, tramo v214_0219
   ['CHOICE', -748.3, -30.7, 0.439, 0.899, 'super'],  // Calle Augusto Lorenzo, paso 580, tramo v214_0219
   ['LAS ORQUIDEAS', -10933.6, 4288.3, -0.967, -0.254, 'gen'],  // Calle Barqueta, paso 9749, tramo v214_2523
+  ['APARTAMENTOS SAN FERMIN', -9324.2, 4320.9, -0.405, -0.914, 'gen'],  // Calle Belgica, paso 9912, tramo v214_3002
+  ['HYDE PARK', -9331.0, 4185.4, -0.971, 0.238, 'gen'],  // Calle Belgica, paso 9922, tramo v214_3014
   ['ISM Taller Lanzarote', 947.8, -1622.3, -0.163, 0.987, 'gen'],  // Calle Bilbao, paso 3232, tramo v214_0764
   ['Repartidores de Canarias, Soc. Coop.', 887.5, -1631.4, -0.167, 0.986, 'gen'],  // Calle Bilbao, paso 3237, tramo v214_0767
   ['Select', -719.8, -298.0, -1.0, 0.0, 'super'],  // Calle Blas Cabrera Topham, paso 2345, tramo v214_0413
@@ -144,14 +162,23 @@ export default [
   ['RENT BIKE', -396.1, 490.3, -0.186, -0.983, 'retail'],  // Calle Canalejas, paso 158, tramo v214_0062
   ['Hamburguesería Superguay', -374.2, 486.1, -0.186, -0.983, 'food'],  // Calle Canalejas, paso 160, tramo v214_0062
   ['BAR MESÓN LA VIRASÓN', -352.0, 474.1, 0.22, 0.976, 'food'],  // Calle Canalejas, paso 169, tramo v214_0067
+  ['meprolim', -3762.4, 385.1, 0.14, 0.99, 'gen'],  // Calle Canto El Jable, paso 6700, tramo v214_2547
+  ['beds', -3940.5, 401.3, 0.127, 0.992, 'gen'],  // Calle Canto El Jable, paso 6706, tramo v214_2549
+  ['LA PLAZA', -3670.3, 372.4, -0.991, 0.137, 'gen'],  // Calle Canto El Jable, paso 6726, tramo v214_2551
+  ['Talleres Dibar', -3691.1, 393.1, -0.135, -0.991, 'gen'],  // Calle Canto El Jable, paso 6727, tramo v214_2552
+  ['OPTIMUS', -4169.4, 444.2, -0.116, -0.993, 'gen'],  // Calle Canto El Jable, paso 6729, tramo v214_2553
   ['Lanzafishing', -1452.0, -298.3, -0.246, -0.969, 'gen'],  // Calle Carlos V, paso 2848, tramo v214_0630
   ['Glasurit', -1440.0, -301.4, -0.246, -0.969, 'gen'],  // Calle Carlos V, paso 2849, tramo v214_0630
   ['Antonio Niz Hernández', 53.0, -1823.7, 0.985, 0.171, 'gen'],  // Calle Chimia, paso 3350, tramo v214_0803
+  ['EUROSPAR', -4050.2, 742.7, -0.045, -0.999, 'super'],  // Calle Chimidas, paso 6690, tramo v214_2539
+  ['Meraki', -3718.1, 700.4, 0.096, 0.995, 'gen'],  // Calle Chimidas, paso 6694, tramo v214_2543
+  ['Espacio de Belleza', -3722.0, 700.7, 0.096, 0.995, 'gen'],  // Calle Chimidas, paso 6694, tramo v214_2543
   ['Fortuna', -107.0, 101.7, 0.241, 0.97, 'gen'],  // Calle Cienfuegos, paso 1163, tramo v214_1207
   ['CENTRO ASISTENCIAL', -821.0, -154.2, -0.912, 0.41, 'pharma'],  // Calle Colombia, paso 2486, tramo v214_0470
   ['LOCUTORIO COLOMBIA', -739.6, 58.9, 0.912, -0.411, 'tech'],  // Calle Colombia, paso 2498, tramo v214_0475
   ['Ria Money Transfer', -738.0, 62.4, 0.912, -0.411, 'bank'],  // Calle Colombia, paso 2498, tramo v214_0475
   ['CARPINTERIA DE ALUMINIO', -150.4, -290.0, -0.516, 0.856, 'gen'],  // Calle Conde de Niebla, paso 1960, tramo v214_1461
+  ['URBANIZACION CANTO EL JABLE', -4160.8, 777.4, 0.986, -0.167, 'gen'],  // Calle Corbeta, paso 7675, tramo v214_2777
   ['ecca', -215.2, 442.1, -0.965, 0.262, 'gen'],  // Calle Coronel Bens, paso 605, tramo v214_0230
   ['MINI MARKET La Isleña', -236.6, 393.5, 0.979, -0.202, 'super'],  // Calle Coronel Bens, paso 607, tramo v214_0231
   ['Dinastia', -254.6, 261.4, -0.983, 0.186, 'gen'],  // Calle Coronel Bens, paso 614, tramo v214_0234
@@ -161,6 +188,7 @@ export default [
   ['Cafetería COSTA RICA', -158.5, -355.9, 0.845, 0.535, 'food'],  // Calle Costa Rica, paso 1890, tramo v214_1441
   ['Talleres Prado', -1815.2, -1414.4, 0.727, 0.687, 'gen'],  // Calle Crispin Corujo, paso 5862, tramo v214_1864
   ['NAKAI', -4129.3, 1334.5, -0.996, 0.089, 'gen'],  // Calle Cruceta, paso 7935, tramo v214_2242
+  ['LAS VILLAS', -9200.4, 4180.5, 0.162, 0.987, 'gen'],  // Calle Dinamarca, paso 11695, tramo v214_3168
   ['CENTRO DE ESTÉTICA Raquel Miranda', -87.3, -182.8, 0.781, 0.625, 'gen'],  // Calle Doctor Gomez Ulla, paso 912, tramo v214_1137
   ['Gobierno de Canarias', -97.6, -170.5, 0.761, 0.648, 'gen'],  // Calle Doctor Gomez Ulla, paso 913, tramo v214_1139
   ['LA IGLESIA DE JESUCRISTO DE LOS SANTOS DE LOS ULTIMOS DIAS', 20.5, -279.7, 0.555, -0.832, 'gen'],  // Calle Doctor Gómez Ulla, paso 329, tramo v214_0123
@@ -182,6 +210,10 @@ export default [
   ['CAFETERÍA SAN REMO', -564.6, -273.9, -0.625, 0.781, 'food'],  // Calle Doctor Juan Negrín, paso 2257, tramo v214_0380
   ['area fit', -249.2, -368.7, 0.597, 0.802, 'gen'],  // Calle Domingo Ramírez Ferrera, paso 2514, tramo v214_0479
   ['CocoNails', -243.4, -349.6, -0.855, -0.518, 'gen'],  // Calle Domingo Ramírez Ferrera, paso 2515, tramo v214_0480
+  ['biosfera tv', -3921.8, 262.4, 0.992, -0.128, 'gen'],  // Calle El Caidero, paso 7493, tramo v214_2694
+  ['PRIOR GAME', -3920.4, 273.3, 0.992, -0.128, 'gen'],  // Calle El Caidero, paso 7494, tramo v214_2694
+  ['FRANCISCO PARRILLA, S.L.', -3918.4, 288.2, 0.992, -0.128, 'gen'],  // Calle El Caidero, paso 7495, tramo v214_2694
+  ['CONGELADOS HERBANIA S.A.', -3914.1, 322.3, 0.992, -0.128, 'gen'],  // Calle El Caidero, paso 7498, tramo v214_2694
   ['AUTO-REPUESTOS RAMOS S.L.', 668.3, -328.1, -0.872, -0.49, 'gen'],  // Calle El Claudiano, paso 4325, tramo v214_1016
   ['MOTORES FUERABORDA EVINRUDE', 615.3, -294.4, 0.866, 0.5, 'gen'],  // Calle El Claudiano, paso 4330, tramo v214_1017
   ['Frutería Saavedra', -1830.6, -2157.6, 0.237, 0.972, 'super'],  // Calle El Cribo, paso 5103, tramo v214_1645
@@ -226,12 +258,17 @@ export default [
   ['FREIREMAR, SA', 757.8, -208.2, -0.699, 0.715, 'gen'],  // Calle Gobernador José García Hernández, paso 1785, tramo v214_1398
   ['Bar Casa Juan Antonio', 85.4, -1421.1, 0.983, 0.181, 'food'],  // Calle Granada, paso 3394, tramo v214_1521
   ['ALTAMIRA', 96.3, -1483.9, 0.983, 0.184, 'gen'],  // Calle Granada, paso 3399, tramo v214_1523
+  ['HG Lomo Blanco', -11200.0, 4373.7, -1.0, -0.015, 'gen'],  // Calle Guadarfía, paso 10022, tramo v214_3065
+  ['PANORAMA', -11163.4, 4408.6, 0.378, -0.926, 'gen'],  // Calle Guadarfía, paso 10033, tramo v214_3069
+  ['LOS HELECHOS', -11089.7, 4428.2, -0.996, -0.094, 'gen'],  // Calle Guadarfía, paso 10058, tramo v214_3094
   ['ILUSION', -10941.2, 4451.0, -0.149, -0.989, 'gen'],  // Calle Guanapay, paso 9709, tramo v214_2425
   ['KONTIKI', -10959.0, 4518.6, 0.999, 0.038, 'gen'],  // Calle Guanapay, paso 9711, tramo v214_2426
   ['Guanapay', -10962.1, 4601.8, 1.0, -0.004, 'gen'],  // Calle Guanapay, paso 9725, tramo v214_2495
   ['posh travel tours', -10941.8, 4614.1, -0.996, -0.089, 'gen'],  // Calle Guanapay, paso 9726, tramo v214_2496
   ['Supermarket Emarol', -10958.6, 4625.0, 0.994, 0.107, 'gen'],  // Calle Guanapay, paso 9727, tramo v214_2497
+  ['La Botica', -3857.9, 999.7, 0.988, -0.153, 'gen'],  // Calle Guanarame, paso 6839, tramo v214_2610
   ['TELEINSTAL S.L.', -700.2, -146.6, -0.443, -0.896, 'tech'],  // Calle Guatemala, paso 2474, tramo v214_0463
+  ['Atlantico', -9311.7, 4516.6, -0.449, 0.894, 'gen'],  // Calle Gueldera, paso 10087, tramo v214_3101
   ['www.gestorlanzarote.com', -750.9, 232.4, -0.996, 0.092, 'gen'],  // Calle Guenia, paso 451, tramo v214_0169
   ['COLEGIO PUBLICO ANTONIO ZEROLO', -766.0, 233.3, 0.995, -0.097, 'gen'],  // Calle Guenia, paso 451, tramo v214_0170
   ['DIAMA', -754.1, 197.5, -0.996, 0.092, 'retail'],  // Calle Guenia, paso 454, tramo v214_0169
@@ -243,6 +280,7 @@ export default [
   ['command', -458.4, -29.9, -0.425, -0.905, 'gen'],  // Calle Góngora, paso 469, tramo v214_0179
   ['ÉLITE peluqueros', -498.6, -10.6, -0.43, -0.903, 'gen'],  // Calle Góngora, paso 472, tramo v214_0181
   ['VIDEO SEGURIDAD', -646.8, 47.3, 0.436, 0.9, 'tech'],  // Calle Góngora, paso 480, tramo v214_0185
+  ['LOMO ALTO', -11729.3, 4679.1, -1.0, 0.017, 'gen'],  // Calle Hierro, paso 11802, tramo v214_3202
   ['KALMA FISIOTERAPIA', 739.5, -342.3, 0.753, -0.659, 'pharma'],  // Calle Hipolito Frias, paso 4344, tramo v214_1021
   ['INOXNAVAL LANZAROTE', 775.7, -322.2, -0.769, 0.639, 'gen'],  // Calle Hipolito Frias, paso 4347, tramo v214_1023
   ['JAIME LLORCA, S.A.', 797.5, -296.2, -0.766, 0.642, 'gen'],  // Calle Hipolito Frias, paso 4350, tramo v214_1024
@@ -263,6 +301,10 @@ export default [
   ['SEÑALCON', -2026.6, -1597.6, 0.635, -0.772, 'gen'],  // Calle Isa, paso 5009, tramo v214_1617
   ['MILANO', -1924.6, -1519.0, 0.637, -0.771, 'gen'],  // Calle Isa, paso 5018, tramo v214_1619
   ['Castrol Servicio rapido aceite y filtros', -1823.3, -1412.3, -0.718, 0.696, 'gen'],  // Calle Isa, paso 5031, tramo v214_1625
+  ['LA CONCHA', -3146.9, 828.1, -0.042, -0.999, 'gen'],  // Calle Isaac Albeniz, paso 6770, tramo v214_2572
+  ['Villa Mercurio', -8746.1, 3774.7, 0.0, 1.0, 'gen'],  // Calle Islandia, paso 11704, tramo v214_3184
+  ['Villa Venus', -8766.3, 3774.7, 0.0, 1.0, 'gen'],  // Calle Islandia, paso 11705, tramo v214_3186
+  ['Villa Tierra', -8786.1, 3775.2, 0.0, 1.0, 'gen'],  // Calle Islandia, paso 11706, tramo v214_3188
   ['Ria', 202.4, -1124.9, -0.985, -0.173, 'gen'],  // Calle Jacinto Benavente, paso 3593, tramo v214_0860
   ['Cristian Peluquero', 513.5, -49.3, 0.353, 0.936, 'gen'],  // Calle Jacinto Borges Diaz, paso 1579, tramo v214_1326
   ['EDIFICIO LOS VOLCANES 2ª FASE', 564.4, -778.2, -0.906, -0.423, 'gen'],  // Calle Jose Alonso, paso 4403, tramo v214_1034
@@ -283,6 +325,32 @@ export default [
   ['Peluquería Unisex Delia', -623.4, 64.8, 0.903, -0.431, 'gen'],  // Calle José Ortega y Gasset, paso 199, tramo v214_0080
   ['Kalos Fusión', -695.0, -314.0, -0.018, -1.0, 'gen'],  // Calle Juan Brito, paso 3030, tramo v214_0724
   ['Shell', -718.2, -314.0, 0.645, -0.764, 'gen'],  // Calle Juan Brito, paso 3032, tramo v214_0725
+  ['Real Estate Lanzarote', -11703.4, 4572.1, -0.999, 0.039, 'gen'],  // Calle Juan Carlos I, paso 8445, tramo v214_2817
+  ['Old Town', -11682.0, 4541.6, 0.577, 0.817, 'gen'],  // Calle Juan Carlos I, paso 8448, tramo v214_2818
+  ['Cabrera Medina', -11673.2, 4552.9, -0.591, -0.807, 'gen'],  // Calle Juan Carlos I, paso 8448, tramo v214_2819
+  ['The Bhoys Bar', -11670.0, 4550.6, -0.591, -0.807, 'food'],  // Calle Juan Carlos I, paso 8448, tramo v214_2819
+  ['Demy\'s', -11671.5, 4534.2, 0.577, 0.817, 'gen'],  // Calle Juan Carlos I, paso 8449, tramo v214_2818
+  ['Supermarket Playa Blanca', -11663.6, 4545.9, -0.591, -0.807, 'gen'],  // Calle Juan Carlos I, paso 8449, tramo v214_2819
+  ['Luxury Barbershop', -11643.9, 4531.5, -0.591, -0.807, 'food'],  // Calle Juan Carlos I, paso 8451, tramo v214_2819
+  ['NOTARÍA', -11185.1, 4040.4, -0.99, -0.14, 'gen'],  // Calle Juan Carlos I, paso 8452, tramo v214_2820
+  ['SPAR', -11312.5, 4291.9, 0.519, 0.855, 'super'],  // Calle Juan Carlos I, paso 8463, tramo v214_2829
+  ['CANNABIS CLUB', -11272.7, 4267.8, 0.519, 0.855, 'gen'],  // Calle Juan Carlos I, paso 8467, tramo v214_2829
+  ['El Polaco', -11263.6, 4262.2, 0.519, 0.855, 'gen'],  // Calle Juan Carlos I, paso 8468, tramo v214_2829
+  ['Trattoria Colosseo', -11223.6, 4237.4, -0.982, -0.19, 'food'],  // Calle Juan Carlos I, paso 8470, tramo v214_2831
+  ['Wally\'s Bar', -11221.4, 4225.9, -0.982, -0.19, 'food'],  // Calle Juan Carlos I, paso 8471, tramo v214_2831
+  ['Kazbar', -11218.8, 4212.4, -0.982, -0.19, 'gen'],  // Calle Juan Carlos I, paso 8472, tramo v214_2831
+  ['Los Claveles', -11218.0, 4208.6, -0.982, -0.19, 'gen'],  // Calle Juan Carlos I, paso 8472, tramo v214_2831
+  ['Eliro Cafe Bar', -11217.3, 4204.7, -0.982, -0.19, 'food'],  // Calle Juan Carlos I, paso 8472, tramo v214_2831
+  ['HiperDino Express', -11207.6, 4139.9, -0.987, -0.16, 'super'],  // Calle Juan Carlos I, paso 8476, tramo v214_2834
+  ['CabreraLanz', -11472.5, 4412.6, -0.921, 0.39, 'gen'],  // Calle Juan Carlos I, paso 8480, tramo v214_2837
+  ['CONSULTORIO PUERTO DEL CARMEN', -11469.8, 4380.4, 0.381, 0.924, 'gen'],  // Calle Juan Carlos I, paso 8488, tramo v214_2838
+  ['El Golfo', -11649.2, 4514.8, 0.591, 0.807, 'gen'],  // Calle Juan Carlos I, paso 8498, tramo v214_2841
+  ['SALÓN RECREATIVO PIRÁMIDE', -11639.9, 4508.0, 0.591, 0.807, 'gen'],  // Calle Juan Carlos I, paso 8499, tramo v214_2841
+  ['NEW MARKET', -11627.0, 4498.5, 0.591, 0.807, 'gen'],  // Calle Juan Carlos I, paso 8501, tramo v214_2841
+  ['Joyería Mayca', -11623.8, 4496.2, 0.591, 0.807, 'gen'],  // Calle Juan Carlos I, paso 8501, tramo v214_2841
+  ['Ferretería el 24', -11215.4, 4015.2, 0.972, -0.236, 'retail'],  // Calle Juan Carlos I, paso 8516, tramo v214_2845
+  ['PharmaPure', -11187.9, 4063.4, -0.982, -0.189, 'pharma'],  // Calle Juan Carlos I, paso 8520, tramo v214_2847
+  ['SMILEVET', -11187.1, 4059.6, -0.982, -0.189, 'gen'],  // Calle Juan Carlos I, paso 8520, tramo v214_2847
   ['codere', -1670.7, -206.9, 0.987, -0.16, 'gen'],  // Calle Juan II, paso 6184, tramo v214_1966
   ['Oishi Restaurante Japonés', 618.0, 22.4, 0.738, 0.675, 'food'],  // Calle Juan de Quesada, paso 1598, tramo v214_1333
   ['suma', -2025.2, -2020.9, -0.312, -0.95, 'gen'],  // Calle Julio Romero de Torres, paso 4943, tramo v214_1600
@@ -304,6 +372,8 @@ export default [
   ['DOCTRINA CRISTIANA', -409.5, -1039.9, 0.817, -0.577, 'gen'],  // Calle La Joaquina, paso 3421, tramo v214_1532
   ['Asesoría Laboral Manuel Poyato', 537.7, -93.2, -0.758, -0.652, 'gen'],  // Calle La Mercedes, paso 1813, tramo v214_1408
   ['Laboratorio Prótesis Dental', -329.4, 429.6, 0.24, 0.971, 'pharma'],  // Calle La Porra, paso 439, tramo v214_0165
+  ['Oficina Municipal de Turismo', -11896.9, 4551.0, 0.79, 0.613, 'gen'],  // Calle Lanzarote, paso 11676, tramo v214_3153
+  ['La Lonja', -11915.4, 4552.9, 0.028, 1.0, 'gen'],  // Calle Lanzarote, paso 11681, tramo v214_3157
   ['Fisio centrum', -552.6, -307.7, 0.21, -0.978, 'pharma'],  // Calle Lebrillo, paso 2907, tramo v214_0645
   ['promociones LA COLMENA', 82.8, -50.7, 0.97, 0.241, 'gen'],  // Calle León y Castillo, paso 97, tramo v214_0036
   ['ORCA', 83.7, -54.5, 0.97, 0.241, 'gen'],  // Calle León y Castillo, paso 97, tramo v214_0036
@@ -326,6 +396,8 @@ export default [
   ['Savage', 343.9, -945.7, -0.984, -0.181, 'gen'],  // Calle León y Castillo, paso 3528, tramo v214_0843
   ['Mapfre', 345.8, -956.4, -0.984, -0.175, 'pharma'],  // Calle León y Castillo, paso 3529, tramo v214_0844
   ['Arreglos florales Santiago Gutierrez', 347.9, -968.2, -0.984, -0.175, 'gen'],  // Calle León y Castillo, paso 3530, tramo v214_0844
+  ['Furgolanz', -3804.8, 314.1, -0.99, 0.139, 'gen'],  // Calle Los Corralitos, paso 7433, tramo v214_2664
+  ['Cash Hostelería', -3781.9, 532.6, -0.989, 0.148, 'gen'],  // Calle Los Corralitos, paso 7449, tramo v214_2668
   ['Envialia', 255.2, -366.7, 0.282, -0.959, 'gen'],  // Calle Lérida, paso 1870, tramo v214_1430
   ['ICON', 268.4, -374.1, -0.302, 0.953, 'gen'],  // Calle Lérida, paso 1871, tramo v214_1429
   ['Fisiovital', 277.4, -360.2, 0.282, -0.959, 'pharma'],  // Calle Lérida, paso 1872, tramo v214_1430
@@ -367,6 +439,18 @@ export default [
   ['Focan', -4595.1, 1220.3, 0.999, -0.05, 'gen'],  // Calle Mastil, paso 6436, tramo v214_2105
   ['Guacimeta Pizza', -4571.3, 1219.6, -1.0, 0.014, 'food'],  // Calle Mastil, paso 6436, tramo v214_2106
   ['Salón de Juego', -4600.4, 964.3, 1.0, -0.015, 'gen'],  // Calle Mastil, paso 6452, tramo v214_2204
+  ['Decibelios Instrumentos Musicales', -4069.8, 927.0, 0.999, -0.039, 'gen'],  // Calle Mayor, paso 6785, tramo v214_2578
+  ['Vaper Tienda', -4069.3, 938.4, 0.999, -0.039, 'retail'],  // Calle Mayor, paso 6786, tramo v214_2578
+  ['optivisión', -4049.6, 858.3, -0.999, 0.049, 'gen'],  // Calle Mayor, paso 6798, tramo v214_2585
+  ['BAR EL ASTURIANO', -4051.0, 827.8, -0.999, 0.046, 'food'],  // Calle Mayor, paso 6800, tramo v214_2586
+  ['Iberdrola', -4050.9, 831.7, -0.999, 0.046, 'gen'],  // Calle Mayor, paso 6800, tramo v214_2586
+  ['MANOLI', -4054.3, 801.5, -0.999, 0.043, 'gen'],  // Calle Mayor, paso 6802, tramo v214_2588
+  ['SEOUL BEAUTY', -4054.4, 797.6, -0.999, 0.043, 'gen'],  // Calle Mayor, paso 6802, tramo v214_2588
+  ['BEATRIZ CORTÉS ESTILISTA', -4078.0, 852.5, 0.997, -0.075, 'gen'],  // Calle Mayor, paso 6821, tramo v214_2597
+  ['Gigabyte', -4035.8, 805.4, 0.05, 0.999, 'gen'],  // Calle Merlin, paso 7326, tramo v214_2622
+  ['Pizza al Taglio', -4003.8, 918.0, -0.988, 0.157, 'food'],  // Calle Merlin, paso 7333, tramo v214_2626
+  ['Bichos', -4002.2, 928.6, -0.988, 0.157, 'gen'],  // Calle Merlin, paso 7334, tramo v214_2626
+  ['Securitas', -4001.0, 941.5, -0.987, 0.161, 'gen'],  // Calle Merlin, paso 7335, tramo v214_2628
   ['ATR-LANZAROTE', 602.1, -10.2, -0.766, -0.643, 'gen'],  // Calle Mesana, paso 1471, tramo v214_1274
   ['MESANA', -4320.2, 1372.4, -0.015, -1.0, 'gen'],  // Calle Mesana, paso 1493, tramo v214_1293
   ['MovilKing', -729.7, -59.0, -0.887, 0.463, 'tech'],  // Calle Mexico, paso 2331, tramo v214_0404
@@ -374,6 +458,7 @@ export default [
   ['EL PARCHEO II', -751.5, -100.7, -0.887, 0.463, 'gen'],  // Calle Mexico, paso 2335, tramo v214_0404
   ['Pizza En Casa', -776.7, -123.8, 0.915, -0.404, 'food'],  // Calle Mexico, paso 2337, tramo v214_0409
   ['Mutua Universal', -796.0, -167.4, 0.915, -0.404, 'pharma'],  // Calle Mexico, paso 2341, tramo v214_0410
+  ['Villa Mirafondo', -9351.3, 4430.6, -0.944, 0.329, 'gen'],  // Calle Mirafondo, paso 10116, tramo v214_3125
   ['San Ginés', 40.7, -37.3, 0.941, -0.337, 'gen'],  // Calle Molino, paso 1037, tramo v214_1179
   ['RULICAR', 532.8, -1792.0, -0.167, 0.986, 'gen'],  // Calle Nestor de la Torre, paso 3255, tramo v214_0773
   ['Fábrica y Exposición', 583.5, -1783.4, -0.167, 0.986, 'gen'],  // Calle Nestor de la Torre, paso 3258, tramo v214_0775
@@ -411,6 +496,11 @@ export default [
   ['HUBARA', -854.4, -78.7, 0.925, -0.379, 'gen'],  // Calle Parranda de los Buches, paso 2605, tramo v214_0523
   ['PIAGGIO', -851.4, -38.2, -0.986, -0.167, 'retail'],  // Calle Parranda de los Buches, paso 2610, tramo v214_0524
   ['Kawasaki', -853.5, -25.7, -0.986, -0.167, 'retail'],  // Calle Parranda de los Buches, paso 2611, tramo v214_0524
+  ['Chihuahua Cantina Tex-Mex', -9854.1, 4722.5, 0.839, -0.544, 'gen'],  // Calle Pedro Barba, paso 9840, tramo v214_2939
+  ['Plus Car Rent a Car', -9875.0, 4690.9, 0.849, -0.528, 'gen'],  // Calle Pedro Barba, paso 9843, tramo v214_2940
+  ['Rent a Car', -9892.5, 4488.8, 0.971, 0.237, 'gen'],  // Calle Pedro Barba, paso 9852, tramo v214_2946
+  ['SPAR', -9871.1, 4431.9, 0.95, 0.312, 'super'],  // Calle Pedro Barba, paso 9854, tramo v214_2948
+  ['Club Atlantico', -9852.1, 4387.4, -0.99, 0.138, 'gen'],  // Calle Pedro Barba, paso 9857, tramo v214_2950
   ['RIMACH', 1557.3, -1178.6, 0.899, -0.439, 'gen'],  // Calle Pedro Naveran, paso 4305, tramo v214_1012
   ['HIDRAULICA LANZAROTE', 1589.7, -1139.9, -0.903, 0.429, 'gen'],  // Calle Pedro Naveran, paso 4309, tramo v214_1013
   ['helvetia', -669.2, 145.3, 0.583, -0.812, 'pharma'],  // Calle Peñas del Chache, paso 542, tramo v214_0205
@@ -425,6 +515,7 @@ export default [
   ['MODESTITO', -296.1, 41.9, 0.437, 0.899, 'retail'],  // Calle Portugal, paso 274, tramo v214_0105
   ['SUBARU', -374.3, 91.8, -0.424, -0.906, 'retail'],  // Calle Portugal, paso 279, tramo v214_0107
   ['TELESOCAS', -407.1, 107.1, -0.424, -0.906, 'tech'],  // Calle Portugal, paso 282, tramo v214_0107
+  ['Supermercado Reina Sofia Boutique del Pan', -10630.1, 4448.9, 0.25, -0.968, 'super'],  // Calle Princesa Guayarmina, paso 9875, tramo v214_2961
   ['INOXNAVAL LANZAROTE S.L.', 845.0, -277.2, 0.635, 0.772, 'gen'],  // Calle Puerto Naos, paso 4635, tramo v214_1093
   ['Ria', -83.2, -294.4, 0.517, -0.856, 'gen'],  // Calle Puerto Rico, paso 1736, tramo v214_1380
   ['Hamburguesería Pizzería CAPRICHO', 366.5, -256.1, -0.865, -0.501, 'food'],  // Calle Pérez Galdós, paso 1549, tramo v214_1314
@@ -438,6 +529,7 @@ export default [
   ['G4 gestion 4', -570.1, 38.0, 0.903, -0.43, 'gen'],  // Calle Quevedo, paso 533, tramo v214_0199
   ['FARMACIA', -47.5, 234.9, -0.753, 0.658, 'pharma'],  // Calle Ramón Franco, paso 995, tramo v214_1165
   ['Decoraciones CRISTINA', -1518.3, -964.7, 0.604, -0.797, 'gen'],  // Calle Rivera, paso 5994, tramo v214_1905
+  ['PELUQUERÍA', -9847.3, 4540.3, -0.991, -0.134, 'gen'],  // Calle Rociega, paso 8544, tramo v214_2857
   ['JARDIN DE INFANCIA ALTAVISTA', 120.0, -1339.4, 0.987, 0.161, 'gen'],  // Calle Ruiz de Alarcon, paso 3672, tramo v214_0893
   ['FEDECAS', 499.4, -892.8, 0.887, 0.461, 'gen'],  // Calle Salamanca, paso 4649, tramo v214_1099
   ['Frutas y Verduras Playa Honda', -3933.6, 991.1, 0.143, 0.99, 'super'],  // Calle San Borondon, paso 6255, tramo v214_1993
@@ -470,7 +562,9 @@ export default [
   ['TABERNER', -237.9, 195.5, -0.568, -0.823, 'gen'],  // Calle Tenerife, paso 592, tramo v214_0224
   ['HUBARA', -930.7, -128.8, -0.939, -0.345, 'gen'],  // Calle Teruel, paso 2518, tramo v214_0481
   ['Pirotecnia Titerroy', -437.8, -1028.4, -0.575, -0.818, 'gen'],  // Calle Tilama, paso 2783, tramo v214_0595
+  ['AVIS', -11379.5, 4662.8, -0.952, -0.307, 'gen'],  // Calle Timanfaya, paso 11922, tramo v214_3246
   ['RESTAURANTE .COM@CASA POLO', 848.0, -428.0, 0.572, 0.82, 'food'],  // Calle Timon, paso 4577, tramo v214_1069
+  ['MONTANA CLUB', -9715.7, 4368.8, 0.084, 0.996, 'gen'],  // Calle Timón, paso 10010, tramo v214_3061
   ['Gimnasio Arrecife', -742.1, 181.2, -0.091, -0.996, 'gen'],  // Calle Tofio, paso 1193, tramo v214_1217
   ['Centro Sociocultural Tinasoria', 315.8, -1817.7, 0.985, 0.174, 'gen'],  // Calle Tornajo, paso 3437, tramo v214_1538
   ['Taller Morales', -1971.3, -1272.7, -0.569, 0.822, 'gen'],  // Calle Trasera Martínez Montañez, paso 6125, tramo v214_1946
@@ -514,6 +608,11 @@ export default [
   ['NOVIA FLOR', 349.8, -978.8, -0.983, -0.184, 'gen'],  // Calle del Donante de Sangre, paso 3475, tramo v214_0821
   ['Asociación Noly', 503.0, -905.2, 0.437, -0.899, 'gen'],  // Calle del Donante de Sangre, paso 3487, tramo v214_0825
   ['EDIFICIO LOS VOLCANES', 571.0, -870.0, 0.467, -0.884, 'gen'],  // Calle del Donante de Sangre, paso 3488, tramo v214_0826
+  ['Bellavista', -12134.5, 4357.3, -0.677, 0.736, 'gen'],  // Calle el Toscón, paso 8580, tramo v214_2890
+  ['SPAR', -12264.0, 4348.8, -0.118, -0.993, 'super'],  // Calle el Toscón, paso 8591, tramo v214_2900
+  ['MARIO\'S', -12275.9, 4350.2, -0.118, -0.993, 'gen'],  // Calle el Toscón, paso 8592, tramo v214_2900
+  ['All Sports British Bar', -12303.2, 4362.6, -0.676, -0.737, 'food'],  // Calle el Toscón, paso 8595, tramo v214_2901
+  ['Hankey Panky\'s', -12312.1, 4370.8, -0.676, -0.737, 'gen'],  // Calle el Toscón, paso 8596, tramo v214_2901
   ['Taller Chapa y Pintura Betancort', -2190.3, -1449.4, 0.814, -0.58, 'gen'],  // Calle la Bella Lucia, paso 4984, tramo v214_1608
   ['La Tanganilla', -1590.0, -1092.4, 0.56, -0.829, 'gen'],  // Carretera San Bartolome, paso 5971, tramo v214_1900
   ['Rastro Remar', -1586.8, -1090.2, 0.56, -0.829, 'gen'],  // Carretera San Bartolome, paso 5971, tramo v214_1900

@@ -3404,3 +3404,4 @@ Version 214 (tandas 16 y 17): 56 tramos mas de Playa Honda y los primeros 47 de 
 Version 214 (tandas 18 y 19): 66 tramos de Playa Honda y 59 de Puerto del Carmen (Avenida de las Playas y alrededores; 2284 en total), 568 rotulos.
 Version 214 (tandas 20 y 21): 42 tramos de Playa Honda y 28 de Puerto del Carmen.
 Version 214 (tandas 22 y 23): 5 tramos de Playa Honda y 19 de Puerto del Carmen.
+Version 214 (tandas 24 y 25): 268 tramos mas de Playa Honda y 481 de Puerto del Carmen (con las fotos sacadas antes del corte de las 12:42).
