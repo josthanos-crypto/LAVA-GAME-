@@ -5,6 +5,7 @@
  *   const T = await import('/pruebas/tahiche.js');
  *   await T.ft('nombre', x, z, h, lx, lz, lh, fov, px, pz, hora);   // una foto con la cámara fija, guardada en .shots/nombre.jpeg
  *   await T.tanda(0, 12);   // las fotos del recorrido número 0, 1, 2… de día (12) o de noche (23)
+ *   await T.fs('nombre', …);   // lo mismo que ft cuando ft sale negra (navegador sin ventana): ver fs más abajo
  *   T.revisar();            // comprobaciones sin fotos (empalmes, escalones del relieve, gasolineras, rótulos)
  *
  * La cámara es la de pruebas/puentes.js (foto). La foto se manda al servidor de desarrollo (/__shot de vite.config.js),
@@ -29,6 +30,27 @@ export async function ft(n, x, z, h, lx, lz, lh = 0, fov = 60, px, pz, hora) {
   const r = await fetch('/__shot/' + n, { method: 'POST', body: url });
   const c = g.camera.position;
   return `${n} ${Math.round(url.length / 1366)} KB ${await r.text()} cam ${c.x.toFixed(0)},${c.z.toFixed(0)}`;
+}
+
+/**
+ * Como `ft`, pero la foto se saca en el mismo instante en que se pinta (un `g.step` y, sin soltar, la imagen). Hace
+ * falta cuando el navegador sí presenta cada fotograma (un Chromium sin ventana, `--headless=new`, con `?reloj=1`):
+ * entre el pintado y la foto de `ft` el lienzo ya se ha vaciado y la foto sale negra. Tras un salto largo de sitio el
+ * juego tarda en ponerse al día: si sale negra o a medias, se repite.
+ */
+export async function fs(n, x, z, h, lx, lz, lh = 0, fov = 60, px, pz, hora) {
+  const g = juego(), P = await import('/pruebas/puentes.js');
+  await P.foto(x, z, h, lx, lz, lh, fov, px, pz, hora);
+  await esperar(2500);
+  let url = '';
+  for (let k = 0; k < 3; k++) {
+    g.step(0.033, { throttle: 0, steer: 0, handbrake: true });
+    url = g.renderer.domElement.toDataURL('image/jpeg', 0.85);
+    if (url.length > 30000) break;
+    await esperar(1500);
+  }
+  const r = await fetch('/__shot/' + n, { method: 'POST', body: url });
+  return `${n} ${Math.round(url.length / 1366)} KB ${await r.text()}`;
 }
 
 // [nombre, x, z, h, lx, lz, lh, fov, px, pz]: cámara en (x, z) a h m mirando a (lx, lz) a lh m; el jugador, en (px, pz)
