@@ -10576,4 +10576,169 @@ export default [
   // Calle Zonzamas, acera izquierda, paso 11614 (puerto_del_carmen, intento 0)
   { a: [-10520.1, 4293.1], b: [-10510.1, 4292.2], fondo: 9, ajustar: true, casas: [
     [10, 6.6, '#f3f1ea']] },
+  // Avenida Mamerto Cabrera Medina, acera derecha, pasos 7007-7008 (playa_honda, intento 0)
+  { a: [-4359.4, 539.8], b: [-4359.8, 552.9], fondo: 9, ajustar: true, casas: [
+    [13.1, 6.6, '#f3f1ea', { tienda: true }]] },
+  // Avenida Mamerto Cabrera Medina, acera derecha, pasos 7013-7015 (playa_honda, intento 0)
+  { a: [-4517.7, 583.5], b: [-4549.8, 582.4], fondo: 9, ajustar: true, casas: [
+    [16, 6.6, '#a9b4c4', { tienda: true }], [16, 6.6, '#a9b4c4', { tienda: true }]] },
+  // Avenida Mamerto Cabrera Medina, acera izquierda, pasos 7020-7022 (playa_honda, intento 0)
+  { a: [-3448.2, 510.5], b: [-3413.7, 507.4], fondo: 9, ajustar: true, casas: [
+    [34.7, 4, '#a9abad', { tienda: true }]] },
+  // Calle Piedras Negras, acera izquierda, pasos 7190-7199 (playa_honda, intento 0)
+  { a: [-4517.7, 581.7], b: [-4513.7, 460.5], fondo: 9, ajustar: true, casas: [
+    [24.7, 6.6, '#e8e6e1', { tienda: true }], [24.7, 6.6, '#e8e6e1', { tienda: true }], [24.7, 6.6, '#e8e6e1', { tienda: true }], [8.1, 6.6, '#f3f1ea'], [16.1, 6.6, '#e8e6e1'], [11.1, 6.6, '#d5d9e2'], [12.1, 6.6, '#d5d9e2']] },
+  // Calle Salinas, acera izquierda, paso 8794 (puerto_del_carmen, intento 0)
+  { a: [-11589.1, 4123.5], b: [-11584.7, 4119.3], fondo: 9, ajustar: true, casas: [
+    [6.1, 0, '#f3f1ea', { solar: 'murete' }]] },
+  // Calle Salinas, acera izquierda, pasos 8795-8796 (puerto_del_carmen, intento 0)
+  { a: [-11581.5, 4115], b: [-11572.9, 4123.4], fondo: 9, ajustar: true, casas: [
+    [12, 4, '#f3f1ea']] },
+  // Calle Salinas, acera derecha, paso 8796 (puerto_del_carmen, intento 0)
+  { a: [-11563.4, 4137.3], b: [-11554.8, 4134.6], fondo: 9, ajustar: true, casas: [
+    [9, 4, '#f3f1ea']] },
+  // Calle Salinas, acera derecha, pasos 8797-8798 (puerto_del_carmen, intento 0)
+  { a: [-11547.2, 4131.9], b: [-11532.6, 4127.3], fondo: 9, ajustar: true, casas: [
+    [7.3, 4, '#f3f1ea'], [8, 4, '#f3f1ea']] },
+  // Calle Salinas, acera izquierda, paso 8797 (puerto_del_carmen, intento 0)
+  { a: [-11551.8, 4115.2], b: [-11545.4, 4113.9], fondo: 9, ajustar: true, casas: [
+    [6.5, 4, '#f3f1ea']] },
+  // Calle Salinas, acera izquierda, paso 8799 (puerto_del_carmen, intento 0)
+  { a: [-11532.3, 4106.7], b: [-11523.5, 4103.1], fondo: 9, ajustar: true, casas: [
+    [9.5, 0, '#f3f1ea', { solar: 'murete' }]] },
+  // Calle Salinas, acera derecha, paso 8799 (puerto_del_carmen, intento 0)
+  { a: [-11525.5, 4123.2], b: [-11517, 4120.5], fondo: 9, ajustar: true, casas: [
+    [8.9, 0, '#f3f1ea', { solar: 'murete' }]] },
+  // Calle Salinas, acera izquierda, paso 8800 (puerto_del_carmen, intento 0)
+  { a: [-11506.1, 4098.6], b: [-11500.6, 4096.8], fondo: 9, ajustar: true, casas: [
+    [5.7, 6.6, '#f3f1ea']] },
+  // Calle Salinas, acera izquierda, pasos 8801-8802 (puerto_del_carmen, intento 0)
+  { a: [-11484.9, 4087.2], b: [-11474, 4083.6], fondo: 9, ajustar: true, casas: [
+    [5.7, 4, '#f3f1ea'], [5.8, 4, '#f3f1ea']] },
+  // Calle Salinas, acera derecha, paso 8801 (puerto_del_carmen, intento 0)
+  { a: [-11479.8, 4108.5], b: [-11472.9, 4106.3], fondo: 9, ajustar: true, casas: [
+    [7.3, 4, '#e4e6e8']] },
+  // Calle Salinas, acera derecha, pasos 8803-8808 (puerto_del_carmen, intento 0)
+  { a: [-11454, 4106.3], b: [-11447.1, 4088.5], fondo: 9, ajustar: true, casas: [
+    [9.6, 4, '#f3f1ea'], [9.6, 4, '#f3f1ea']] },
+  // Calle Salinas, acera izquierda, paso 8807 (puerto_del_carmen, intento 0)
+  { a: [-11414.1, 4065.7], b: [-11405, 4064], fondo: 9, ajustar: true, casas: [
+    [9.3, 4, '#f3f1ea']] },
+  // Calle Salinas, acera derecha, pasos 8809-8815 (puerto_del_carmen, intento 0)
+  { a: [-11384.2, 4091.9], b: [-11381.3, 4081.8], fondo: 9, ajustar: true, casas: [
+    [10.5, 6.6, '#f3f1ea']] },
+  // Calle Salinas, acera izquierda, paso 8809 (puerto_del_carmen, intento 0)
+  { a: [-11391.9, 4060], b: [-11382.7, 4058.3], fondo: 9, ajustar: true, casas: [
+    [9.3, 6.6, '#f3f1ea']] },
+  // Calle Salinas, acera izquierda, paso 8811 (puerto_del_carmen, intento 0)
+  { a: [-11368.1, 4059.5], b: [-11359.9, 4058], fondo: 9, ajustar: true, casas: [
+    [8.4, 4, '#f3f1ea']] },
+  // Calle Salinas, acera izquierda, paso 8812 (puerto_del_carmen, intento 0)
+  { a: [-11354.2, 4056.1], b: [-11345.4, 4054.4], fondo: 9, ajustar: true, casas: [
+    [8.9, 4, '#f3f1ea']] },
+  // Calle Salinas, acera izquierda, paso 8814 (puerto_del_carmen, intento 0)
+  { a: [-11332.4, 4053.7], b: [-11325.3, 4052.1], fondo: 9, ajustar: true, casas: [
+    [7.2, 4, '#f3f1ea']] },
+  // Calle Salinas, acera izquierda, paso 8815 (puerto_del_carmen, intento 0)
+  { a: [-11317.4, 4046.3], b: [-11311.1, 4044.9], fondo: 9, ajustar: true, casas: [
+    [6.5, 6.6, '#f3f1ea']] },
+  // Calle Salinas, acera derecha, pasos 8816-8822 (puerto_del_carmen, intento 0)
+  { a: [-11298.7, 4064.6], b: [-11226, 4049], fondo: 9, ajustar: true, casas: [
+    [10.7, 6.6, '#f3f1ea'], [10.6, 6.6, '#f3f1ea'], [10.6, 6.6, '#f3f1ea'], [10.6, 6.6, '#f3f1ea'], [10.6, 6.6, '#f3f1ea'], [10.6, 6.6, '#f3f1ea'], [10.7, 9.4, '#f3f1ea']] },
+  // Calle Salinas, acera izquierda, paso 8818 (puerto_del_carmen, intento 0)
+  { a: [-11279, 4039.2], b: [-11271.2, 4037.5], fondo: 9, ajustar: true, casas: [
+    [8, 6.6, '#f3f1ea']] },
+  // Calle Salinas, acera izquierda, pasos 8821-8823 (puerto_del_carmen, intento 0)
+  { a: [-11244.1, 4031.4], b: [-11213.3, 4023.9], fondo: 9, ajustar: true, casas: [
+    [11, 4, '#f3f1ea'], [8.5, 6.6, '#f3f1ea'], [12.2, 6.6, '#f3f1ea', { tienda: true }]] },
+  // Calle Caracol, acera derecha, pasos 10315-10317 (puerto_del_carmen, intento 0)
+  { a: [-8386.7, 3810.9], b: [-8367.2, 3780.9], fondo: 9, ajustar: true, casas: [
+    [12, 6.6, '#f3f1ea'], [12, 9.4, '#f3f1ea'], [11.8, 6.6, '#f3f1ea']] },
+  // Calle Caracol, acera izquierda, paso 10318 (puerto_del_carmen, intento 0)
+  { a: [-8388.1, 3753.4], b: [-8386.1, 3746.4], fondo: 9, ajustar: true, casas: [
+    [7.3, 0, '#f3f1ea', { solar: 'murete' }]] },
+  // Calle Caracol, acera derecha, paso 10319 (puerto_del_carmen, intento 0)
+  { a: [-8356.1, 3752.5], b: [-8352.8, 3743.1], fondo: 9, ajustar: true, casas: [
+    [10, 4, '#f3f1ea']] },
+  // Calle Caracol, acera derecha, pasos 10320-10321 (puerto_del_carmen, intento 0)
+  { a: [-8349.9, 3736.3], b: [-8351.1, 3711.1], fondo: 9, ajustar: true, casas: [
+    [12.6, 6.6, '#f3f1ea'], [12.6, 6.6, '#f3f1ea']] },
+  // Calle Caracol, acera izquierda, paso 10320 (puerto_del_carmen, intento 0)
+  { a: [-8377.3, 3731.7], b: [-8375.3, 3722.1], fondo: 9, ajustar: true, casas: [
+    [5, 4, '#f3f1ea'], [4.8, 0, '#f3f1ea', { solar: 'coches' }]] },
+  // Calle Caracol, acera izquierda, paso 10322 (puerto_del_carmen, intento 0)
+  { a: [-8379.7, 3713.1], b: [-8383.4, 3703.8], fondo: 9, ajustar: true, casas: [
+    [10, 4, '#f3f1ea']] },
+  // Calle Caracol, acera izquierda, paso 10323 (puerto_del_carmen, intento 0)
+  { a: [-8386.3, 3690.7], b: [-8385.2, 3684], fondo: 9, ajustar: true, casas: [
+    [6.8, 4, '#f3f1ea']] },
+  // Calle Caracol, acera derecha, paso 10324 (puerto_del_carmen, intento 0)
+  { a: [-8356.7, 3672.4], b: [-8359.3, 3662.7], fondo: 9, ajustar: true, casas: [
+    [10, 4, '#f3f1ea']] },
+  // Calle Caracol, acera derecha, paso 10326 (puerto_del_carmen, intento 0)
+  { a: [-8360.4, 3656.7], b: [-8362.8, 3651], fondo: 9, ajustar: true, casas: [
+    [6.2, 6.6, '#f3f1ea']] },
+  // Calle Caracol, acera izquierda, paso 10336 (puerto_del_carmen, intento 0)
+  { a: [-8395, 3653.7], b: [-8389.5, 3645.5], fondo: 9, ajustar: true, casas: [
+    [9.9, 4, '#f3f1ea']] },
+  // Calle Caracol, acera izquierda, paso 10339 (puerto_del_carmen, intento 0)
+  { a: [-8389.2, 3645.1], b: [-8394.7, 3641.5], fondo: 9, ajustar: true, casas: [
+    [6.6, 4, '#f3f1ea']] },
+  // Calle Caracol, acera izquierda, pasos 10340-10341 (puerto_del_carmen, intento 0)
+  { a: [-8401.7, 3636.6], b: [-8414.4, 3628.7], fondo: 9, ajustar: true, casas: [
+    [7.5, 4, '#f3f1ea'], [7.5, 4, '#f3f1ea']] },
+  // Calle Caracol, acera derecha, paso 10343 (puerto_del_carmen, intento 0)
+  { a: [-8407.9, 3610.3], b: [-8413.2, 3607.8], fondo: 9, ajustar: true, casas: [
+    [5.8, 6.6, '#f3f1ea']] },
+  // Calle Volcán de la Corona, acera derecha, pasos 10346-10352 (puerto_del_carmen, intento 0)
+  { a: [-11567.5, 4214.5], b: [-11565.9, 4227.8], fondo: 9, ajustar: true, casas: [
+    [6.6, 4, '#f3f1ea'], [6.7, 6.6, '#f3f1ea']] },
+  // Calle Volcán de la Corona, acera izquierda, pasos 10347-10348 (puerto_del_carmen, intento 0)
+  { a: [-11555.2, 4250.1], b: [-11570.7, 4253.1], fondo: 9, ajustar: true, casas: [
+    [8.5, 6.6, '#f3f1ea'], [7.3, 4, '#f3f1ea']] },
+  // Calle Volcán de la Corona, acera derecha, pasos 10354-10358 (puerto_del_carmen, intento 0)
+  { a: [-11646.6, 4252], b: [-11696.2, 4252.3], fondo: 9, ajustar: true, casas: [
+    [10, 6.6, '#f3f1ea'], [9.9, 6.6, '#f3f1ea'], [9.9, 6.6, '#f3f1ea'], [9.9, 6.6, '#f3f1ea'], [9.9, 6.6, '#f3f1ea']] },
+  // Calle Volcán de la Corona, acera izquierda, pasos 10359-10363 (puerto_del_carmen, intento 0)
+  { a: [-11703.9, 4273.2], b: [-11753.2, 4250.4], fondo: 9, ajustar: true, casas: [
+    [10.9, 6.6, '#f3f1ea'], [10.9, 6.6, '#f3f1ea'], [10.9, 6.6, '#f3f1ea'], [10.9, 6.6, '#f3f1ea'], [10.7, 6.6, '#f3f1ea']] },
+  // Calle Volcán de la Corona, acera derecha, pasos 10359-10361 (puerto_del_carmen, intento 0)
+  { a: [-11703, 4250.4], b: [-11728.7, 4249.1], fondo: 9, ajustar: true, casas: [
+    [10.5, 0, '#f3f1ea', { solar: 'tapia' }], [15.3, 4, '#f3f1ea']] },
+  // Calle Achagua, acera izquierda, paso 11497 (puerto_del_carmen, intento 0)
+  { a: [-10482.3, 4105.9], b: [-10488.6, 4106.1], fondo: 9, ajustar: true, casas: [
+    [6.2, 4, '#f3f1ea']] },
+  // Calle Traspiés, acera izquierda, paso 11518 (puerto_del_carmen, intento 0)
+  { a: [-12111.5, 3571.1], b: [-12110.6, 3577.8], fondo: 9, ajustar: true, casas: [
+    [6.7, 4, '#f3f1ea']] },
+  // Calle Traspiés, acera derecha, paso 11519 (puerto_del_carmen, intento 0)
+  { a: [-12133, 3582.8], b: [-12130.6, 3591.8], fondo: 9, ajustar: true, casas: [
+    [9.2, 4, '#f3f1ea']] },
+  // Calle Traspiés, acera izquierda, pasos 11520-11521 (puerto_del_carmen, intento 0)
+  { a: [-12110.5, 3594.8], b: [-12109.2, 3614.8], fondo: 9, ajustar: true, casas: [
+    [10, 4, '#f3f1ea'], [10, 4, '#f3f1ea']] },
+  // Calle Traspiés, acera derecha, paso 11521 (puerto_del_carmen, intento 0)
+  { a: [-12129.2, 3610.3], b: [-12127.7, 3617.6], fondo: 9, ajustar: true, casas: [
+    [7.5, 4, '#f3f1ea']] },
+  // Calle Traspiés, acera izquierda, paso 11522 (puerto_del_carmen, intento 0)
+  { a: [-12105.6, 3627.6], b: [-12104.3, 3636.5], fondo: 9, ajustar: true, casas: [
+    [9, 4, '#f3f1ea']] },
+  // Calle Terrero, acera izquierda, pasos 11530-11536 (puerto_del_carmen, intento 0)
+  { a: [-12093.2, 4149.2], b: [-12106.3, 4065.4], fondo: 9, ajustar: true, casas: [
+    [21, 4, '#f3f1ea'], [21, 4, '#f3f1ea'], [21, 4, '#f3f1ea'], [21.9, 4, '#f3f1ea']] },
+  // Calle Terrero, acera derecha, pasos 11533-11536 (puerto_del_carmen, intento 0)
+  { a: [-12069.5, 4110.7], b: [-12082.7, 4066.2], fondo: 9, ajustar: true, casas: [
+    [12, 6.6, '#f3f1ea'], [11.5, 6.6, '#f3f1ea'], [12, 6.6, '#f3f1ea'], [11, 6.6, '#f3f1ea']] },
+  // Calle Terrero, acera izquierda, paso 11537 (puerto_del_carmen, intento 0)
+  { a: [-12112.1, 4045.1], b: [-12113.3, 4037.1], fondo: 9, ajustar: true, casas: [
+    [8.1, 0, '#f3f1ea', { solar: 'tapia' }]] },
+  // Calle Terrero, acera izquierda, paso 11538 (puerto_del_carmen, intento 0)
+  { a: [-12111.5, 4014], b: [-12112.2, 4008], fondo: 9, ajustar: true, casas: [
+    [6, 4, '#f3f1ea']] },
+  // Calle Terrero, acera izquierda, paso 11539 (puerto_del_carmen, intento 0)
+  { a: [-12115, 3998.2], b: [-12116.6, 3993.1], fondo: 9, ajustar: true, casas: [
+    [5.3, 4, '#f3f1ea']] },
+  // Calle Terrero, acera izquierda, paso 11541 (puerto_del_carmen, intento 0)
+  { a: [-12117.6, 3970.7], b: [-12120.7, 3962.3], fondo: 9, ajustar: true, casas: [
+    [8.9, 4, '#e6d3b8']] },
 ];

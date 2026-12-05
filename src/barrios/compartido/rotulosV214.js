@@ -16,6 +16,10 @@ export default [
   ['Duque Hermanos náutica y maquinaria', 894.0, -235.2, 0.802, 0.598, 'gen'],  // Avenida De Naos, paso 4483, tramo v214_1048
   ['Demarcación de Costas de Canarias', 745.3, -100.6, 0.712, 0.702, 'gen'],  // Avenida De Naos, paso 4486, tramo v214_1050
   ['INTERCAMBIADOR', -1155.8, 522.5, 0.126, 0.992, 'gen'],  // Avenida Fred Olsen, paso 525, tramo v214_0195
+  ['Volvo', -4519.9, 583.4, -0.034, 0.999, 'gen'],  // Avenida Mamerto Cabrera Medina, paso 7013, tramo v214_3762
+  ['Leapmotor', -4523.8, 583.3, -0.034, 0.999, 'gen'],  // Avenida Mamerto Cabrera Medina, paso 7013, tramo v214_3762
+  ['Peugeot', -4530.5, 583.1, -0.034, 0.999, 'gen'],  // Avenida Mamerto Cabrera Medina, paso 7014, tramo v214_3762
+  ['Orvecame', -4544.3, 582.6, -0.034, 0.999, 'gen'],  // Avenida Mamerto Cabrera Medina, paso 7015, tramo v214_3762
   ['Ayudantía Naval de Arrecife', 360.5, 310.1, 0.806, 0.591, 'gen'],  // Avenida Vargas, paso 1624, tramo v214_1342
   ['piscinaslanzarote.com', -648.1, -1350.9, 0.684, 0.73, 'gen'],  // Avenida de Los Geranios, paso 2306, tramo v214_0393
   ['Lancelot', 1614.9, -1109.4, 0.478, 0.879, 'gen'],  // Avenida de Naos, paso 4191, tramo v214_0983
@@ -551,6 +555,7 @@ export default [
   ['PELUQUERÍA', -9847.3, 4540.3, -0.991, -0.134, 'gen'],  // Calle Rociega, paso 8544, tramo v214_2857
   ['JARDIN DE INFANCIA ALTAVISTA', 120.0, -1339.4, 0.987, 0.161, 'gen'],  // Calle Ruiz de Alarcon, paso 3672, tramo v214_0893
   ['FEDECAS', 499.4, -892.8, 0.887, 0.461, 'gen'],  // Calle Salamanca, paso 4649, tramo v214_1099
+  ['Cadena 88', -11219.5, 4025.4, 0.237, 0.972, 'gen'],  // Calle Salinas, paso 8823, tramo v214_3787
   ['Frutas y Verduras Playa Honda', -3933.6, 991.1, 0.143, 0.99, 'super'],  // Calle San Borondon, paso 6255, tramo v214_1993
   ['Agarimo Hair Studio', -3766.9, 969.4, 0.152, 0.988, 'gen'],  // Calle San Borondon, paso 6272, tramo v214_2004
   ['Ideas Peluquería', -4304.3, 1032.3, -1.0, 0.012, 'gen'],  // Calle San Borondon, paso 6282, tramo v214_2008
