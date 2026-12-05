@@ -93,6 +93,21 @@ export function startPlaces(map, locales) {
         at: av.p[k], look: av.p[Math.min(av.p.length - 1, k + 1)] });
     }
   }
+  // (Version 215) la subida a Tahíche y el pueblo (barrios/tahiche)
+  if (map.tahiche) {
+    // Tahíche: en la calle de la plaza (el Teleclub y el Centro Sociocultural, de OpenStreetMap), mirando a ella
+    list.push({ id: 'tahiche', label: 'Tahíche', keys: ['tahiche', 'tahíche', 'tahiti', 'teleclub', 'pueblo de tahiche'], at: [800, -5912], look: [770, -5865],
+      on: (r) => r.tahiche && !r.ped && !r.autovia });
+    // la Fundación César Manrique: en la carretera que sale de la rotonda del Juguete del Viento, mirando a él
+    list.push({ id: 'fundacion', label: 'Fundación César Manrique', keys: ['fundacion', 'cesar manrique', 'manrique', 'juguete del viento', 'taro de tahiche'], at: [430, -4372], look: [523, -4356],
+      on: (r) => r.tahiche && !r.ped && !r.autovia && !r.rb });
+    // las gasolineras de la carretera de Tahíche (las dos Moeve): en la vía de servicio, mirando a la del lado del pueblo
+    list.push({ id: 'gasolineras', label: 'Gasolineras de Tahíche', keys: ['gasolinera', 'gasolineras', 'moeve', 'cepsa', 'lz-1', 'lz1', 'carretera de tahiche'], at: [661, -2905], look: [700, -2868] });
+    // Cercado Nuevo: la urbanización de la izquierda de las gasolineras, subiendo (tools/cercado_nuevo.mjs); en la calle
+    // Garcilaso de la Vega, en medio del barrio, mirando hacia arriba
+    list.push({ id: 'cercadonuevo', label: 'Cercado Nuevo', keys: ['cercado nuevo', 'cercadonuevo', 'cercado', 'garcilaso de la vega', 'emiliano zapata', 'horacio quiroga'],
+      at: [236, -2885], look: [250, -2940], on: (r) => !r.ped && !r.autovia });
+  }
   for (const d of locales.defs) {
     const s = d.spot || d.door;
     list.push({
