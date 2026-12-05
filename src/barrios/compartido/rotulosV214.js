@@ -86,6 +86,11 @@ export default [
   ['The Galleon', -10995.0, 4626.5, -0.2, 0.98, 'gen'],  // Avenida de las Playas, paso 8360, tramo v214_2485
   ['Melyanza', -11043.5, 4615.4, -0.08, 0.997, 'retail'],  // Avenida de las Playas, paso 8362, tramo v214_2486
   ['MANGO', -11261.8, 4607.6, -0.01, 1.0, 'gen'],  // Avenida de las Playas, paso 8376, tramo v214_2490
+  ['ROADSIDE GRILL', -8866.0, 4432.9, 0.978, 0.21, 'food'],  // Avenida de las Playas, paso 8380, tramo v214_2516
+  ['My Lady', -8866.8, 4436.7, 0.978, 0.21, 'gen'],  // Avenida de las Playas, paso 8380, tramo v214_2516
+  ['Caracol', -8871.3, 4457.5, 0.978, 0.21, 'gen'],  // Avenida de las Playas, paso 8382, tramo v214_2516
+  ['RESTAURANTE CHINA', -8876.3, 4480.8, 0.978, 0.21, 'food'],  // Avenida de las Playas, paso 8384, tramo v214_2516
+  ['PLUS CAR', -8878.3, 4490.4, 0.978, 0.21, 'gen'],  // Avenida de las Playas, paso 8385, tramo v214_2516
   ['Soldaduras y Herramientas Industriales', 901.7, -280.2, 0.939, -0.344, 'gen'],  // Calle Agustin de La Hoz Betancort, paso 4458, tramo v214_1040
   ['Cervecería Meridiano', 863.4, -228.6, -0.618, -0.786, 'gen'],  // Calle Agustin de La Hoz Betancort, paso 4462, tramo v214_1043
   ['NAVITEC radioelectrónica', 830.9, -209.7, 0.812, 0.584, 'gen'],  // Calle Agustin de La Hoz Betancort, paso 4465, tramo v214_1044
@@ -120,6 +125,7 @@ export default [
   ['Káskaras', -834.0, 2.4, -0.578, 0.816, 'gen'],  // Calle Augusto Lorenzo, paso 573, tramo v214_0214
   ['MASTER ENVIOS', -751.9, -29.0, 0.439, 0.899, 'tech'],  // Calle Augusto Lorenzo, paso 580, tramo v214_0219
   ['CHOICE', -748.3, -30.7, 0.439, 0.899, 'super'],  // Calle Augusto Lorenzo, paso 580, tramo v214_0219
+  ['LAS ORQUIDEAS', -10933.6, 4288.3, -0.967, -0.254, 'gen'],  // Calle Barqueta, paso 9749, tramo v214_2523
   ['ISM Taller Lanzarote', 947.8, -1622.3, -0.163, 0.987, 'gen'],  // Calle Bilbao, paso 3232, tramo v214_0764
   ['Repartidores de Canarias, Soc. Coop.', 887.5, -1631.4, -0.167, 0.986, 'gen'],  // Calle Bilbao, paso 3237, tramo v214_0767
   ['Select', -719.8, -298.0, -1.0, 0.0, 'super'],  // Calle Blas Cabrera Topham, paso 2345, tramo v214_0413
