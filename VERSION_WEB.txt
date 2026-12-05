@@ -3413,3 +3413,4 @@ Version 214 (tandas 30 y 31): 6 tramos de Playa Honda (concesionarios) y 53 de P
 Version 214 (tandas 32 y 33): 50 tramos mas de Playa Honda y 73 de Puerto del Carmen.
 Version 214 (tandas 34 y 35): los ultimos 54 tramos de Playa Honda y 176 de Puerto del Carmen.
 Version 214 (tanda 36): 188 tramos mas de Puerto del Carmen.
+Version 214 (tanda 37, la ultima): 622 tramos de Puerto del Carmen. Con esto todas las fotos de lo que faltaba (Arrecife, Playa Honda y Puerto del Carmen) estan descritas y montadas.
