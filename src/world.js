@@ -724,28 +724,53 @@ const SIGN_STYLE = {
   gen: ['#3f5666', '#eef2f0'],
 };
 
-// real business names from OSM painted onto facade signs — one atlas, one mesh
-function buildSigns(map, scene) {
-  const signs = map.signs || [];
-  if (!signs.length) return;
+// real business names from OSM painted onto facade signs
+// (Version 215) antes iban todos en UNA textura de 2048 px de ancho: con ~1.400 rótulos medía 2048x25344 y la
+// tarjeta gráfica la encogía (rótulos borrosos; en el móvil mucho peor). Ahora se reparten en páginas de como
+// mucho 4096 px por lado (o el máximo de la tarjeta si es menor), con una malla por página: 4 mallas en el PC.
+// Cada rótulo conserva su casilla de 512x72 en el PC. En el móvil la casilla es de 256x36 (la mitad, como
+// la dejaba la tarjeta del móvil antes de la Versión 214) para no comerse la memoria: así cabe en 1 página.
+const SIGN_CELL = { w: 512, h: 72 };
+const SIGN_TEX_MAX = 4096;
 
-  const COLS = 4, CW = 512, CH = 72;
-  const rows = Math.ceil(signs.length / COLS);
+function buildSigns(map, scene, renderer) {
+  if (!(map.signs || []).length) return;
+  // ordenados de oeste a este: cada página es una franja del mapa y la cámara descarta las que no ve
+  const signs = map.signs.slice().sort((a, b) => a.x - b.x);
+  const k = isTouchDevice() ? 0.5 : 1;
+  const cw = SIGN_CELL.w * k, ch = SIGN_CELL.h * k;
+  const maxTex = Math.min(SIGN_TEX_MAX, renderer ? renderer.capabilities.maxTextureSize : SIGN_TEX_MAX);
+  const cols = Math.max(1, Math.floor(maxTex / cw));
+  const rowsMax = Math.max(1, Math.floor(maxTex / ch));
+  // mismo reparto en todas las páginas (franjas parecidas, sin una última casi vacía)
+  const pages = Math.ceil(signs.length / (cols * rowsMax));
+  const perPage = Math.ceil(signs.length / pages);
+  for (let i = 0; i < signs.length; i += perPage) {
+    const page = signs.slice(i, i + perPage);
+    // si caben en menos columnas (pocas), la página se estrecha
+    const pc = Math.min(cols, page.length);
+    const tex = signPageTexture(page, pc, Math.ceil(page.length / pc), cw, ch, k);
+    scene.add(signPageMesh(page, pc, tex));
+  }
+}
+
+// pinta una página de rótulos: cada uno en su casilla (se dibuja a tamaño 512x72 y se escala con k)
+function signPageTexture(page, cols, rows, cw, ch, k) {
+  const CW = SIGN_CELL.w, CH = SIGN_CELL.h;
   const canvas = document.createElement('canvas');
-  canvas.width = COLS * CW;
-  canvas.height = rows * CH;
+  canvas.width = cols * cw;
+  canvas.height = rows * ch;
   const ctx = canvas.getContext('2d');
-
-  signs.forEach((s, i) => {
-    const x = (i % COLS) * CW, y = Math.floor(i / COLS) * CH;
+  page.forEach((s, i) => {
+    ctx.setTransform(k, 0, 0, k, (i % cols) * cw, Math.floor(i / cols) * ch);
     const [bg, fg] = SIGN_STYLE[s.k] || SIGN_STYLE.gen;
-    const grad = ctx.createLinearGradient(0, y, 0, y + CH);
+    const grad = ctx.createLinearGradient(0, 0, 0, CH);
     grad.addColorStop(0, bg);
     grad.addColorStop(1, shade(bg, -0.25));
     ctx.fillStyle = grad;
-    ctx.fillRect(x + 2, y + 2, CW - 4, CH - 4);
+    ctx.fillRect(2, 2, CW - 4, CH - 4);
     ctx.fillStyle = 'rgba(255,255,255,0.18)';
-    ctx.fillRect(x + 2, y + 2, CW - 4, 6);
+    ctx.fillRect(2, 2, CW - 4, 6);
     ctx.fillStyle = fg;
     let size = 38;
     let name = s.name.toUpperCase();
@@ -758,58 +783,66 @@ function buildSigns(map, scene) {
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     ctx.shadowColor = 'rgba(0,0,0,0.35)';
-    ctx.shadowBlur = 3;
-    ctx.fillText(name, x + CW / 2, y + CH / 2 + 2);
+    ctx.shadowBlur = 3 * k;
+    ctx.fillText(name, CW / 2, CH / 2 + 2);
     ctx.shadowBlur = 0;
   });
-
   const tex = new THREE.CanvasTexture(canvas);
   tex.colorSpace = THREE.SRGBColorSpace;
   tex.anisotropy = 8;
+  return tex;
+}
 
-  // cajón de rótulo con grosor (no una pegatina plana)
-  const W = 3.6, H = 0.55, Y = 2.62, D = 0.12;
+// la malla de una página: cajón de rótulo con grosor (no una pegatina plana), 12 vértices por rótulo
+function signPageMesh(page, cols, tex) {
+  const rows = Math.ceil(page.length / cols);
+  const pw = tex.image.width, ph = tex.image.height;
+  const sx = pw / cols / SIGN_CELL.w, sy = ph / rows / SIGN_CELL.h;   // escala de la casilla (1 en el PC, 0,5 en el móvil)
+  // (Version 214) D = 0.30: el frente del rótulo queda a 0,35 m de la pared, por delante de las fachadas dibujadas
+  // (fachadasDibujadas/index.js las pega a 0,05 m, o a 0,15 m por delante de la cornisa) para que no lo tapen.
+  const W = 3.6, H = 0.55, Y = 2.62, D = 0.30;
   const positions = [], uvs = [], normals = [], indices = [];
   let vi = 0;
   const quad = (p, uv, n) => {
     positions.push(...p);
     uvs.push(...uv);
-    for (let k = 0; k < 4; k++) normals.push(...n);
+    for (let q = 0; q < 4; q++) normals.push(...n);
     indices.push(vi, vi + 1, vi + 2, vi + 1, vi + 3, vi + 2);
     vi += 4;
   };
-  signs.forEach((s, i) => {
+  page.forEach((s, i) => {
     const tx = s.nz, tz = -s.nx;
     const ox = s.x + s.nx * (0.05 + D), oz = s.z + s.nz * (0.05 + D);
     const bx = s.x + s.nx * 0.05, bz = s.z + s.nz * 0.05;
-    const u0 = (i % COLS) / COLS, u1 = u0 + 1 / COLS;
-    const v1 = 1 - Math.floor(i / COLS) / rows, v0 = v1 - 1 / rows;
+    const u0 = (i % cols) / cols, u1 = u0 + 1 / cols;
+    const v1 = 1 - Math.floor(i / cols) / rows, v0 = v1 - 1 / rows;
     quad([
       ox - tx * W / 2, Y - H / 2, oz - tz * W / 2,
       ox + tx * W / 2, Y - H / 2, oz + tz * W / 2,
       ox - tx * W / 2, Y + H / 2, oz - tz * W / 2,
       ox + tx * W / 2, Y + H / 2, oz + tz * W / 2,
     ], [u0, v0, u1, v0, u0, v1, u1, v1], [s.nx, 0, s.nz]);
-    // canto superior e inferior (color del borde de la textura)
-    const ue = u0 + 0.002;
+    // canto superior e inferior (color del borde de la casilla, unos píxeles hacia dentro)
+    const ue = u0 + 6 * sx / pw, vt = v1 - 16 * sy / ph, vb = v0 + 6 * sy / ph;
     quad([
       bx - tx * W / 2, Y + H / 2, bz - tz * W / 2,
       bx + tx * W / 2, Y + H / 2, bz + tz * W / 2,
       ox - tx * W / 2, Y + H / 2, oz - tz * W / 2,
       ox + tx * W / 2, Y + H / 2, oz + tz * W / 2,
-    ], [ue, v1 - 0.001, ue, v1 - 0.001, ue, v1 - 0.001, ue, v1 - 0.001], [0, 1, 0]);
+    ], [ue, vt, ue, vt, ue, vt, ue, vt], [0, 1, 0]);
     quad([
       ox - tx * W / 2, Y - H / 2, oz - tz * W / 2,
       ox + tx * W / 2, Y - H / 2, oz + tz * W / 2,
       bx - tx * W / 2, Y - H / 2, bz - tz * W / 2,
       bx + tx * W / 2, Y - H / 2, bz + tz * W / 2,
-    ], [ue, v0 + 0.001, ue, v0 + 0.001, ue, v0 + 0.001, ue, v0 + 0.001], [0, -1, 0]);
+    ], [ue, vb, ue, vb, ue, vb, ue, vb], [0, -1, 0]);
   });
   const g = new THREE.BufferGeometry();
   g.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
   g.setAttribute('normal', new THREE.Float32BufferAttribute(normals, 3));
   g.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
   g.setIndex(indices);
+  g.computeBoundingSphere();
   // rótulos retroiluminados: brillan solos por la noche
   const mat = new THREE.MeshStandardMaterial({
     map: tex, emissive: 0xffffff, emissiveMap: tex, emissiveIntensity: 0.12,
@@ -822,8 +855,9 @@ function buildSigns(map, scene) {
       .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance *= 1.0 + uGlow * 9.0;');
   };
   const mesh = new THREE.Mesh(g, mat);
+  mesh.name = 'rotulos';
   mesh.castShadow = true;
-  scene.add(mesh);
+  return mesh;
 }
 
 function shade(hex, k) {
@@ -1650,7 +1684,7 @@ export function buildWorld(scene, map, onProgress, renderer) {
 
   onProgress?.('Levantando Arrecife…', 55);
   const isletCastles = buildBuildings(map, colliders, scene);
-  buildSigns(map, scene);
+  buildSigns(map, scene, renderer);
   onProgress?.('Plazas, parques y canchas…', 68);
   // campos, pistas y canchas antes que los parques (que pintan lo que quede)
   buildSports(map, scene, colliders);
