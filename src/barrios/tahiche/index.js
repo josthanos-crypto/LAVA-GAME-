@@ -9,6 +9,7 @@
  */
 
 import { desnivelesTahiche } from '../../desniveles/tahiche.js';
+import { explanadaDeCalle } from '../../desniveles/ladera.js';
 import { prepararCallesOsm } from '../compartido/callesOsm.js';
 import { tuneSueloTahiche, buildSueloTahiche } from '../../tahicheSuelo.js';
 import { buildSitiosTahiche, buildDetalleTahiche } from '../../tahicheSitios.js';
@@ -33,11 +34,15 @@ const ZONAS = [
   { nombre: 'Tahíche norte (polideportivo)', caja: { x0: -150, x1: 1180, z0: -6440, z1: -6000 } },
 ];
 const BLANCO = [243, 241, 236];
+// las calles que van por la falda de una montaña (la Avenida El Golf, por la de Tahíche)
+const A_MEDIA_LADERA = ['Avenida El Golf'];
 
 /** retoques al mapa antes de levantar la ciudad */
 export function prepararMapa(map) {
   if (!map.tahiche) return;   // sin su archivo no hay nada
   map.desnivelesTahiche = desnivelesTahiche({ zonas: ZONAS });
+  // las calles que van a media ladera: su explanada (si no, la calzada sale tumbada y el suelo le tapa un borde)
+  map.explanadasTahiche = explanadaDeCalle({ calles: map.roads.filter(r => r.tahiche && A_MEDIA_LADERA.includes(r.name)) });
   // autovía (las dos calzadas de la LZ-1), aceras, rayas de borde y calles de guagua: compartido/callesOsm.js
   const calles = prepararCallesOsm(map, r => r.tahiche, map.tahiche.sentidos?.paradas || []);
   // su suelo: hueco en el suelo general y losas propias con el color de la foto aérea (tahicheSuelo.js)

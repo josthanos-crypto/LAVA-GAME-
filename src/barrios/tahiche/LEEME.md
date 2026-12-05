@@ -36,6 +36,9 @@ por eso aquí es `tahiche`.
 - `../../desniveles/tahiche.js`: el relieve va **exagerado como en Arrecife y en el este**. En las zonas con casas las
   cuestas se dejan al 15 % como mucho; las cajas están medidas para no coger la Montaña de Tahíche (su falda se
   derramaba sobre el pueblo). El pueblo queda alto: la rotonda de arriba sale a unos 300 m en el juego (133 m de verdad).
+- `../../desniveles/ladera.js`: la **explanada** de las calles que van a media ladera (lista `A_MEDIA_LADERA` de `index.js`:
+  hoy la Avenida El Golf, por la falda de la Montaña de Tahíche). A lo ancho el suelo queda a la altura del eje de la
+  calle y vuelve al de siempre en 26 m. Sin esto la calzada sale tumbada de lado y el suelo le tapa un borde.
 - `../../tahicheSuelo.js`: su suelo en losas de 400 m, con el color de la foto aérea.
 - `../../tahicheSitios.js`: el muro de los dos recintos penitenciarios (por el contorno de OpenStreetMap, con hueco donde
   cruza una calle), un cartel encalado con su nombre de OpenStreetMap junto a la calle para los sitios que no tienen
