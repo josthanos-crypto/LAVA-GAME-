@@ -138,6 +138,7 @@ export default [
   ['BLUESEA', -10144.5, 4321.9, -0.198, -0.98, 'gen'],  // Calle Anzuelo, paso 8726, tramo v214_3443
   ['Plaza Azul', -10159.8, 4386.0, 0.99, -0.141, 'gen'],  // Calle Anzuelo, paso 8729, tramo v214_3444
   ['The American Barber Shop', -10124.6, 4766.9, -0.942, -0.335, 'food'],  // Calle Anzuelo, paso 8740, tramo v214_3446
+  ['STAR GYM', -10089.0, 4643.3, -0.848, 0.529, 'gen'],  // Calle Anzuelo, paso 8749, tramo v214_3638
   ['VMRM System', -300.0, 0.2, -0.438, -0.899, 'tech'],  // Calle Argentina, paso 308, tramo v214_0115
   ['CERELAN CENTRO DE REPROGRAFÍA LANZAROTE', -416.6, 56.9, -0.434, -0.901, 'tech'],  // Calle Argentina, paso 311, tramo v214_0117
   ['LA CLAVE SALON BARBERIA', -421.3, 46.4, 0.429, 0.903, 'food'],  // Calle Argentina, paso 311, tramo v214_0118
@@ -173,6 +174,7 @@ export default [
   ['OPTIMUS', -4169.4, 444.2, -0.116, -0.993, 'gen'],  // Calle Canto El Jable, paso 6729, tramo v214_2553
   ['Lanzafishing', -1452.0, -298.3, -0.246, -0.969, 'gen'],  // Calle Carlos V, paso 2848, tramo v214_0630
   ['Glasurit', -1440.0, -301.4, -0.246, -0.969, 'gen'],  // Calle Carlos V, paso 2849, tramo v214_0630
+  ['RENT A BIKE', -11319.3, 4702.8, -0.954, -0.298, 'gen'],  // Calle Cenobio, paso 11542, tramo v214_3713
   ['Antonio Niz Hernández', 53.0, -1823.7, 0.985, 0.171, 'gen'],  // Calle Chimia, paso 3350, tramo v214_0803
   ['Andrea', -4114.5, 732.6, 0.06, 0.998, 'gen'],  // Calle Chimidas, paso 6663, tramo v214_3294
   ['La Opera', -3388.2, 677.0, 0.117, 0.993, 'gen'],  // Calle Chimidas, paso 6668, tramo v214_3299
@@ -198,6 +200,7 @@ export default [
   ['Cafetería COSTA RICA', -158.5, -355.9, 0.845, 0.535, 'food'],  // Calle Costa Rica, paso 1890, tramo v214_1441
   ['Talleres Prado', -1815.2, -1414.4, 0.727, 0.687, 'gen'],  // Calle Crispin Corujo, paso 5862, tramo v214_1864
   ['NAKAI', -4129.3, 1334.5, -0.996, 0.089, 'gen'],  // Calle Cruceta, paso 7935, tramo v214_2242
+  ['CHACON', -3820.9, 869.6, -0.989, 0.148, 'gen'],  // Calle Diama, paso 6927, tramo v214_3537
   ['LAS VILLAS', -9200.4, 4180.5, 0.162, 0.987, 'gen'],  // Calle Dinamarca, paso 11695, tramo v214_3168
   ['CENTRO DE ESTÉTICA Raquel Miranda', -87.3, -182.8, 0.781, 0.625, 'gen'],  // Calle Doctor Gomez Ulla, paso 912, tramo v214_1137
   ['Gobierno de Canarias', -97.6, -170.5, 0.761, 0.648, 'gen'],  // Calle Doctor Gomez Ulla, paso 913, tramo v214_1139
@@ -317,6 +320,8 @@ export default [
   ['Villa Tierra', -8786.1, 3775.2, 0.0, 1.0, 'gen'],  // Calle Islandia, paso 11706, tramo v214_3188
   ['Ria', 202.4, -1124.9, -0.985, -0.173, 'gen'],  // Calle Jacinto Benavente, paso 3593, tramo v214_0860
   ['Cristian Peluquero', 513.5, -49.3, 0.353, 0.936, 'gen'],  // Calle Jacinto Borges Diaz, paso 1579, tramo v214_1326
+  ['Montmartre Restaurante Bistro Parisien', -11618.2, 4465.7, 0.912, -0.411, 'food'],  // Calle Jameos, paso 11595, tramo v214_3746
+  ['Craic n Ceol', -11619.8, 4462.1, 0.912, -0.411, 'gen'],  // Calle Jameos, paso 11595, tramo v214_3746
   ['EDIFICIO LOS VOLCANES 2ª FASE', 564.4, -778.2, -0.906, -0.423, 'gen'],  // Calle Jose Alonso, paso 4403, tramo v214_1034
   ['EDIFICIO LOS VOLCANES', 553.2, -784.0, 0.907, 0.42, 'gen'],  // Calle Jose Alonso, paso 4403, tramo v214_1035
   ['HOUSE', -1385.7, -1090.0, -0.765, -0.644, 'gen'],  // Calle Jose Lopez Betancort, paso 6051, tramo v214_1925
@@ -661,6 +666,15 @@ export default [
   ['EL GASTRO', 629.2, -747.9, 0.866, 0.499, 'gen'],  // Carretera de los Marmoles, paso 4255, tramo v214_0996
   ['ROFE Informática', 630.7, -705.1, -0.865, -0.501, 'tech'],  // Carretera de los Marmoles, paso 4258, tramo v214_0998
   ['DISTRIMAR', 606.1, -707.8, 0.866, 0.499, 'gen'],  // Carretera de los Marmoles, paso 4259, tramo v214_0996
+  ['ASIATICO', -10657.9, 4680.3, 1.0, -0.021, 'gen'],  // Doramas, paso 10247, tramo v214_3660
+  ['LAVA TAPAS BAR', -10660.2, 4635.5, 0.999, -0.034, 'food'],  // Doramas, paso 10251, tramo v214_3664
+  ['ÓLEO', -10660.6, 4623.0, 0.999, -0.034, 'gen'],  // Doramas, paso 10252, tramo v214_3664
+  ['THE IRISH VIKING', -10649.3, 4597.7, -1.0, 0.016, 'gen'],  // Doramas, paso 10254, tramo v214_3666
+  ['SPAR', -10664.0, 4589.2, -0.028, -1.0, 'super'],  // Doramas, paso 10255, tramo v214_3667
+  ['BAZAR DORAMAS', -10678.3, 4589.6, -0.028, -1.0, 'retail'],  // Doramas, paso 10257, tramo v214_3667
+  ['The Rendezvous Bar', -10695.1, 4543.0, 0.998, -0.064, 'food'],  // Doramas, paso 10258, tramo v214_3668
+  ['SNUG BAR', -10695.9, 4530.6, 0.998, -0.064, 'food'],  // Doramas, paso 10259, tramo v214_3668
+  ['SPAR', -10696.1, 4526.7, -0.998, 0.064, 'super'],  // Doramas, paso 10260, tramo v214_3668
   ['KASSINO', -363.0, -338.6, -0.99, -0.14, 'gen'],  // Rambla Medular, paso 4068, tramo v214_0952
   ['Autoescuela Castillo', -244.2, -423.9, -0.426, -0.905, 'gen'],  // Rambla Medular, paso 4090, tramo v214_0963
   ['ONO', -57.6, -502.4, 0.173, 0.985, 'gen'],  // Rambla Medular, paso 4101, tramo v214_0966
