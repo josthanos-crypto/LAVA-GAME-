@@ -17,15 +17,30 @@ import { applyExtras } from './extraData.js';
 import { zone, markZones, charcoPromenade } from './zones.js';
 import { makeRoadIndex } from './roadIndex.js';
 import { caraArriba } from './caraArriba.js';
-import { anillosRotonda, anilloGeometry, anilloRayas, dentroDeAnillos, recortar, cruzaZanja, aCaballoZanja } from './rotondasCalzada.js';
+import { unirOeste, unirSentidosOeste, limitesSinOeste } from './mapaOeste.js';
+import { unirEste, unirSentidosEste } from './mapaEste.js';
+import { unirTahiche, unirSentidosTahiche } from './mapaTahiche.js';
+import { esAutovia, rayasAutovia } from './circunvalacion.js';
+import { anillosRotonda, anilloGeometry, anilloRayas, dentroDeAnillos, recortar, cruzaZanja, aCaballoZanja, sinZanja, caminoSinTalud, enTalud, bajoTablero } from './rotondasCalzada.js';
 
 export async function loadMap(onProgress) {
   onProgress?.('Descargando mapa de Arrecife…', 10);
-  const [res, sen, pla] = await Promise.all([fetch('map/arrecife.json'), fetch('map/sentidos.json').catch(() => null),
-    fetch('map/plantas.json').catch(() => null)]);
-  const map = applyExtras(await res.json());
+  const [res, sen, pla, pdc, est, tah] = await Promise.all([fetch('map/arrecife.json'), fetch('map/sentidos.json').catch(() => null),
+    fetch('map/plantas.json').catch(() => null), fetch('map/puerto-del-carmen.json').catch(() => null),
+    fetch('map/costa-teguise.json').catch(() => null), fetch('map/tahiche.json').catch(() => null)]);
+  const base = await res.json();
+  // (Version 209) Puerto del Carmen y la franja hasta Playa Honda, de su propio archivo (mapaOeste.js)
+  try { unirOeste(base, pdc && pdc.ok ? await pdc.json() : null); } catch (e) { console.warn('Sin Puerto del Carmen:', e.message); }
+  // (Version 212) Las Caletas y Costa Teguise, de su propio archivo (mapaEste.js)
+  try { unirEste(base, est && est.ok ? await est.json() : null); } catch (e) { console.warn('Sin Costa Teguise:', e.message); }
+  // (Version 215) la subida a Tahíche y el pueblo, de su propio archivo (mapaTahiche.js)
+  try { unirTahiche(base, tah && tah.ok ? await tah.json() : null); } catch (e) { console.warn('Sin Tahíche:', e.message); }
+  const map = applyExtras(base);
   // sentidos de las calles y pasos de peatones de OpenStreetMap (sentidos.js); sin ellos, todo doble sentido
   try { map.sentidos = sen && sen.ok ? await sen.json() : null; } catch { map.sentidos = null; }
+  unirSentidosOeste(map);
+  unirSentidosEste(map);
+  unirSentidosTahiche(map);
   // plantas reales de los edificios (Catastro, plantas.js): antes de los retoques a mano de los barrios
   try { map.plantas = aplicarPlantas(map, pla && pla.ok ? await pla.json() : null); } catch { map.plantas = null; }
   return map;
@@ -81,7 +96,9 @@ function addWindowLights(mat, onRatio = 0.5, strength = 1.6) {
 }
 
 // Flat ribbon along a polyline + discs at joints so corners don't crack open
-function roadGeometry(points, width, y) {
+// (Version 196) disco(x, z, r) false = sin disco en esa esquina: al lado de una zanja el disco (del ancho de la calzada)
+// caía dentro y el sombreador lo bajaba a la cuesta, debajo del puente (la mancha negra del puente del Cabildo)
+function roadGeometry(points, width, y, disco = null) {
   const half = width / 2;
   const positions = [], uvs = [], indices = [];
   let vi = 0, dist = 0;
@@ -110,6 +127,7 @@ function roadGeometry(points, width, y) {
   const DISC = 8;
   for (let i = 1; i < points.length - 1; i++) {
     const [cx, cz] = points[i];
+    if (disco && !disco(cx, cz, half)) continue;
     const center = vi;
     positions.push(cx, y, cz);
     uvs.push(0.5, 0);
@@ -715,32 +733,57 @@ const SIGN_STYLE = {
   gen: ['#3f5666', '#eef2f0'],
 };
 
-// real business names from OSM painted onto facade signs — one atlas, one mesh
-function buildSigns(map, scene) {
-  const signs = map.signs || [];
-  if (!signs.length) return;
+// real business names from OSM painted onto facade signs
+// (Version 215) antes iban todos en UNA textura de 2048 px de ancho: con ~1.400 rótulos medía 2048x25344 y la
+// tarjeta gráfica la encogía (rótulos borrosos; en el móvil mucho peor). Ahora se reparten en páginas de como
+// mucho 4096 px por lado (o el máximo de la tarjeta si es menor), con una malla por página: 4 mallas en el PC.
+// Cada rótulo conserva su casilla de 512x72 en el PC. En el móvil la casilla es de 256x36 (la mitad, como
+// la dejaba la tarjeta del móvil antes de la Versión 214) para no comerse la memoria: así cabe en 1 página.
+const SIGN_CELL = { w: 512, h: 72 };
+const SIGN_TEX_MAX = 4096;
 
-  const COLS = 4, CW = 512, CH = 72;
-  const rows = Math.ceil(signs.length / COLS);
+function buildSigns(map, scene, renderer) {
+  if (!(map.signs || []).length) return;
+  // ordenados de oeste a este: cada página es una franja del mapa y la cámara descarta las que no ve
+  const signs = map.signs.slice().sort((a, b) => a.x - b.x);
+  const k = isTouchDevice() ? 0.5 : 1;
+  const cw = SIGN_CELL.w * k, ch = SIGN_CELL.h * k;
+  const maxTex = Math.min(SIGN_TEX_MAX, renderer ? renderer.capabilities.maxTextureSize : SIGN_TEX_MAX);
+  const cols = Math.max(1, Math.floor(maxTex / cw));
+  const rowsMax = Math.max(1, Math.floor(maxTex / ch));
+  // mismo reparto en todas las páginas (franjas parecidas, sin una última casi vacía)
+  const pages = Math.ceil(signs.length / (cols * rowsMax));
+  const perPage = Math.ceil(signs.length / pages);
+  for (let i = 0; i < signs.length; i += perPage) {
+    const page = signs.slice(i, i + perPage);
+    // si caben en menos columnas (pocas), la página se estrecha
+    const pc = Math.min(cols, page.length);
+    const tex = signPageTexture(page, pc, Math.ceil(page.length / pc), cw, ch, k);
+    scene.add(signPageMesh(page, pc, tex));
+  }
+}
+
+// pinta una página de rótulos: cada uno en su casilla (se dibuja a tamaño 512x72 y se escala con k)
+function signPageTexture(page, cols, rows, cw, ch, k) {
+  const CW = SIGN_CELL.w, CH = SIGN_CELL.h;
   const canvas = document.createElement('canvas');
-  canvas.width = COLS * CW;
-  canvas.height = rows * CH;
+  canvas.width = cols * cw;
+  canvas.height = rows * ch;
   const ctx = canvas.getContext('2d');
-
-  signs.forEach((s, i) => {
-    const x = (i % COLS) * CW, y = Math.floor(i / COLS) * CH;
+  page.forEach((s, i) => {
+    ctx.setTransform(k, 0, 0, k, (i % cols) * cw, Math.floor(i / cols) * ch);
     const [bg, fg] = SIGN_STYLE[s.k] || SIGN_STYLE.gen;
-    const grad = ctx.createLinearGradient(0, y, 0, y + CH);
+    const grad = ctx.createLinearGradient(0, 0, 0, CH);
     grad.addColorStop(0, bg);
     grad.addColorStop(1, shade(bg, -0.25));
     ctx.fillStyle = grad;
-    ctx.fillRect(x + 2, y + 2, CW - 4, CH - 4);
+    ctx.fillRect(2, 2, CW - 4, CH - 4);
     ctx.fillStyle = 'rgba(255,255,255,0.18)';
-    ctx.fillRect(x + 2, y + 2, CW - 4, 6);
+    ctx.fillRect(2, 2, CW - 4, 6);
     ctx.fillStyle = fg;
     let size = 38;
     let name = s.name.toUpperCase();
-    if (name.length > 26) name = name.slice(0, 25) + '…';
+    if (name.length > 36) name = name.slice(0, 35) + '…';      // la letra ya se encoge hasta caber (Version 210)
     ctx.font = `bold ${size}px "Arial Narrow", Arial, sans-serif`;
     while (ctx.measureText(name).width > CW - 40 && size > 16) {
       size -= 2;
@@ -749,58 +792,66 @@ function buildSigns(map, scene) {
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     ctx.shadowColor = 'rgba(0,0,0,0.35)';
-    ctx.shadowBlur = 3;
-    ctx.fillText(name, x + CW / 2, y + CH / 2 + 2);
+    ctx.shadowBlur = 3 * k;
+    ctx.fillText(name, CW / 2, CH / 2 + 2);
     ctx.shadowBlur = 0;
   });
-
   const tex = new THREE.CanvasTexture(canvas);
   tex.colorSpace = THREE.SRGBColorSpace;
   tex.anisotropy = 8;
+  return tex;
+}
 
-  // cajón de rótulo con grosor (no una pegatina plana)
-  const W = 3.6, H = 0.55, Y = 2.62, D = 0.12;
+// la malla de una página: cajón de rótulo con grosor (no una pegatina plana), 12 vértices por rótulo
+function signPageMesh(page, cols, tex) {
+  const rows = Math.ceil(page.length / cols);
+  const pw = tex.image.width, ph = tex.image.height;
+  const sx = pw / cols / SIGN_CELL.w, sy = ph / rows / SIGN_CELL.h;   // escala de la casilla (1 en el PC, 0,5 en el móvil)
+  // (Version 214) D = 0.30: el frente del rótulo queda a 0,35 m de la pared, por delante de las fachadas dibujadas
+  // (fachadasDibujadas/index.js las pega a 0,05 m, o a 0,15 m por delante de la cornisa) para que no lo tapen.
+  const W = 3.6, H = 0.55, Y = 2.62, D = 0.30;
   const positions = [], uvs = [], normals = [], indices = [];
   let vi = 0;
   const quad = (p, uv, n) => {
     positions.push(...p);
     uvs.push(...uv);
-    for (let k = 0; k < 4; k++) normals.push(...n);
+    for (let q = 0; q < 4; q++) normals.push(...n);
     indices.push(vi, vi + 1, vi + 2, vi + 1, vi + 3, vi + 2);
     vi += 4;
   };
-  signs.forEach((s, i) => {
+  page.forEach((s, i) => {
     const tx = s.nz, tz = -s.nx;
     const ox = s.x + s.nx * (0.05 + D), oz = s.z + s.nz * (0.05 + D);
     const bx = s.x + s.nx * 0.05, bz = s.z + s.nz * 0.05;
-    const u0 = (i % COLS) / COLS, u1 = u0 + 1 / COLS;
-    const v1 = 1 - Math.floor(i / COLS) / rows, v0 = v1 - 1 / rows;
+    const u0 = (i % cols) / cols, u1 = u0 + 1 / cols;
+    const v1 = 1 - Math.floor(i / cols) / rows, v0 = v1 - 1 / rows;
     quad([
       ox - tx * W / 2, Y - H / 2, oz - tz * W / 2,
       ox + tx * W / 2, Y - H / 2, oz + tz * W / 2,
       ox - tx * W / 2, Y + H / 2, oz - tz * W / 2,
       ox + tx * W / 2, Y + H / 2, oz + tz * W / 2,
     ], [u0, v0, u1, v0, u0, v1, u1, v1], [s.nx, 0, s.nz]);
-    // canto superior e inferior (color del borde de la textura)
-    const ue = u0 + 0.002;
+    // canto superior e inferior (color del borde de la casilla, unos píxeles hacia dentro)
+    const ue = u0 + 6 * sx / pw, vt = v1 - 16 * sy / ph, vb = v0 + 6 * sy / ph;
     quad([
       bx - tx * W / 2, Y + H / 2, bz - tz * W / 2,
       bx + tx * W / 2, Y + H / 2, bz + tz * W / 2,
       ox - tx * W / 2, Y + H / 2, oz - tz * W / 2,
       ox + tx * W / 2, Y + H / 2, oz + tz * W / 2,
-    ], [ue, v1 - 0.001, ue, v1 - 0.001, ue, v1 - 0.001, ue, v1 - 0.001], [0, 1, 0]);
+    ], [ue, vt, ue, vt, ue, vt, ue, vt], [0, 1, 0]);
     quad([
       ox - tx * W / 2, Y - H / 2, oz - tz * W / 2,
       ox + tx * W / 2, Y - H / 2, oz + tz * W / 2,
       bx - tx * W / 2, Y - H / 2, bz - tz * W / 2,
       bx + tx * W / 2, Y - H / 2, bz + tz * W / 2,
-    ], [ue, v0 + 0.001, ue, v0 + 0.001, ue, v0 + 0.001, ue, v0 + 0.001], [0, -1, 0]);
+    ], [ue, vb, ue, vb, ue, vb, ue, vb], [0, -1, 0]);
   });
   const g = new THREE.BufferGeometry();
   g.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
   g.setAttribute('normal', new THREE.Float32BufferAttribute(normals, 3));
   g.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
   g.setIndex(indices);
+  g.computeBoundingSphere();
   // rótulos retroiluminados: brillan solos por la noche
   const mat = new THREE.MeshStandardMaterial({
     map: tex, emissive: 0xffffff, emissiveMap: tex, emissiveIntensity: 0.12,
@@ -813,8 +864,9 @@ function buildSigns(map, scene) {
       .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance *= 1.0 + uGlow * 9.0;');
   };
   const mesh = new THREE.Mesh(g, mat);
+  mesh.name = 'rotulos';
   mesh.castShadow = true;
-  scene.add(mesh);
+  return mesh;
 }
 
 function shade(hex, k) {
@@ -841,7 +893,8 @@ function buildStreetlights(map) {
         const off = (r.w / 2 + 1.1) * side;
         // ángulo hacia la calzada para el brazo de la farola
         const lx = ax + dx * t + (-dz / len) * off, lz = az + dz * t + (dx / len) * off;
-        if (!calz.roadAt(lx, lz, 0.3, r)) spots.push([lx, lz, Math.atan2(dx / len * side, dz / len * side)]);
+        // (Version 196) ni debajo del tablero de un puente (la farola lo atravesaba) ni en la cuesta de una zanja
+        if (!calz.roadAt(lx, lz, 0.3, r) && !bajoTablero(lx, lz) && !enTalud(lx, lz, 0.5, true)) spots.push([lx, lz, Math.atan2(dx / len * side, dz / len * side)]);
         side = -side;
         d += 28;
       }
@@ -943,6 +996,7 @@ function buildStreetlights(map) {
   group.userData.headMat = headMat;
   group.userData.glowMat = glowMat;
   group.userData.spots = spots;
+  group.userData.lampPos = lampPos;   // (Version 215) para que un barrio añada sus farolas a las de los focos (tahicheFarolas.js)
   return group;
 }
 
@@ -1337,6 +1391,21 @@ function buildPalms(map) {
   return group;
 }
 
+/** (Version 196) los trozos seguidos de cen cuyos puntos (ni el de cen ni el de ext, su borde de fuera) no caen en la
+ * cuesta de tierra de una zanja */
+function fueraDeTalud(cen, ext) {
+  const out = [];
+  let cur = [];
+  for (let i = 0; i < cen.length; i++) {
+    if (enTalud(cen[i][0], cen[i][1], 0, true) || enTalud(ext[i][0], ext[i][1], 0, true)) { if (cur.length > 1) out.push(cur); cur = []; } else cur.push(cen[i]);
+  }
+  if (cur.length > 1) out.push(cur);
+  return out;
+}
+
+/** (Version 196) para roadGeometry: sin disco en las esquinas que quedan a caballo del borde de una zanja */
+const sinCaballo = (x, z, r) => !aCaballoZanja(x, z, r);
+
 /** la misma polilínea con puntos intermedios cada `step` metros como mucho */
 function densify(pts, step) {
   const out = [pts[0]];
@@ -1373,7 +1442,7 @@ export function buildWorld(scene, map, onProgress, renderer) {
     edgeGeoms.push(bordes);
     if (discontinua) dashGeoms.push(discontinua);
   }
-  const sinAnillo = (pts) => recortar(pts, anillos);
+  const sinAnillo = (pts) => recortar(pts, anillos).flatMap(sinZanja);
   // índice de calzadas para recortar aceras, bordillos y cunetas en los cruces: la acera de una calle
   // ya no cruza por encima del asfalto de otra (se veía en las rotondas y en los cruces grandes)
   const CCELL = 24;
@@ -1414,7 +1483,8 @@ export function buildWorld(scene, map, onProgress, renderer) {
       const q = pts[i];
       // (Version 183) ni dentro de la zanja de una trinchera que la calle cruza por encima (ver cruzaZanja)
       const a = pts[Math.max(0, i - 1)], b = pts[Math.min(pts.length - 1, i + 1)];
-      const qBad = onOtherRoad(q[0], q[1], self) || cruzaZanja(q[0], q[1], b[0] - a[0], b[1] - a[1]);
+      // (Version 196) ni en la cuesta de una zanja o de un terraplén (subía o bajaba torcido por ella)
+      const qBad = onOtherRoad(q[0], q[1], self) || cruzaZanja(q[0], q[1], b[0] - a[0], b[1] - a[1]) || enTalud(q[0], q[1], 0, true) || bajoTablero(q[0], q[1], 1.5, true);
       const midBad = !qBad && cur.length > 0 && onOtherRoad((q[0] + cur[cur.length - 1][0]) / 2, (q[1] + cur[cur.length - 1][1]) / 2, self);
       if (qBad || midBad) {
         if (cur.length > 1) out.push(cur);
@@ -1429,12 +1499,14 @@ export function buildWorld(scene, map, onProgress, renderer) {
     const r = { ...r0, p: densify(r0.p, 6) };
     if (r0.dirt) continue;   // los caminos de tierra del campo los pinta casaCampo.js, sin acera ni bordillo
     if (r.ped) {
-      pedGeoms.push(roadGeometry(r.p, r.w, 0.13));
+      // (Version 196) sin los trozos que cruzan una zanja por encima o suben por la cuesta de tierra de sus lados
+      for (const run of caminoSinTalud(r.p)) pedGeoms.push(roadGeometry(run, r.w, 0.13, sinCaballo));
       continue;
     }
     if (arcoPintado.has(r0)) continue;   // el anillo entero ya está puesto arriba
     const y = 0.14 + (r.major ? 0.02 : 0);
-    roadGeoms.push(roadGeometry(r.p, r.w, y));
+    // (Version 193) sin el trozo que cruza por encima de una zanja (lo pone el puente)
+    for (const run of sinZanja(r.p)) roadGeoms.push(roadGeometry(run, r.w, y, sinCaballo));
     // acera elevada 10 cm sobre la calzada (que se note el escalón), con bordillo de piedra clara
     // por encima y la cuneta más oscura al pie (José Manuel: «que se diferencie la acera con relieve»)
     const walkY = y + WALK_RISE;
@@ -1445,20 +1517,47 @@ export function buildWorld(scene, map, onProgress, renderer) {
       edgeGeoms.push(lineGeometry(offsetPolyline(r.p, -r.w / 2 + 0.35), y + 0.01, 0.08));
       continue;
     }
-    for (const side of [1, -1]) {
+    // (Version 201) la circunvalación es autovía: sin aceras ni bordillos, y sus rayas de carriles (circunvalacion.js)
+    if (esAutovia(r0)) {
+      const { continuas, discontinuas } = rayasAutovia(r0);
+      for (const d of continuas) for (const run of sinAnillo(offsetPolyline(r.p, d))) edgeGeoms.push(lineGeometry(run, y + 0.012, 0.08));
+      for (const d of discontinuas) for (const run of sinAnillo(offsetPolyline(r.p, d))) dashGeoms.push(dashGeometry(run, y + 0.012));
+      continue;
+    }
+    // (Version 209) las carreteras y caminos sin casas al lado (r.sinAcera: Puerto del Carmen) no llevan acera ni bordillo
+    for (const side of r0.sinAcera ? [] : [1, -1]) {
+      // (Version 211) y las que solo tienen acera a un lado (OpenStreetMap: sidewalk=left o right)
+      if (side > 0 ? r0.sinAceraD : r0.sinAceraI) continue;
       // (hasta la fachada si ajusteCalles.js la ha medido: aceraL / aceraR; si no, 2,2 m)
       const aw = (side > 0 ? r0.aceraL : r0.aceraR) || 2.2;
-      for (const run of runs(offsetPolyline(r.p, side * (r.w / 2 + aw / 2)), r0)) walkGeoms.push(roadGeometry(run, aw, walkY));
+      // (Version 196) sin los trozos que se suben por la cuesta de tierra de una zanja: en la calle de abajo del puente del
+      // Cabildo la acera llega hasta las fachadas y su borde de fuera subía por el talud (desde abajo, unas barras
+      // largas en el cielo a los dos lados del puente). Ahí van los caminos de peatones del mapa, en el fondo
+      const cen = offsetPolyline(r.p, side * (r.w / 2 + aw / 2)), ext = offsetPolyline(r.p, side * (r.w / 2 + aw));
+      for (const tramo of fueraDeTalud(cen, ext)) for (const run of runs(tramo, r0)) walkGeoms.push(roadGeometry(run, aw, walkY, sinCaballo));
       for (const run of runs(offsetPolyline(r.p, side * r.w / 2), r0)) curbGeoms.push(curbGeometry(side > 0 ? run : [...run].reverse(), y - 0.02, walkY));
       for (const run of runs(offsetPolyline(r.p, side * (r.w / 2 + 0.1)), r0)) kerbTops.push(lineGeometry(run, walkY + 0.004, 0.1));
       for (const run of runs(offsetPolyline(r.p, side * (r.w / 2 - 0.18)), r0)) gutters.push(lineGeometry(run, y + 0.004, 0.18));
     }
-    if (r.major) {
-      for (const s of [1, -1]) for (const run of sinAnillo(offsetPolyline(r.p, s * (r.w / 2 - 0.35)))) edgeGeoms.push(lineGeometry(run, y + 0.01, 0.08));
+    // (Version 211) las carreteras de Puerto del Carmen (r.borde: sin acera en algún lado) llevan también su raya de
+    // borde, y el arcén por fuera: la raya va al ancho de sus carriles (3,5 m cada uno; 4 m el carril único de un
+    // ramal) cuando la calzada es más ancha que eso
+    if (r.major || r0.borde) {
+      let borde = r.w / 2 - 0.35;
+      if (r0.pdc || r0.este || r0.tahiche) {
+        const n = r0.ow ? (r0.lanes || 1) : Math.max(1, (r0.lanes || 2) / 2);
+        borde = Math.min(borde, r0.ow ? (n === 1 ? 2 : n * 1.75) : n * 3.5);
+      }
+      for (const s of [1, -1]) for (const run of sinAnillo(offsetPolyline(r.p, s * borde))) edgeGeoms.push(lineGeometry(run, y + 0.01, 0.08));
     }
     // línea del medio: solo donde separa algo. En doble sentido, discontinua y continua al llegar a un
     // cruce; en sentido único solo si la calle es ancha (dos carriles), como separación de carriles
-    const twoLanes = r0.ow ? r.w >= 9 : (r.major || r.w >= 6.5);
+    // (Version 211) en Puerto del Carmen mandan los datos de la calle: sin raya donde OpenStreetMap dice que no hay
+    // rayas pintadas (lm = 0) o que es de un solo carril, y con ella en las de un sentido con dos carriles
+    const osm = r0.pdc || r0.este || r0.tahiche;   // los trozos sacados de OpenStreetMap: el oeste, el este (Version 212) y Tahíche (215)
+    const twoLanes = osm && r0.lm === 0 ? false
+      : osm && r0.lanes ? (r0.ow ? r0.lanes >= 2 && r.w >= 6.5 : r0.lanes >= 2 && (r.major || r.w >= 6.5))
+        : r0.ow ? r.w >= 9 : (r.major || r.w >= 6.5);
     if (twoLanes) {
       // (sin pintar encima de las bandas de los pasos de peatones: marks.clip)
       const { a0, a1, b0, b1 } = marks.centre(r0);
@@ -1596,7 +1695,7 @@ export function buildWorld(scene, map, onProgress, renderer) {
 
   onProgress?.('Levantando Arrecife…', 55);
   const isletCastles = buildBuildings(map, colliders, scene);
-  buildSigns(map, scene);
+  buildSigns(map, scene, renderer);
   onProgress?.('Plazas, parques y canchas…', 68);
   // campos, pistas y canchas antes que los parques (que pintan lo que quede)
   buildSports(map, scene, colliders);
@@ -1621,6 +1720,9 @@ export function buildWorld(scene, map, onProgress, renderer) {
   const b = map.meta.bounds;
   const gw = (b.maxX - b.minX) + 3000, gh = (b.maxZ - b.minZ) + 3000;
   const gx0 = (b.minX + b.maxX) / 2 - gw / 2, gz0 = (b.minZ + b.maxZ) / 2 - gh / 2;
+  const ba = limitesSinOeste(map);
+  const uw = (ba.maxX - ba.minX) + 3000, uh = (ba.maxZ - ba.minZ) + 3000;
+  const ux0 = (ba.minX + ba.maxX) / 2 - uw / 2, uz0 = (ba.minZ + ba.maxZ) / 2 - uh / 2;
   // huecos: la foto aérea y los suelos que se pintan aparte (map.groundHoles: el campo de casaCampo.js)
   const holes = [
     ...(ortho ? [{ x0: ortho.x0 + 30, x1: ortho.x1 - 30, z0: ortho.z0 + 30, z1: ortho.z1 - 30 }] : []),
@@ -1652,9 +1754,10 @@ export function buildWorld(scene, map, onProgress, renderer) {
     const g = new THREE.PlaneGeometry(x1 - x0, z1 - z0, Math.ceil((x1 - x0) / cell), Math.ceil((z1 - z0) / cell));
     g.rotateX(-Math.PI / 2);
     g.translate((x0 + x1) / 2, -0.35, (z0 + z1) / 2);
-    // la textura, como si fuera una sola pieza
+    // la textura, como si fuera una sola pieza (con la medida del mapa de antes de Puerto del Carmen: al crecer
+    // el mapa, el grano del suelo de siempre no se estira)
     const p = g.getAttribute('position'), uv = g.getAttribute('uv');
-    for (let i = 0; i < p.count; i++) uv.setXY(i, (p.getX(i) - gx0) / gw, (gz0 + gh - p.getZ(i)) / gh);
+    for (let i = 0; i < p.count; i++) uv.setXY(i, (p.getX(i) - ux0) / uw, (uz0 + uh - p.getZ(i)) / uh);
     return g;
   };
   const big = ([x0, x1, z0, z1]) => x1 - x0 > 1 && z1 - z0 > 1;

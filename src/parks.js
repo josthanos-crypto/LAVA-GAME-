@@ -185,16 +185,14 @@ function rubberPlayTexture() {
   const c = document.createElement('canvas');
   c.width = c.height = 128;
   const ctx = c.getContext('2d');
-  // suelo de caucho de colores (rojo/verde típico)
-  const g = ctx.createLinearGradient(0, 0, 128, 128);
-  g.addColorStop(0, '#c45a3a');
-  g.addColorStop(0.5, '#3a8a4a');
-  g.addColorStop(1, '#c45a3a');
-  ctx.fillStyle = g;
+  // (Version 192) suelo de caucho continuo de los parques infantiles: rojo teja con su granito (antes, un degradado
+  // rojo-verde que repetido parecía un tablero de ajedrez)
+  ctx.fillStyle = '#a9503f';
   ctx.fillRect(0, 0, 128, 128);
-  for (let i = 0; i < 600; i++) {
-    ctx.fillStyle = 'rgba(0,0,0,0.08)';
-    ctx.fillRect(Math.random() * 128, Math.random() * 128, 2, 2);
+  for (let i = 0; i < 2600; i++) {
+    const v = Math.random();
+    ctx.fillStyle = v < 0.45 ? 'rgba(120,45,35,0.5)' : v < 0.85 ? 'rgba(200,110,90,0.4)' : 'rgba(60,40,35,0.35)';
+    ctx.fillRect(Math.random() * 128, Math.random() * 128, 1.5, 1.5);
   }
   const tex = new THREE.CanvasTexture(c);
   tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
@@ -559,7 +557,7 @@ export function buildParksAndPlazas(map, scene) {
             const pg = new THREE.PlaneGeometry(hw * 2, len);
             pg.rotateX(-Math.PI / 2);
             pg.rotateY(Math.atan2(bx - ax, bz - az));
-            pg.translate((ax + bx) / 2, 0.135, (az + bz) / 2);
+            pg.translate((ax + bx) / 2, 0.2, (az + bz) / 2);   // (Version 192) más alto que el césped: en las cuestas salían a trozos
             pathGeoms.push(pg);
           }
         }
@@ -577,7 +575,7 @@ export function buildParksAndPlazas(map, scene) {
             leaf,
           );
           hedge.position.set(mx, 0.35, mz);
-          hedge.rotation.y = Math.atan2(bx - ax, bz - az);
+          hedge.rotation.y = Math.atan2(az - bz, bx - ax);   // (Version 192) a lo largo del borde (antes iba de través)
           hedge.castShadow = true;
           detail.add(hedge);
         }
@@ -720,14 +718,24 @@ export function buildParksAndPlazas(map, scene) {
           leaf,
         );
         hedge.position.set((ax + bx) / 2, 0.4, (az + bz) / 2);
-        hedge.rotation.y = Math.atan2(bx - ax, bz - az);
+        hedge.rotation.y = Math.atan2(az - bz, bx - ax);   // (Version 192) a lo largo del borde (antes iba de través)
         detail.add(hedge);
       }
       if (a.n) detail.add(makeNameSign(a.n, cx, cz));
 
     } else if (a.k === 'playground') {
-      const g = flatPoly(a.p, 0.125, 0xffffff);
-      if (g) playBases.push(g);
+      // (Version 192) los grandes (patios de colegio, explanadas) son de losa; el caucho, solo alrededor de los juegos
+      if (m2 > 1200) {
+        const g = flatPoly(a.p, 0.3, 0xffffff);   // por encima del césped: en las cuestas se cruzaban y parpadeaban
+        if (g) plazaBases.push(g);
+        const disco = [];
+        for (let i = 0; i <= 24; i++) { const t = (i / 24) * Math.PI * 2; disco.push([cx + Math.cos(t) * 8, cz + Math.sin(t) * 8]); }
+        const d = flatPoly(disco, 0.32, 0xffffff);
+        if (d) playBases.push(d);
+      } else {
+        const g = flatPoly(a.p, 0.22, 0xffffff);
+        if (g) playBases.push(g);
+      }
       playgroundSet(playgrounds, cx, cz, rng);
       // valla baja de seguridad
       for (let i = 0; i < a.p.length - 1; i++) {
@@ -741,7 +749,7 @@ export function buildParksAndPlazas(map, scene) {
           matStd({ color: 0x24262a, roughness: 0.55, metalness: 0.35 }),
         );
         fence.position.set((ax + bx) / 2, 0.55, (az + bz) / 2);
-        fence.rotation.y = Math.atan2(bx - ax, bz - az);
+        fence.rotation.y = Math.atan2(az - bz, bx - ax);   // (Version 192) a lo largo del borde: antes salía de través, como rayas negras
         detail.add(fence);
       }
       // banco de padres
@@ -757,7 +765,7 @@ export function buildParksAndPlazas(map, scene) {
         let pi = 0;
         for (let i = 0; i < inner.length - 1; i++) {
           const [ax, az] = inner[i], [bx, bz] = inner[i + 1];
-          const len = Math.hypot(bx - ax, bz - az), ry = Math.atan2(bx - ax, bz - az);
+          const len = Math.hypot(bx - ax, bz - az), ry = Math.atan2(az - bz, bx - ax);
           const nPan = Math.floor(len / 1.62);
           for (let j = 0; j < nPan; j++) {
             const t0 = (j + 0.5) * 1.62 / len;

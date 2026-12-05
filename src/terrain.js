@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { isTouchDevice } from './touch.js';
 
 /**
  * Cuestas de verdad: la altura del terreno de Arrecife (MDT05 del IGN, LiDAR, cada 10 m, suavizado;
@@ -79,7 +80,12 @@ export function waterAt(x, z) {
 function buildWaterMask(map) {
   const b = map?.meta?.bounds;
   if (!b) return;
-  const cell = 4, pad = 400;
+  const pad = 400;
+  // (Version 209) con Puerto del Carmen el mapa mide 18 km: a 4 m la imagen pasa de 4096 px de ancho, que es lo
+  // más que admiten algunos móviles. En el ordenador sigue a 4 m (la orilla de siempre no se mueve)
+  const tope = isTouchDevice() ? 4096 : 8192;
+  let cell = 4;
+  while (Math.max(b.maxX - b.minX, b.maxZ - b.minZ) + 2 * pad > tope * cell) cell++;
   const x0 = b.minX - pad, z0 = b.minZ - pad;
   const nx = Math.ceil((b.maxX + pad - x0) / cell), nz = Math.ceil((b.maxZ + pad - z0) / cell);
   const mark = rasterWater(map, nx, nz, x0, z0, cell);
@@ -263,6 +269,184 @@ async function relieveNorteReal(grid, meta) {
   }
 }
 
+/**
+ * (Version 209) El relieve de Puerto del Carmen y de la franja hasta Playa Honda. `map/terreno-oeste.json` (lo genera
+ * tools/puerto_del_carmen_relieve.py) trae el MDT05 del IGN del bloque que queda al oeste y al sur de terreno.json,
+ * con su misma malla de 10 m. Aquí se cose: la malla del juego crece hacia el oeste y hacia el sur y lo de siempre
+ * se queda EXACTAMENTE como estaba dentro de los límites viejos del mapa (el borde de 300 m de terreno.json venía
+ * a 0 porque no tenía dato: ahí entra el dato nuevo, fundido en 50 m). Devuelve la malla nueva y cambia `meta`.
+ * Las alturas del bloque son las reales; quien quite la exageración de las cuestas es relieveReal() (más abajo).
+ * Si el archivo no llega, el juego sigue con el relieve de antes.
+ */
+const FUNDIDO_OESTE = 50;
+async function relieveOeste(grid, meta, bordeViejo) {
+  try {
+    const o = await (await fetch('map/terreno-oeste.json')).json();
+    const cell = meta.cell;
+    const dx = (meta.x0 - o.x0) / cell, dz = (meta.z0 - o.z0) / cell;
+    if (!o?.b64 || o.cell !== cell || Math.abs(dx - Math.round(dx)) > 1e-3 || Math.abs(dz - Math.round(dz)) > 1e-3) return grid;
+    const bin = atob(o.b64), bytes = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    const cm = new Uint16Array(bytes.buffer);
+    if (cm.length < o.nx * o.nz) return grid;
+    // la caja que abarca las dos mallas, en celdas contadas desde la esquina noroeste nueva
+    const ci0 = Math.min(0, -Math.round(dx)), cj0 = Math.min(0, -Math.round(dz));
+    const ci1 = Math.max(meta.nx, o.nx - Math.round(dx)), cj1 = Math.max(meta.nz, o.nz - Math.round(dz));
+    const NX = ci1 - ci0, NZ = cj1 - cj0;
+    const X0 = meta.x0 + ci0 * cell, Z0 = meta.z0 + cj0 * cell;
+    const out = new Float32Array(NX * NZ);
+    for (let j = 0; j < meta.nz; j++) out.set(grid.subarray(j * meta.nx, (j + 1) * meta.nx), (j - cj0) * NX - ci0);
+    const oi = Math.round((o.x0 - X0) / cell), oj = Math.round((o.z0 - Z0) / cell);
+    for (let j = 0; j < o.nz; j++) {
+      const z = o.z0 + (j + 0.5) * cell;
+      const wz = Math.max(0, Math.min(1, (z - bordeViejo.z1) / FUNDIDO_OESTE));
+      for (let i = 0; i < o.nx; i++) {
+        const x = o.x0 + (i + 0.5) * cell;
+        // peso del dato nuevo: 1 fuera de la malla vieja y al oeste o al sur de los límites viejos del mapa
+        const dentro = x >= meta.x0 && z < meta.z0 + meta.nz * cell;
+        const w = dentro ? Math.max(wz, Math.max(0, Math.min(1, (bordeViejo.x0 - x) / FUNDIDO_OESTE))) : 1;
+        if (w <= 0) continue;
+        const k = (j + oj) * NX + i + oi;
+        out[k] += (cm[j * o.nx + i] / 100 - out[k]) * w;
+      }
+    }
+    Object.assign(meta, { x0: X0, z0: Z0, nx: NX, nz: NZ });
+    return out;
+  } catch (e) {
+    return grid;
+  }
+}
+
+/**
+ * (Version 212) El relieve de Las Caletas y Costa Teguise. `map/terreno-este.json` (tools/costa_teguise_relieve.py)
+ * trae el MDT05 del IGN del bloque que queda al este y al norte de la malla de siempre, con su misma malla de 10 m.
+ * Se cose igual que el del oeste: la malla crece hacia el este y hacia el norte y lo de siempre no cambia, salvo en
+ * su borde: al este de `borde.x1` (los últimos 300 m de terreno.json venían a 0, sin dato) y en los últimos 50 m del
+ * norte entra el dato nuevo, fundido en 50 m. Aquí las cuestas se exageran como en Arrecife (es igual de llano).
+ */
+async function relieveEste(grid, meta, borde) {
+  try {
+    const o = await (await fetch('map/terreno-este.json')).json();
+    const cell = meta.cell;
+    const dx = (meta.x0 - o.x0) / cell, dz = (meta.z0 - o.z0) / cell;
+    if (!o?.b64 || o.cell !== cell || Math.abs(dx - Math.round(dx)) > 1e-3 || Math.abs(dz - Math.round(dz)) > 1e-3) return grid;
+    const bin = atob(o.b64), bytes = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    const cm = new Uint16Array(bytes.buffer);
+    if (cm.length < o.nx * o.nz) return grid;
+    const ci0 = Math.min(0, -Math.round(dx)), cj0 = Math.min(0, -Math.round(dz));
+    const ci1 = Math.max(meta.nx, o.nx - Math.round(dx)), cj1 = Math.max(meta.nz, o.nz - Math.round(dz));
+    const NX = ci1 - ci0, NZ = cj1 - cj0;
+    const X0 = meta.x0 + ci0 * cell, Z0 = meta.z0 + cj0 * cell;
+    const out = new Float32Array(NX * NZ);
+    for (let j = 0; j < meta.nz; j++) out.set(grid.subarray(j * meta.nx, (j + 1) * meta.nx), (j - cj0) * NX - ci0);
+    // al norte de la malla de siempre no había nada y la tarjeta gráfica repetía su última fila: se deja igual
+    // (esa fila, repetida hacia el norte) donde no llega el bloque nuevo, para que no aparezca un escalón
+    for (let j = 0; j < -cj0; j++) out.set(grid.subarray(0, meta.nx), j * NX - ci0);
+    const oi = Math.round((o.x0 - X0) / cell), oj = Math.round((o.z0 - Z0) / cell);
+    const vx1 = meta.x0 + meta.nx * cell, vz1 = meta.z0 + meta.nz * cell;
+    for (let j = 0; j < o.nz; j++) {
+      const z = o.z0 + (j + 0.5) * cell;
+      const wz = Math.max(0, Math.min(1, (borde.zn + FUNDIDO_OESTE - z) / FUNDIDO_OESTE));
+      for (let i = 0; i < o.nx; i++) {
+        const x = o.x0 + (i + 0.5) * cell;
+        // peso del dato nuevo: 1 fuera de la malla vieja; dentro, solo al este y al norte de lo que tenía dato
+        // (y al norte, donde solo había la fila repetida, entra poco a poco desde su borde del oeste: en 300 m)
+        const dentro = x >= meta.x0 && x < vx1 && z >= meta.z0 && z < vz1;
+        const w = dentro ? Math.max(wz, Math.max(0, Math.min(1, (x - borde.x1) / FUNDIDO_OESTE)))
+          : (z < meta.z0 && x < vx1) ? Math.max(0, Math.min(1, (x - o.x0) / 300)) : 1;
+        if (w <= 0) continue;
+        const k = (j + oj) * NX + i + oi;
+        out[k] += (cm[j * o.nx + i] / 100 - out[k]) * w;
+      }
+    }
+    Object.assign(meta, { x0: X0, z0: Z0, nx: NX, nz: NZ });
+    return out;
+  } catch (e) {
+    return grid;
+  }
+}
+
+/**
+ * (Version 215) El relieve de la subida a Tahíche y del pueblo. `map/terreno-tahiche.json` (tools/tahiche_relieve.py)
+ * trae el MDT05 del IGN del hueco que quedaba al norte de la malla de siempre y al oeste del bloque del este: la malla
+ * ya llegaba hasta ahí (relieveEste la alargó), pero sin dato: repetía hacia el norte su última fila. Aquí no crece:
+ * el dato nuevo se pone encima. Por el sur se funde en los últimos 50 m de la malla de siempre (como el este); por el
+ * este acaba donde el bloque del este ya manda del todo (es el mismo MDT05: coinciden al centímetro) y por el oeste
+ * entra poco a poco en `rampaOeste` metros (más allá sigue la fila repetida). Va exagerado como Arrecife y el este.
+ */
+async function relieveTahiche(grid, meta, borde) {
+  try {
+    const o = await (await fetch('map/terreno-tahiche.json')).json();
+    const cell = meta.cell;
+    const di = (o.x0 - meta.x0) / cell, dj = (o.z0 - meta.z0) / cell;
+    if (!o?.b64 || o.cell !== cell || Math.abs(di - Math.round(di)) > 1e-3 || Math.abs(dj - Math.round(dj)) > 1e-3) return false;
+    const oi = Math.round(di), oj = Math.round(dj);
+    // tiene que caber entero en la malla (si no está el bloque del este, no cabe y no se pone)
+    if (oi < 0 || oj < 0 || oi + o.nx > meta.nx || oj + o.nz > meta.nz) return false;
+    const bin = atob(o.b64), bytes = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    const cm = new Uint16Array(bytes.buffer);
+    if (cm.length < o.nx * o.nz) return false;
+    const rampa = o.rampaOeste || 300;
+    for (let j = 0; j < o.nz; j++) {
+      const z = o.z0 + (j + 0.5) * cell;
+      const wz = Math.max(0, Math.min(1, (borde.zn + FUNDIDO_OESTE - z) / FUNDIDO_OESTE));
+      if (wz <= 0) continue;
+      for (let i = 0; i < o.nx; i++) {
+        const w = Math.min(wz, Math.max(0, Math.min(1, (i + 0.5) * cell / rampa)));
+        if (w <= 0) continue;
+        const k = (j + oj) * meta.nx + i + oi;
+        grid[k] += (cm[j * o.nx + i] / 100 - grid[k]) * w;
+      }
+    }
+    return true;
+  } catch (e) {
+    return false;
+  }
+}
+
+/**
+ * (Version 209) Relieve REAL, sin exagerar, al oeste de `xLleno` (Puerto del Carmen): el relieve del juego se
+ * exagera 2,35 veces porque Arrecife es llano; allí las cuestas son de verdad y exageradas no se podía ni subir.
+ * Entre `xNada` (al este, exagerado como siempre) y `xLleno` (al oeste, real) se pasa poco a poco. Se guarda en
+ * la malla la altura que, exagerada, da la que se quiere ver: así la tarjeta gráfica, el coche y los desniveles
+ * siguen leyendo lo mismo. Hay que llamarlo con la exageración ya puesta (lo hace el barrio en su prepararMapa).
+ */
+const zonaReal = { on: false, xNada: 0, xLleno: 0 };
+const pesoReal = (x) => {
+  if (!zonaReal.on) return 0;
+  const t = Math.max(0, Math.min(1, (zonaReal.xNada - x) / (zonaReal.xNada - zonaReal.xLleno)));
+  return t * t * (3 - 2 * t);
+};
+/** lo contrario de exaggerate(): la altura guardada que da esa altura vista */
+function sinExagerar(d) {
+  const dd = d - KNEE;
+  if (dd <= 0) return d;
+  const a = terrainUniforms.terrainExag.value, b = SOFT - dd;
+  return KNEE + (-b + Math.sqrt(b * b + 4 * a * SOFT * dd)) / (2 * a);
+}
+export function relieveReal({ xNada, xLleno }) {
+  const s = state, tex = terrainUniforms.terrainMap.value, datos = tex?.image?.data;
+  if (!s.grid || !datos || zonaReal.on || !(xLleno < xNada)) return 0;
+  Object.assign(zonaReal, { on: true, xNada, xLleno });
+  const i1 = Math.min(s.nx - 1, Math.ceil((xNada - s.x0) / s.cell));
+  let n = 0;
+  for (let i = 0; i <= i1; i++) {
+    const t = pesoReal(s.x0 + (i + 0.5) * s.cell);
+    if (t <= 0) continue;
+    for (let j = 0; j < s.nz; j++) {
+      const k = j * s.nx + i, r = s.grid[k] - OFF;
+      if (r <= KNEE) continue;
+      s.grid[k] = sinExagerar((1 - t) * exaggerate(r) + t * r) + OFF;
+      datos[k] = THREE.DataUtils.toHalfFloat(s.grid[k]);
+      n++;
+    }
+  }
+  tex.needsUpdate = true;
+  return n;
+}
+
 export async function loadTerrain(map) {
   try {
     const meta = await (await fetch('map/terreno.json')).json();
@@ -275,9 +459,18 @@ export async function loadTerrain(map) {
     if (cm.length < n) throw new Error('terreno incompleto');
     const raw = new Float32Array(n);
     for (let i = 0; i < n; i++) raw[i] = cm[i] / 100;
-    const grid = extendNorth(raw, meta);
+    // hasta dónde llegaba el mapa cuando se hizo terreno.json (su malla lleva 300 m de borde sin dato)
+    const bordeViejo = { x0: meta.x0 + 300, z1: meta.z0 + meta.nz * meta.cell - 300, x1: meta.x0 + meta.nx * meta.cell - 300 };
+    let grid = extendNorth(raw, meta);
+    bordeViejo.zn = meta.z0;   // hasta donde llega por el norte, con las filas de extendNorth
     // (Version 146) y encima, donde lo hay, el relieve de verdad del norte
     await relieveNorteReal(grid, meta);
+    // (Version 209) Puerto del Carmen: la malla crece hacia el oeste y hacia el sur
+    grid = await relieveOeste(grid, meta, bordeViejo);
+    // (Version 212) Las Caletas y Costa Teguise: crece hacia el este y hacia el norte
+    grid = await relieveEste(grid, meta, bordeViejo);
+    // (Version 215) la subida a Tahíche y el pueblo: dentro de la malla que ya había, al norte de lo de siempre
+    await relieveTahiche(grid, meta, bordeViejo);
     const N = meta.nx * meta.nz;
     smoothSanJose(grid, meta);
     flattenWater(grid, meta, map);
@@ -303,11 +496,11 @@ export async function loadTerrain(map) {
 /** altura del terreno en (x, z), igual que la calcula la tarjeta gráfica (bilineal entre centros de celda) */
 export function terrainY(x, z) {
   if (!state.grid || !terrainUniforms.terrainOn.value) return 0;
-  return exaggerate(realHeight(x, z));
+  return exaggerate(guardada(x, z));
 }
 
-/** altura real sobre el mar en (x, z), sin exagerar (la del IGN: para el mapa y el aviso de cuesta) */
-export function realHeight(x, z) {
+/** lo que guarda la malla en (x, z), sin exagerar: en casi todo el mapa es la altura real sobre el mar */
+function guardada(x, z) {
   const s = state;
   if (!s.grid) return 0;
   const fx = Math.min(s.nx - 1, Math.max(0, (x - s.x0) / s.cell - 0.5));
@@ -317,6 +510,23 @@ export function realHeight(x, z) {
   const g = s.grid, w = s.nx;
   const h = (g[j * w + i] * (1 - u) + g[j * w + i + 1] * u) * (1 - v) + (g[(j + 1) * w + i] * (1 - u) + g[(j + 1) * w + i + 1] * u) * v;
   return Math.max(0, h - OFF);
+}
+
+/**
+ * altura real sobre el mar en (x, z), sin exagerar (la del IGN: para el mapa y el aviso de cuesta). Donde
+ * relieveReal() ha quitado la exageración, lo guardado no es la altura real sino la que, exagerada, da la real
+ */
+export function realHeight(x, z) {
+  const g = guardada(x, z), t = pesoReal(x);
+  if (t <= 0 || g <= KNEE) return g;
+  const vista = exaggerate(g);
+  if (t >= 1) return vista;
+  let a = g, b = vista;
+  for (let n = 0; n < 18; n++) {
+    const m = (a + b) / 2;
+    if ((1 - t) * exaggerate(m) + t * m < vista) a = m; else b = m;
+  }
+  return (a + b) / 2;
 }
 
 /** la malla de alturas tal cual (para pintar el mapa de relieve); null si no hay terreno */
@@ -452,9 +662,19 @@ function inject(material, shader) {
       .replace('#include <common>', '#include <common>\n' + GLSL_FRAG_PARS)
       .replace('#include <clipping_planes_fragment>', '#include <clipping_planes_fragment>\n' + GLSL_FRAG_DISCARD);
   }
+  for (const h of extrasTerreno.hooks) h(material, shader);
 }
 
-const key = (m) => '|terreno:' + (m.userData?.terrain || 'sigue') + (m.userData?.terrainSeg ? ':' + m.userData.terrainSeg : '');
+/**
+ * (Version 196) lo que otros módulos añaden detrás del terreno (trinchera.js: la zanja de los puentes) y su parte de la
+ * clave del sombreador. Antes trinchera.js solo parcheaba el gancho general: los materiales con gancho propio, que
+ * wrap() envuelve (aceras, bordillos y rayas de las calles, recortados por la rotonda del Cabildo), se quedaban sin
+ * zanja y flotaban por encima de ella a la altura de la calle de arriba
+ */
+export const extrasTerreno = { hooks: [], claves: [] };
+
+const key = (m) => '|terreno:' + (m.userData?.terrain || 'sigue') + (m.userData?.terrainSeg ? ':' + m.userData.terrainSeg : '')
+  + extrasTerreno.claves.map((f) => f(m)).join('');
 
 /** todos los materiales que no tengan su propio onBeforeCompile (incluidos los de sombras) */
 function installDefault() {

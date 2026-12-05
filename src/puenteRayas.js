@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { TRINCHERAS } from './trinchera.js';
 import { asphaltTexture } from './textures.js';
 import { terrainY } from './terrain.js';
+import { esAutovia, rayasAutovia } from './circunvalacion.js';
 
 /**
  * El asfalto y las rayas de los puentes grandes (Version 134, pedido por José Manuel: «el puente del Cabildo se ve
@@ -21,7 +22,9 @@ import { terrainY } from './terrain.js';
 
 const DASH = 3, GAP = 4, HW = 0.07;      // como dashGeometry de world.js
 const TABLERO = 0.16;                     // la cara de arriba de la losa del tablero (trinchera.js)
-const Y_FONDO = 0.10;                     // justo encima del asfalto del fondo de la zanja (0,08)
+// (Version 196) por encima de la calzada de la calle de abajo (0,14 a 0,16), no solo del asfalto del fondo (0,08): en las
+// rampas de la zanja la calzada de world.js las tapaba y la calle de abajo bajaba sin rayas
+const Y_FONDO = 0.19;
 const Y_LOSA = 0.32;                      // justo encima de la losa de debajo del puente (0,30)
 const PASO = 2;                           // las rayas llevan un punto cada 2 m: así siguen la cuesta
 
@@ -87,6 +90,13 @@ export function cinta(pos, pts, yDe, hw, trazos) {
 
 /** las rayas de un trozo de calle, como las pinta world.js: bordes continuos en las grandes y discontinua en medio */
 function rayasDe(pos, r, run, yDe) {
+  // (Version 201) la circunvalación: carriles de autovía, como en world.js
+  if (esAutovia(r)) {
+    const { continuas, discontinuas } = rayasAutovia(r);
+    for (const d of continuas) cinta(pos, desplazar(run, d), yDe, 0.08, false);
+    for (const d of discontinuas) cinta(pos, desplazar(run, d), yDe, HW, true);
+    return;
+  }
   if (r.major) {
     cinta(pos, desplazar(run, r.w / 2 - 0.35), yDe, 0.04, false);
     cinta(pos, desplazar(run, -r.w / 2 + 0.35), yDe, 0.04, false);
@@ -250,8 +260,8 @@ export function buildPuenteRayas(scene, map, nombres = ['Cabildo']) {
       }
     }
     // ── abajo: las rayas de las calzadas que van por el fondo de la zanja (el asfalto del fondo tapa las del mapa) ──
-    const enLosa = (x, z) => losas.some(l => { const dx = x - l.o[0], dz = z - l.o[1]; return Math.abs(dx * l.c[0] + dz * l.c[1]) <= l.S && Math.abs(-dx * l.c[1] + dz * l.c[0]) <= l.Z; });
-    const yAbajo = (x, z) => (enLosa(x, z) ? Y_LOSA : Y_FONDO);
+    // (Version 193) sin losa debajo del puente (trinchera.js): las rayas de abajo, siempre a ras del fondo
+    const yAbajo = () => Y_FONDO;
     for (const r of map.roads) {
       if (r.ped || r.dirt || r.p.length < 2) continue;
       for (const run of recortar(r.p, t.o, t.u, t.llano + t.rampa - 1, t.ancho + 2)) if (aLoLargo(run, t.u) > 0.7) rayasDe(abajo, r, run, yAbajo);
@@ -261,5 +271,14 @@ export function buildPuenteRayas(scene, map, nombres = ['Cabildo']) {
     if (mb) grupo.add(mb);
   }
   scene.add(grupo);
+  // (Version 196) lo que va pegado al tablero o encima del túnel ('stay'), fuera de la oclusión ambiental (ver fueraDeAO
+  // de trinchera.js); si el juego aún no tiene la oclusión, se espera un poco
+  const fuera = grupo.children.filter((o) => o.material?.userData?.trench === 'stay');
+  const quitar = (n) => {
+    const pf = window.__game?.postfx;
+    if (pf?.excludeFromAO) pf.excludeFromAO(...fuera);
+    else if (n > 0) setTimeout(() => quitar(n - 1), 1000);
+  };
+  if (fuera.length) quitar(30);
   return grupo;
 }

@@ -1,4 +1,14 @@
 import { aceras } from '../altavista/kitCalles.js';
+import ACERAS_V194 from './fachadasCasaV194.js';
+import ACERAS_V197 from './fachadasCasaV197.js';
+import ACERAS_V198 from './fachadasCasaV198.js';
+import ACERAS_V205 from './fachadasCasaV205.js';
+import ACERAS_V206 from './fachadasCasaV206.js';
+import ACERAS_V207 from './fachadasCasaV207.js';
+import ACERAS_V208 from './fachadasCasaV208.js';
+import ACERAS_V214 from './fachadasCasaV214.js';
+import ROTULOS_V208 from './rotulosV208.js';
+import ROTULOS_V214 from './rotulosV214.js';
 
 /**
  * (Version 180) Las fachadas que seguían genéricas en Altavista, Argana Alta y Titerroy (y los tramos vecinos de
@@ -15,6 +25,19 @@ import { aceras } from '../altavista/kitCalles.js';
  * (Version 181) Los rótulos de los negocios que se leen en esas fotos, confirmados por José Manuel el 26-11-2026
  * (`ROTULOS`): solo el nombre, en el punto de fachada del paso donde se ve. Si el mapa ya trae ese nombre cerca, no
  * se repite.
+ * (Version 191) Lo que la cola de capturas trajo despues de la Version 190 (fotos de Altavista, Alfonso XIII y El Lomo):
+ * seccion final de ACERAS y tres naves de El Lomo al final de BLOQUES.
+ * (Version 194) Titerroy entero (la cola lo repitio el 29-11-2026) y lo capturado despues de la 191 en Argana Alta,
+ * Argana Baja, Valterra y El Lomo: en fachadasCasaV194.js, que se junta al final de ACERAS.
+ * (Version 197) Lo capturado despues de la 194 (Rambla Medular en El Lomo y El Charco): en fachadasCasaV197.js.
+ * (Version 198) Lo capturado despues de la 197 (El Charco y Playa Honda, 30-11-2026 hasta las 15:32): en fachadasCasaV198.js.
+ * (Version 205) Lo capturado despues de la 198 (Playa Honda y Altavista, 30-11-2026 15:32 a 01-12-2026 11:44): en fachadasCasaV205.js.
+ * (Version 206) Lo capturado despues de la 205 en altavista (01-12-2026 de 11:44 a 14:40): en fachadasCasaV206.js.
+ * (Version 207) Un tramo generico de Avenida Temisa visto en la cola de altavista (hojas, sin PNG): en fachadasCasaV207.js.
+ * (Version 208) El centro de Arrecife (capturas de centro, 02/12/2026): 414 tramos, en fachadasCasaV208.js.
+ * (Version 210) Los rótulos que se leen enteros en esas fotos del centro: en rotulosV208.js, al final de ROTULOS.
+ * (Version 214) Lo que seguía genérico en todo Arrecife, con las fotos punto a punto de «lo que falta» (04/12/2026): en
+ * fachadasCasaV214.js (ver tools/fachadas_faltan.md).
  */
 
 const B = '#f1eee7';
@@ -2536,6 +2559,184 @@ const ACERAS = [
   // Guatisea, acera norte, paso 6
   { a: [64.0, -1645.8], b: [42.1, -1650.1], fondo: 9, casas: [
     [11.1, 6.6, '#efe6c8'], [11.1, 6.6, '#efe6c8']] },
+  // ===== FOTOS NUEVAS (Version 191): la carpeta como estaba el 29-11-2026 a las 13:20, solo los pasos capturados =====
+  // ===== despues de la Version 190 (Altavista: Temisa, Blasco Ibanez, Cervantes, Filipinas, Guasia, Guigua, Leopoldo =====
+  // ===== Von Buch, Mosta, Pablo Picasso, Padre Claret, Pena del Espino, Regulo; Argana Baja: Alfonso XIII). Titerroy no =====
+  // ===== (la cola lo esta repitiendo ahora) =====
+  // Temisa, acera este, pasos 14-15 (altavista, intento 2)
+  { a: [-50.9, -1415.2], b: [-37.5, -1412.8], fondo: 9, casas: [
+    [6.5, 4, '#f1eee7'], [7.2, 6.6, '#efe3c4']] },
+  // Temisa, acera este, paso 26 (altavista, intento 2)
+  { a: [-17.8, -1594.6], b: [-19.6, -1584.7], fondo: 9, casas: [
+    [4, 6.6, '#efe3c4'], [6, 6.6, '#f1eee7']] },
+  // Temisa, acera oeste, paso 27 (altavista, intento 1)
+  { a: [-46.8, -1406.3], b: [-52.5, -1407.4], fondo: 9, casas: [
+    [5.8, 0, '#f1eee7', { solar: 'abierto' }]] },
+  // Temisa, acera este, pasos 43-48 (altavista, intento 2)
+  { a: [12.4, -1818], b: [25, -1885.6], fondo: 9, casas: [
+    [10, 4.4, '#efe3c4', { tienda: true }], [10, 4.4, '#efe3c4', { tienda: true }], [14, 4.4, '#f1eee7'], [9, 0, '#f1eee7', { solar: 'tapia' }], [7.5, 6.6, '#f1eee7'], [7.5, 6.6, '#f1eee7'], [8.8, 0, '#f1eee7', { solar: 'abierto' }]] },
+  // Temisa, acera este, paso 49 (altavista, intento 2)
+  { a: [34.2, -1883], b: [32.5, -1873.1], fondo: 9, casas: [
+    [5, 6.6, '#dcb98c'], [5, 6.6, '#dcb98c']] },
+  // Temisa, acera norte, paso 50 (altavista, intento 2)
+  { a: [36.5, -1896.3], b: [30.4, -1890.5], fondo: 9, casas: [
+    [8.5, 0, '#f1eee7', { solar: 'abierto' }]] },
+  // Temisa, acera este, pasos 6-8 (altavista, intento 1)
+  { a: [7.9, -1788.8], b: [-0.3, -1742.1], fondo: 9, casas: [
+    [12, 4, '#f1eee7'], [7.3, 6.6, '#dcb98c'], [7.3, 6.6, '#dcb98c'], [7.3, 6.6, '#dcb98c'], [13.5, 4, '#f1eee7']] },
+  // Temisa, acera este, paso 9 (altavista, intento 1)
+  { a: [8.7, -1735.8], b: [6.9, -1725.9], fondo: 9, casas: [
+    [10, 4, '#f1eee7']] },
+  // Temisa, acera este, pasos 11-13 (altavista, intento 1)
+  { a: [-5.4, -1720.3], b: [-14.5, -1671.3], fondo: 9, casas: [
+    [14, 4, '#f1eee7'], [10, 6.6, '#f1eee7'], [10, 4, '#f1eee7'], [15.8, 6.6, '#efe3c4', { tienda: true }]] },
+  // Temisa, acera este, paso 20 (altavista, intento 1)
+  { a: [-23.8, -1561.6], b: [-25.3, -1553.5], fondo: 9, casas: [
+    [8.2, 0, '#f1eee7', { solar: 'tapia' }]] },
+  // Temisa, acera este, paso 24 (altavista, intento 1)
+  { a: [-41.8, -1463.7], b: [-43.3, -1455.8], fondo: 9, casas: [
+    [4, 6.6, '#c9ccd0'], [4, 6.6, '#f1eee7']] },
+  // Temisa, acera este, paso 26 (altavista, intento 1)
+  { a: [-40.7, -1410.9], b: [-41.8, -1405.4], fondo: 9, casas: [
+    [5.6, 4, '#efe3c4']] },
+  // Blasco Ibañez, acera oeste, paso 15 (altavista, intento 1)
+  { a: [108.8, -1131.3], b: [112.1, -1123.5], fondo: 9, casas: [
+    [4.2, 4, '#bfbcb3'], [4.2, 6.6, '#e3a35c']] },
+  // Blasco Ibañez, acera sur, paso 27 (altavista, intento 1)
+  { a: [173.7, -986.1], b: [177.6, -976.9], fondo: 9, casas: [
+    [10, 4, '#f1eee7']] },
+  // Blasco Ibañez, acera sur, paso 37 (altavista, intento 1)
+  { a: [224.6, -876.6], b: [228.4, -867.7], fondo: 9, casas: [
+    [9.7, 4, '#f1eee7']] },
+  // Blasco Ibañez, acera este, paso 23 (altavista, intento 1)
+  { a: [185.2, -1021.1], b: [190.8, -1020.2], fondo: 9, casas: [
+    [5.7, 4, '#c99a6e', { tienda: true }]] },
+  // Blasco Ibañez, acera este, paso 36 (altavista, intento 1)
+  { a: [246.5, -910.3], b: [245.3, -903.1], fondo: 7, casas: [
+    [7.3, 6.6, '#a9abad']] },
+  // Blasco Ibañez, acera este, paso 41 (altavista, intento 1)
+  { a: [260.4, -861.9], b: [270.1, -859.7], fondo: 9, casas: [
+    [5, 6.6, '#f1eee7'], [5, 4, '#f1eee7']] },
+  // Cervantes, acera norte, paso 9 (altavista, intento 1)
+  { a: [325.3, -1518], b: [317.6, -1519.3], fondo: 9, casas: [
+    [7.8, 4, '#f1eee7']] },
+  // Cervantes, acera sur, paso 13 (altavista, intento 1)
+  { a: [288.3, -1507.7], b: [279.2, -1509.5], fondo: 9, casas: [
+    [9.3, 4, '#f1eee7']] },
+  // Filipinas, acera norte, paso 2 (altavista, intento 1)
+  { a: [-31.8, -1063], b: [-35.8, -1072], fondo: 9, casas: [
+    [9.8, 0, '#f1eee7', { solar: 'tapia' }]] },
+  // Guasia, acera norte, paso 8 (altavista, intento 2)
+  { a: [55.8, -1384.3], b: [46.4, -1386.1], fondo: 9, casas: [
+    [9.6, 4, '#f1eee7', { tienda: true }]] },
+  // Guasia, acera este, paso 15 (altavista, intento 2)
+  { a: [92.3, -1351.1], b: [93.6, -1357.7], fondo: 9, casas: [
+    [3.4, 0, '#f1eee7', { solar: 'abierto' }], [3.3, 4, '#f1eee7']] },
+  // Guigua, acera sur, paso 2 (altavista, intento 1)
+  { a: [-28.6, -1525.3], b: [-26.8, -1534.6], fondo: 9, casas: [
+    [9.4, 6.6, '#f1eee7']] },
+  // Leopoldo Von Buch, acera este, paso 9 (altavista, intento 1)
+  { a: [382.4, -1439], b: [383.9, -1448.9], fondo: 9, casas: [
+    [10, 4, '#f1eee7']] },
+  // Leopoldo Von Buch, acera este, paso 11 (altavista, intento 1)
+  { a: [390.3, -1466.9], b: [391.8, -1476.8], fondo: 9, casas: [
+    [10, 4, '#f1eee7', { tienda: true }]] },
+  // Leopoldo Von Buch, acera oeste, paso 2 (altavista, intento 1)
+  { a: [340.1, -1339.5], b: [332.8, -1340.6], fondo: 9, casas: [
+    [7.3, 0, '#f1eee7', { solar: 'coches' }]] },
+  // Leopoldo Von Buch, acera este, pasos 6-8 (altavista, intento 2)
+  { a: [386.6, -1466.8], b: [393.6, -1465.7], fondo: 9, casas: [
+    [7, 4, '#f1eee7']] },
+  // Mosta, acera sur, paso 14 (altavista, intento 2)
+  { a: [215, -1750.6], b: [206.9, -1752.1], fondo: 9, casas: [
+    [8.3, 9.4, '#f1eee7']] },
+  // Mosta, acera norte, paso 6 (altavista, intento 2)
+  { a: [84.7, -1804.8], b: [90.7, -1803.7], fondo: 9, casas: [
+    [6.1, 4, '#e6d3b8']] },
+  // Mosta, acera norte, paso 8 (altavista, intento 2)
+  { a: [108.2, -1765.3], b: [118, -1763.5], fondo: 9, casas: [
+    [10, 4, '#f1eee7']] },
+  // Nicolas Estevanez, acera norte, paso 1 (altavista, intento 1)
+  { a: [1047.9, -1874.1], b: [1057.3, -1877.4], fondo: 9, casas: [
+    [10, 4, '#f1eee7']] },
+  // Pablo Picasso, acera sur, paso 9 (altavista, intento 1)
+  { a: [145.8, -1132.5], b: [139.1, -1133.3], fondo: 9, casas: [
+    [6.7, 6.6, '#f1eee7']] },
+  // Padre Claret, acera sur, pasos 3-7 (altavista, intento 2)
+  { a: [154.3, -1335.3], b: [153.1, -1327.9], fondo: 9, casas: [
+    [7.4, 4, '#f1eee7']] },
+  // Padre Claret, acera sur, paso 11 (altavista, intento 2)
+  { a: [260.4, -1336.5], b: [251.5, -1337.9], fondo: 9, casas: [
+    [3, 4, '#f1eee7', { tienda: true }], [6, 0, '#f1eee7', { solar: 'coches' }]] },
+  // Padre Claret, acera sur, paso 12 (altavista, intento 2)
+  { a: [257.6, -1321.8], b: [251.9, -1322.7], fondo: 9, casas: [
+    [5.7, 4, '#f1eee7', { tienda: true }]] },
+  // Padre Claret, acera sur, paso 15 (altavista, intento 2)
+  { a: [296, -1328.6], b: [286.2, -1330.3], fondo: 9, casas: [
+    [9.9, 0, '#f1eee7', { solar: 'abierto' }]] },
+  // Padre Claret, acera norte, paso 2 (altavista, intento 2)
+  { a: [147.2, -1367.2], b: [137.4, -1369.5], fondo: 9, casas: [
+    [4, 4, '#dcb98c'], [6, 4, '#f1eee7']] },
+  // Padre Claret, acera norte, pasos 3-5 (altavista, intento 2)
+  { a: [147.7, -1346.7], b: [154.7, -1345.5], fondo: 9, casas: [
+    [3.5, 4, '#f1eee7'], [3.6, 4, '#f1eee7']] },
+  // Padre Claret, acera norte, paso 6 (altavista, intento 2)
+  { a: [192.3, -1357], b: [182.6, -1359.2], fondo: 9, casas: [
+    [5, 6.6, '#efe3c4', { tienda: true }], [5, 6.6, '#f1eee7']] },
+  // Padre Claret, acera norte, pasos 11-12 (altavista, intento 2)
+  { a: [263.1, -1352.6], b: [260.4, -1336.5], fondo: 9, casas: [
+    [5.5, 6.6, '#f1eee7'], [10.9, 4, '#f1eee7']] },
+  // Peña Del Espino, acera este, paso 2 (altavista, intento 2)
+  { a: [307.6, -2040.3], b: [308.9, -2049.1], fondo: 9, casas: [
+    [9, 6.6, '#f1eee7']] },
+  // Peña Del Espino, acera oeste, pasos 8-11 (altavista, intento 1)
+  { a: [263, -1830.3], b: [269.6, -1867], fondo: 9, casas: [
+    [7.46, 6.6, '#f1eee7'], [7.46, 6.6, '#f1eee7'], [7.46, 6.6, '#f1eee7'], [7.46, 6.6, '#f1eee7'], [7.46, 6.6, '#f1eee7']] },
+  // Regulo, acera sur, paso 4 (altavista, intento 1)
+  { a: [204.7, -1884.9], b: [214.6, -1883.2], fondo: 9, casas: [
+    [5, 6.6, '#f1eee7'], [5, 4, '#cfcbc2']] },
+  // Regulo, acera norte, paso 9 (altavista, intento 2)
+  { a: [322.6, -1893.2], b: [332.4, -1891.5], fondo: 9, casas: [
+    [10, 6.6, '#f1eee7']] },
+  // Regulo, acera norte, paso 24 (altavista, intento 1)
+  { a: [429.1, -1851.4], b: [435.1, -1850.4], fondo: 9, casas: [
+    [6.1, 0, '#f1eee7', { solar: 'abierto' }]] },
+  // Regulo, acera sur, paso 10 (altavista, intento 2)
+  { a: [317.2, -1871.2], b: [322.3, -1870.3], fondo: 9, casas: [
+    [5.2, 0, '#f1eee7', { solar: 'murete' }]] },
+  // Regulo, acera sur, pasos 24-25 (altavista, intento 1)
+  { a: [422.3, -1828.8], b: [426.5, -1851.9], fondo: 9, casas: [
+    [8, 6.6, '#f1eee7'], [8, 6.6, '#f1eee7'], [7.5, 4, '#f1eee7']] },
+  // Alfonso XIII, acera oeste, paso 2 (argana_baja, intento 1)
+  { a: [-1528.8, -426.5], b: [-1530.1, -431.3], fondo: 9, casas: [
+    [5, 0, '#f1eee7', { solar: 'tapia' }]] },
+  // Alfonso XIII, acera oeste, paso 4 (argana_baja, intento 1)
+  { a: [-1509.8, -390.1], b: [-1511.1, -395.1], fondo: 9, casas: [
+    [2.5, 4, '#e6d3b8'], [2.6, 4, '#f1eee7']] },
+  // Alfonso XIII, acera oeste, paso 16 (argana_baja, intento 1)
+  { a: [-1462.8, -250.1], b: [-1460.8, -240.6], fondo: 9, casas: [
+    [9.7, 6.6, '#efe3c4']] },
+  // Alfonso XIII, acera oeste, paso 27 (argana_baja, intento 1)
+  { a: [-1408.6, 11.7], b: [-1398.8, 10.2], fondo: 9, casas: [
+    [10, 0, '#f1eee7', { solar: 'murete' }]] },
+  // Alfonso XIII, acera este, paso 13 (argana_baja, intento 1)
+  { a: [-1446.3, -265], b: [-1443.8, -255.3], fondo: 9, casas: [
+    [10, 9.4, '#e6c79c']] },
+  // ===== FOTOS NUEVAS (Version 194): Titerroy entero y lo capturado despues del 29-11-2026 13:20 (fachadasCasaV194.js) =====
+  ...ACERAS_V194,
+  // ===== FOTOS NUEVAS (Version 197): Rambla Medular y El Charco, capturado despues del 30-11-2026 09:40 (fachadasCasaV197.js) =====
+  ...ACERAS_V197,
+  // ===== FOTOS NUEVAS (Version 198): El Charco y Playa Honda, capturado del 30-11-2026 11:42 a 15:32 (fachadasCasaV198.js) =====
+  ...ACERAS_V198,
+  // ===== FOTOS NUEVAS (Version 205): Playa Honda y Altavista, capturado del 30-11-2026 15:32 al 01-12-2026 11:44 (fachadasCasaV205.js) =====
+  ...ACERAS_V205,
+  // ===== FOTOS NUEVAS (Version 206): Altavista, capturado el 01-12-2026 de 11:44 a 14:40 (fachadasCasaV206.js) =====
+  ...ACERAS_V206,
+  // ===== FOTOS NUEVAS (Version 207): Avenida Temisa, de las hojas de la cola de altavista (fachadasCasaV207.js) =====
+  ...ACERAS_V207,
+  // ===== FOTOS NUEVAS (Version 208): el centro de Arrecife, de las capturas de Look Around de centro (fachadasCasaV208.js) =====
+  ...ACERAS_V208,
+  ...ACERAS_V214,
 ];
 
 // (Version 186) naves y bloques que son un solo edificio (Naos, el polígono, Crispín Corujo): se pinta entero, sin
@@ -2569,6 +2770,9 @@ const BLOQUES = [
   [889.8, -271.4, '#f1eee7', 6.6],  // El Lomo: de Agustín de la Hoz Betancort
   [597.0, -235.5, '#f1eee7', 6.6],  // El Lomo: el Claudiano
   [589.5, -255.1, '#f1eee7', 6.6],  // El Lomo: el Claudiano
+  [1622.0, -1229.9, '#ece6d2', 6.6],  // El Lomo: Hermanos Aguilar Sanchez (Version 191)
+  [1575.5, -1294.4, '#eee9d8', 6.6],  // El Lomo: Hermanos Aguilar Sanchez (Version 191)
+  [1624.9, -1383.8, '#f1eee7', 6.5],  // El Lomo: de los Marmoles (Version 191)
 ];
 
 function dentroDe(p, x, z) {
@@ -2635,7 +2839,9 @@ const ROTULOS = [
   ['Inmobiliaria Arrecife', 205.6, -89.5, 0.509, 0.861, 'gen'],  // de Pérez Galdós, paso 11
   ['Movistar', 231.0, -105.3, 0.532, 0.847, 'tech'],  // de Pérez Galdós, paso 14
   ['Galdós Bar', 137.2, -37.8, -0.509, -0.861, 'food'],  // de Pérez Galdós, paso 4
-  ['Siemens Maquinaria', 217.7, -87.0, -0.533, -0.846, 'gen'],  // de Pérez Galdós, paso 12
+  // (Version 199) movido a la fachada donde se ve en la foto: Trinidad de León Perdomo, paso 4, tramo v198_034
+  // (antes en 217.7, -87.0, de Pérez Galdós, paso 12)
+  ['Siemens Maquinaria', 221.9, -114.0, 0.251, 0.968, 'gen'],
   ['Floristería Los Veroles', 235.4, -98.3, -0.532, -0.847, 'retail'],  // de Pérez Galdós, paso 14
   ['Efímera', 269.2, -127.8, -0.802, -0.597, 'retail'],  // de Pérez Galdós, paso 18
   ['Frutería El Lomo', 151.4, -119.4, 0.160, 0.987, 'food'],  // de Cataluña, paso 2
@@ -2680,6 +2886,14 @@ const ROTULOS = [
   ['Decoraciones Sigut', 117.6, -1051.4, -0.373, -0.928, 'retail'],  // De Ángel Ganivet, paso 2
   ['Suelos y Saunas Lanzarote', 369.9, -957.4, 0.988, 0.155, 'retail'],  // de Cádiz, paso 9
   ['Logar', 434.0, -847.3, 0.890, 0.456, 'gen'],  // de Valladolid, paso 7
+  // (Version 191) confirmados por José Manuel el 29-11-2026
+  ['Clean and Detail', 185.91, -1021.01, -0.951, 0.309, 'gen'],  // Blasco Ibáñez, paso 23
+  ['La Despensa', 256.87, -1321.93, 0.139, -0.99, 'super'],  // Padre Claret, paso 12
+  // (Version 210) los que se leen enteros en las fotos del centro (Version 208): José Manuel dijo el 03/12/2026 que se
+  // pusieran todos; si hay que quitar alguno, se quita de rotulosV208.js
+  ...ROTULOS_V208,
+  // (Version 214) los leidos en las fotos de lo que faltaba: José Manuel dijo el 04/12/2026 que se pusieran todos
+  ...ROTULOS_V214,
 ];
 
 const llano = s => String(s == null ? '' : s).normalize('NFD').replace(/[^a-zA-Z0-9]/g, '').toLowerCase();

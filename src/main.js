@@ -16,6 +16,7 @@ import { ParkedCars } from './parked.js';
 // (src/barrios/<barrio>/index.js). Ver BARRIOS.md para el índice.
 import { prepararBarrios, construirBarriosAlPrincipio, construirBarrios, construirBarriosConLocales } from './barrios/index.js';
 import { modelName, prewarmCars, makeCar } from './carModels.js';
+import { calentarVista } from './calentarVista.js';
 import { swingDoor, closeDoorNow, updateDoors, addCockpit, addDoor, showCarCard, blinkTick, blinkPhase } from './carKit.js';
 import { buildWalkIndex, walkRise } from './aceras.js';
 import { Contramano } from './contramano.js';
@@ -253,6 +254,10 @@ async function init() {
     const saved = JSON.parse(store.get('lava.car') || 'null');
     if (saved && modelName(saved.t)) carSel = { t: saved.t, c: saved.c >>> 0 };
   } catch { /* elección guardada rota: se ignora */ }
+  // mientras estamos de pruebas se empieza en el roadster (turbo salto con la J) para ir rápido a los sitios;
+  // poner a false para volver al coche elegido
+  const EMPEZAR_EN_ROADSTER = true;
+  if (EMPEZAR_EN_ROADSTER) carSel = { t: 'roadster', c: 0xf2f2f2 };
   const player = new PlayerCar(scene, spawn.x, spawn.z, spawn.heading, carSel.t, carSel.c);
   // los tejados, para conducir por encima (se sube con el turbo salto del roadster)
   player.roofs = new Roofs(map.buildings);
@@ -891,7 +896,7 @@ async function init() {
     if (!quiet) toast('Ahí tienes ' + G.name);
   };
   for (const type of ['roadster', 'moto', 'quad']) parkVehicle(type, true, true);
-  setTimeout(() => toast(touch ? 'Roadster al lado: súbete y pulsa Salto' : 'Roadster al lado: súbete y pulsa J'), 3900);
+  setTimeout(() => toast(touch ? 'Vas en el roadster: pulsa Salto para volar' : 'Vas en el roadster: pulsa J para volar'), 3900);
   setTimeout(() => toast('También tienes una moto y un quad al lado'), 6000);
   input.on('o', () => parkVehicle('roadster'));
   input.on('b', () => parkVehicle('moto'));
@@ -1215,8 +1220,9 @@ async function init() {
     }
     // faros del jugador
     if (mode === 'car' && headlamps.group.parent !== player.mesh) player.mesh.add(headlamps.group);
-    headlamps.group.visible = mode === 'car';
-    headlamps.set(THREE.MathUtils.smoothstep(night, 0.1, 0.4), mode === 'car' && inp.throttle < 0);
+    // a pie los faros se apagan con la intensidad a 0, sin esconderlos: si cambia el número de luces de la escena,
+    // three.js rehace los shaders de toda la ciudad y al bajar del coche el juego se quedaba helado 6-12 s
+    headlamps.set(mode === 'car' ? THREE.MathUtils.smoothstep(night, 0.1, 0.4) : 0, mode === 'car' && inp.throttle < 0);
 
     // cuestas: todo se dibuja respecto a la altura del terreno bajo el jugador (terrain.js)
     // (dentro de un local, la altura del propio local: con la de la puerta de la calle el suelo de dentro se
@@ -1485,6 +1491,27 @@ async function init() {
         lost.classList.add('on');
       }
       try { postfx.render(); } catch { /* este fotograma se queda sin pintar */ }
+    }
+  }
+  // antes de jugar, la ciudad se prepara mirando a los cuatro lados (calentarVista.js): sin esto, al bajar del
+  // coche o dar la vuelta el juego se quedaba helado varios segundos. En el móvil no: subir la ciudad entera de
+  // golpe puede dejarlo sin memoria
+  if (!autoStart && !touch) {
+    try {
+      $('start-pick').classList.remove('on');
+      $('start-btn').style.display = 'none';
+      $('loader').classList.remove('hidden');
+      setProgress('Preparando la ciudad…', 0);
+      stepFrame(1 / 60);
+      await calentarVista({
+        camera, render: () => postfx.render(), extras: [onFoot.mesh],
+        onProgress: (i, n) => setProgress('Preparando la ciudad…', (100 * i) / n),
+      });
+    } catch (err) {
+      console.error(err);
+    } finally {
+      $('loader').classList.add('hidden');
+      clock.getDelta();
     }
   }
   frame();
