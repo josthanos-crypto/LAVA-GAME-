@@ -3401,3 +3401,4 @@ Version 214 (tanda 5): 423 tramos mas (Titerroy, Altavista y El Lomo; 1073 en to
 Version 214 (tanda final): 776 tramos mas de Centro, El Charco, Valterra, Altavista, Argana Alta y Argana Baja (1849 tramos en total en la Version 214) y 460 rotulos leidos puestos (5/12/2026).
 Version 214 (Playa Honda, tanda 15): 207 tramos de Playa Honda (2056 en total), 503 rotulos; quitado el dibujo a 5 casas que no salian en ninguna foto; 3 rotulos que miraban hacia dentro, girados.
 Version 214 (tandas 16 y 17): 56 tramos mas de Playa Honda y los primeros 47 de Puerto del Carmen (2159 en total), 511 rotulos.
+Version 214 (tandas 18 y 19): 66 tramos de Playa Honda y 59 de Puerto del Carmen (Avenida de las Playas y alrededores; 2284 en total), 568 rotulos.
