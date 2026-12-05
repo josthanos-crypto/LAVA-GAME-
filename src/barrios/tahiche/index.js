@@ -14,6 +14,7 @@ import { prepararCallesOsm } from '../compartido/callesOsm.js';
 import { tuneSueloTahiche, buildSueloTahiche } from '../../tahicheSuelo.js';
 import { buildSitiosTahiche, buildDetalleTahiche } from '../../tahicheSitios.js';
 import { buildFarolasTahiche } from '../../tahicheFarolas.js';
+import { buildServicioTahiche } from '../../tahicheServicio.js';
 
 export const BARRIO = {
   id: 'tahiche',
@@ -63,6 +64,8 @@ export function construir({ scene, map, colliders }) {
   buildSueloTahiche(scene, map);
   // la piscina y los aparcamientos de OpenStreetMap, pintados en el suelo
   buildDetalleTahiche(scene, map);
+  // las entradas y vías de servicio (la del centro penitenciario, las de la Fundación…): franjas de asfalto o de tierra
+  buildServicioTahiche(scene, map);
   // el muro del centro penitenciario, los carteles de los sitios con nombre y el Juguete del Viento
   const sitios = buildSitiosTahiche(scene, map, colliders);
   // las farolas de la LZ-1 y de las carreteras del pueblo, que el reparto general no llega a poner (tahicheFarolas.js)

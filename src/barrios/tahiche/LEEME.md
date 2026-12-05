@@ -52,6 +52,11 @@ por eso aquí es `tahiche`.
   carreteras del pueblo (LZ-10 y LZ-34): 418. El reparto general de `world.js` (900 para todo el mapa) no llegaba. Usan la
   forma y los materiales de las generales (se encienden con ellas) y se añaden a sus focos (`lampPos`). Una cada 28 m; en
   las calzadas de un sentido, siempre por fuera. OpenStreetMap no dice si la carretera de verdad está iluminada.
+- `../../tahicheServicio.js`: las **entradas y vías de servicio** (`servicio` de `tahiche.json`: 43, 3,4 km): la entrada del
+  centro penitenciario, las de la Fundación, accesos a aparcamientos y dos trozos con nombre de calle. Franjas de
+  asfalto (o de tierra) sin tráfico, aceras ni choque, cortadas en el borde de la calzada de las calles. El conversor
+  solo mete las seguras (dentro de un sitio con nombre, con dato del firme, con nombre o de hasta 150 m saliendo de una
+  calle); las largas del campo sin dato del firme se quedan fuera.
 - Las calles se **parten en los cruces** (el tráfico del juego solo enlaza las calles por sus puntas): así los coches
   entran y salen de las rotondas y doblan en las esquinas. Las calzadas de la LZ-1 solo se parten en las rotondas.
 - Las guaguas que pasan son las interurbanas blancas (`traffic.js`); el tráfico es el de siempre.
@@ -84,6 +89,7 @@ Fotos y comprobaciones: `pruebas/tahiche.js`.
   cae casi entero dentro de la calzada del juego, que va de 13 m de ancho como en el este y en la circunvalación (la de
   verdad tiene unos 8): para pintarlo hay que estrechar antes las calzadas. Los paseos de verdad son pocos (180 m); el
   resto son senderos de tierra del malpaís (5 km).
-- Vías de servicio, caminos de tierra y entradas (highway = service y track): bajadas en `../data/tahiche_osm/paseos.json`,
-  sin meter. Entre otras, la entrada al centro penitenciario y la de la Fundación.
+- Vías de servicio: metidas 43 (ver arriba). Faltan las 21 largas del campo sin dato del firme y los caminos de tierra
+  (highway = track, 129 en la zona), bajados en `../data/tahiche_osm/paseos.json`. Las entradas no tienen puerta, garita
+  ni barrera.
 - En el móvil y la fluidez: sin probar.

@@ -34,7 +34,7 @@ export function unirTahiche(map, t) {
   map.meta.signs = map.signs.length;
   map.tahiche = { antes, bounds: { ...o }, sentidos: t.sentidos || null, puentes: t.puentes || [],
     piscinas: t.piscinas || [], aparcamientos: t.aparcamientos || [], taxis: t.taxis || [],
-    sitios: t.sitios || [], arte: t.arte || [], paseos: t.paseos || [] };
+    sitios: t.sitios || [], arte: t.arte || [], paseos: t.paseos || [], servicio: t.servicio || [] };
   return true;
 }
 

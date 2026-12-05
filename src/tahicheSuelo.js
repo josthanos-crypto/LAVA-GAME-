@@ -39,6 +39,13 @@ export function tuneSueloTahiche(map) {
     }
   }
   for (const b of map.buildings) if (b.tahiche) marca(b.p[0][0], b.p[0][1]);
+  // y las entradas y vías de servicio (tahicheServicio.js), que también van pintadas sobre el suelo
+  for (const v of map.tahiche?.servicio || []) {
+    for (let i = 0; i < v.p.length - 1; i++) {
+      const [ax, az] = v.p[i], [bx, bz] = v.p[i + 1], n = Math.max(1, Math.ceil(Math.hypot(bx - ax, bz - az) / 50));
+      for (let k = 0; k <= n; k++) marca(ax + (bx - ax) * k / n, az + (bz - az) * k / n);
+    }
+  }
   // Entre x = 1700 y x = 1900 el suelo es del este (costaTeguiseSuelo.js), que solo pone finas las losas donde hay
   // calles o casas suyas: el centro penitenciario caía en una losa gruesa (de 50 m, que además se hunde en las lomas) y
   // sus casas y su aparcamiento quedaban volando. Se le apuntan como finas las losas donde hay algo de Tahíche, y las

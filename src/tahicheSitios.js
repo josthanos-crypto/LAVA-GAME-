@@ -234,11 +234,12 @@ export function buildSitiosTahiche(scene, map, colliders) {
   const calles = map.roads.filter(r => !r.ped && !r.dirt && r.p?.length > 1 && (r.tahiche || r.este));
   const cuenta = { muros: 0, tramos: 0, carteles: [], donde: [], juguete: 0 };
 
-  // los muros de los dos recintos penitenciarios
+  // los muros de los dos recintos penitenciarios (con hueco también donde entra una vía de servicio: la puerta)
+  const conEntradas = [...calles, ...(T.servicio || []).map(v => ({ p: v.p, w: v.w || 4.5 }))];
   const geoms = [];
   for (const s of T.sitios) {
     if (s.k !== 'prison') continue;
-    const n = muroRecinto(s.p, calles, colliders, geoms);
+    const n = muroRecinto(s.p, conEntradas, colliders, geoms);
     if (n) { cuenta.muros++; cuenta.tramos += n; }
   }
   if (geoms.length) {

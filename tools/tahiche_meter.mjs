@@ -677,6 +677,46 @@ for (const el of lista('paseos')) {
   paseos.push({ k: t.highway === 'cycleway' ? 'bici' : 'pie', n: t.name || '', p: p.map(q => [r1(q[0]), r1(q[1])]) });
 }
 
+// ---------- entradas y vías de servicio (highway = service): las pinta el barrio (src/tahicheServicio.js) ----------
+// Las entradas del centro penitenciario y de la Fundación César Manrique, los accesos a aparcamientos y naves y alguna
+// calle corta que OpenStreetMap trae como vía de servicio. No son calles del juego (no llevan tráfico, aceras ni pasos):
+// van aparte, en `servicio`, y el barrio las pinta como una franja de asfalto o de tierra. Solo entran las seguras:
+// las de dentro de un sitio con nombre (el centro penitenciario, la Fundación), las que traen de qué es el firme, las
+// que tienen nombre de calle y las cortas (hasta 150 m) que salen de una calle del juego. Las largas del campo sin dato
+// del firme (no se sabe si son de asfalto o de tierra) se quedan fuera, con los caminos de tierra.
+const servicio = [];
+const cuentaServicio = { vias: 0, sueltas: 0, metros: 0 };
+{
+  const TIERRA = /^(unpaved|dirt|earth|ground|gravel|fine_gravel|compacted|sand)$/;
+  const cand = [];
+  const vistas = new Set();
+  for (const el of lista('paseos')) {
+    const t = el.tags || {};
+    if (el.type !== 'way' || vistas.has(el.id) || t.highway !== 'service' || (t.tunnel && t.tunnel !== 'no') || (t.bridge && t.bridge !== 'no')) continue;
+    vistas.add(el.id);
+    const p = geo(el);
+    if (p.length < 2 || largo(p) < 6 || p.some(q => !dentro(q))) continue;
+    cand.push({ el, t, p, vale: false });
+  }
+  const tocaCalle = (q) => { const c = calleCerca(q[0], q[1], 30); return !!c && c.d < c.r.w / 2 + 3; };
+  const enSitio = (p) => sitios.some(s => p.some(q => enPoligono(s.p, q[0], q[1])));
+  for (const c of cand) {
+    const sale = tocaCalle(c.p[0]) || tocaCalle(c.p.at(-1));
+    c.vale = enSitio(c.p) || (sale && (!!c.t.surface || !!c.t.name || largo(c.p) <= 150));
+  }
+  for (const c of cand) {
+    if (!c.vale) { cuentaServicio.sueltas++; continue; }
+    const t = c.t, w = t.service === 'driveway' ? 3.5 : t.service === 'parking_aisle' ? 5 : 4.5;
+    const s = { w, p: c.p.map(q => [r1(q[0]), r1(q[1])]) };
+    if (t.name) s.n = t.name;
+    if (TIERRA.test(t.surface || '')) s.tierra = 1;
+    if (t.access === 'private' || t.access === 'no') s.priv = 1;
+    servicio.push(s);
+    cuentaServicio.vias++;
+    cuentaServicio.metros += largo(c.p);
+  }
+}
+
 // ---------- límites y salida ----------
 const todos = [...roads.flatMap(r => r.p), ...buildings.flatMap(b => b.p)];
 const bounds = {
@@ -688,7 +728,7 @@ const out = {
     zona: 'La subida de Arrecife a Tahíche (LZ-1) y el pueblo de Tahíche', fuente: 'OpenStreetMap (ODbL)',
     fecha: new Date().toISOString().slice(0, 10), bounds, roads: roads.length, buildings: buildings.length, signs: signs.length,
   },
-  roads, buildings, signs, fuel, areas, trees, roundabouts, piscinas, aparcamientos, puentes, taxis, sitios, arte, paseos,
+  roads, buildings, signs, fuel, areas, trees, roundabouts, piscinas, aparcamientos, puentes, taxis, sitios, arte, paseos, servicio,
   sentidos: { one, two, cross, luz, stop, ceda, paradas },
 };
 writeFileSync(SALIDA, JSON.stringify(out));
@@ -700,6 +740,7 @@ console.log('vías de OpenStreetMap', cuenta.vias, '· trozos al partirlas en lo
   '· fuera de la zona', cuenta.fuera, '· cortadas en el borde', cuenta.cortadas, '· casas que ya estaban', casasRepetidas);
 console.log('sentido único', one.length, '· doble', two.length, '· pasos', cross.length, '· semáforos', luz.length, '· STOP', stop.length, '· ceda', ceda.length, '· paradas', paradas.length, '· taxis', taxis.length);
 console.log('sin acera', roads.filter(r => r.sa).length, '· autovía (trunk de un sentido)', roads.filter(r => /^trunk|^motorway/.test(r.hw) && r.ow1).length, '· arcos de rotonda', roads.filter(r => r.rb).length);
+console.log('vías de servicio', cuentaServicio.vias, '(' + Math.round(cuentaServicio.metros) + ' m) · largas sin dato del firme o sueltas, fuera', cuentaServicio.sueltas);
 console.log('gasolineras:', fuel.map(f => `${f.brand} ${f.x},${f.z} a=${f.a}`).join(' | '));
 console.log('rótulos:', signs.map(s => s.name).join(' | '));
 console.log('sitios:', sitios.map(s => `${s.n} [${s.k}] ${s.a} m2, ${s.edificios} edif.${s.rotulo ? ' (rótulo)' : ''}`).join(' | '));
