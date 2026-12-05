@@ -3406,3 +3406,4 @@ Version 214 (tandas 20 y 21): 42 tramos de Playa Honda y 28 de Puerto del Carmen
 Version 214 (tandas 22 y 23): 5 tramos de Playa Honda y 19 de Puerto del Carmen.
 Version 214 (tandas 24 y 25): 268 tramos mas de Playa Honda y 481 de Puerto del Carmen (con las fotos sacadas antes del corte de las 12:42).
 Version 214 (rotulos): los rotulos se reparten en varias texturas de 4096 como mucho (antes una de 2048x25344 que la grafica encogia y salian borrosos; en el movil, una de 4096 con casillas de 256x36). Y salen 30 cm de la pared: ya no los tapa la fachada dibujada.
+Version 214 (tandas 26 y 27): 118 tramos mas de Playa Honda (centro comercial incluido) y 132 de Puerto del Carmen.
