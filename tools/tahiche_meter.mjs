@@ -427,6 +427,48 @@ for (const el of lista('edificios_rel')) {
   }
 }
 
+// ---------- alturas de verdad: las plantas del Catastro (tools/tahiche_plantas.py), como src/plantas.js ----------
+// Cada edificio coge las partes del Catastro cuyo centro cae dentro de su contorno y se queda con las plantas del
+// cuerpo principal: la más alta que ocupe al menos un cuarto de la superficie. Altura = plantas x 3 m + 0,4 de peto.
+// (El juego ya hace esto al cargar con public/map/plantas.json, pero ese archivo solo cubre Arrecife: aquí la altura
+// va puesta en tahiche.json.) Fuente: Dirección General del Catastro.
+const plantas = { conDato: 0, cambiados: 0, sinDato: 0, porPlantas: {} };
+if (existsSync(new URL('../data/tahiche_plantas.json', AQUI))) {
+  const partes = lee('../data/tahiche_plantas.json').partes || [];
+  const CP = 32, rejilla = new Map();
+  for (const q of partes) {
+    const k = Math.floor(q[0] / CP) + ',' + Math.floor(q[1] / CP);
+    if (!rejilla.has(k)) rejilla.set(k, []);
+    rejilla.get(k).push(q);
+  }
+  for (const b of buildings) {
+    const xs = b.p.map(q => q[0]), zs = b.p.map(q => q[1]);
+    const x0 = Math.min(...xs), x1 = Math.max(...xs), z0 = Math.min(...zs), z1 = Math.max(...zs);
+    const porPl = new Map();
+    let total = 0;
+    for (let cx = Math.floor(x0 / CP); cx <= Math.floor(x1 / CP); cx++) for (let cz = Math.floor(z0 / CP); cz <= Math.floor(z1 / CP); cz++) {
+      for (const [x, z, pl, m2] of rejilla.get(cx + ',' + cz) || []) {
+        if (x < x0 || x > x1 || z < z0 || z > z1 || !enPoligono(b.p, x, z)) continue;
+        porPl.set(pl, (porPl.get(pl) || 0) + m2);
+        total += m2;
+      }
+    }
+    const arriba = [...porPl].filter(([pl]) => pl > 0);
+    if (!total || !arriba.length) { plantas.sinDato++; continue; }
+    arriba.sort((u, v) => v[0] - u[0]);
+    const principal = (arriba.find(([, m2]) => m2 >= total * 0.25) || arriba.sort((u, v) => v[1] - u[1])[0])[0];
+    const h = Math.round((principal * 3 + 0.4) * 10) / 10;
+    plantas.conDato++;
+    plantas.porPlantas[principal] = (plantas.porPlantas[principal] || 0) + 1;
+    if (Math.abs(h - b.h) > 0.5) plantas.cambiados++;
+    b.hOsm = b.h;
+    b.h = h;
+    b.pl = principal;
+    b.cat = 1;   // altura del Catastro
+  }
+  console.log('alturas del Catastro:', partes.length, 'partes ·', plantas.conDato, 'edificios con dato (', plantas.cambiados, 'cambian) ·', plantas.sinDato, 'sin dato · por plantas', JSON.stringify(plantas.porPlantas));
+} else console.log('alturas del Catastro: falta ../data/tahiche_plantas.json (python tools/tahiche_plantas.py); se quedan las estimadas');
+
 // ---------- rótulos de los negocios con nombre: pegados a la pared más cercana ----------
 const CAT = (t) => {
   const v = t.shop || t.amenity || t.tourism || t.office || t.craft || t.leisure || '';

@@ -19,6 +19,7 @@ sitios y el Juguete del Viento.
 | Calles, edificios, rótulos, gasolineras, rotondas, canchas, aparcamientos, sentidos, pasos, señales y paradas | `public/map/tahiche.json` (las piezas llevan `tahiche`) | `python tools/tahiche_bajar.py` (baja OpenStreetMap a `../data/tahiche_osm/`, una consulta por archivo) y `node tools/tahiche_meter.mjs` |
 | Relieve (MDT05 del IGN, CC BY 4.0) | `public/map/terreno-tahiche.json` | `python tools/tahiche_relieve.py` |
 | Color del suelo (PNOA del IGN, CC BY 4.0, 4 m por punto) | `public/tahiche/suelo.jpg` y `suelo-m.jpg` | `python tools/tahiche_foto.py` |
+| Alturas de los edificios (plantas del Catastro, INSPIRE) | dentro de `tahiche.json` (`h`, `pl`, `cat`) | `python tools/tahiche_plantas.py` (baja a `../data/tahiche_catastro/`) y otra vez `node tools/tahiche_meter.mjs` |
 
 Ni `arrecife.json` ni `costa-teguise.json` ni sus relieves se tocan: el juego junta lo nuevo al cargar
 (`src/mapaTahiche.js` y `relieveTahiche` de `src/terrain.js`). Va **encima del este**: si falta el archivo del este, esta
@@ -72,8 +73,10 @@ Fotos y comprobaciones: `pruebas/tahiche.js`.
   mapa (el Monumento al Campesino está en Mozaga) y no se ha rotulado.
 - Cruces a distinto nivel: OpenStreetMap no marca ninguno en esta zona (la LZ-1 cruza todo con rotondas). El túnel de la
   LZ-1 bajo la circunvalación ya estaba (trinchera.js).
-- Alturas de los edificios: las de OpenStreetMap o una estimación por tipo.
-- Paseos y carril bici: bajados y guardados en `paseos` de `tahiche.json`; sin pintar.
+- Paseos y carril bici: bajados y guardados en `paseos` de `tahiche.json`; sin pintar. El carril bici de la LZ-1 (2,6 km)
+  cae casi entero dentro de la calzada del juego, que va de 13 m de ancho como en el este y en la circunvalación (la de
+  verdad tiene unos 8): para pintarlo hay que estrechar antes las calzadas. Los paseos de verdad son pocos (180 m); el
+  resto son senderos de tierra del malpaís (5 km).
 - Vías de servicio, caminos de tierra y entradas (highway = service y track): bajadas en `../data/tahiche_osm/paseos.json`,
   sin meter. Entre otras, la entrada al centro penitenciario y la de la Fundación.
 - En el móvil y la fluidez: sin probar.
