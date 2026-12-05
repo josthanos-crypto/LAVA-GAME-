@@ -81,6 +81,7 @@ export default [
   ['TAPICERIA NANO', -287.4, 177.2, 0.957, -0.29, 'retail'],  // Calle Coronel Bens, paso 620, tramo v214_0237
   ['Cafetería COSTA RICA', -158.5, -355.9, 0.845, 0.535, 'food'],  // Calle Costa Rica, paso 1890, tramo v214_1441
   ['Talleres Prado', -1815.2, -1414.4, 0.727, 0.687, 'gen'],  // Calle Crispin Corujo, paso 5862, tramo v214_1864
+  ['NAKAI', -4129.3, 1334.5, -0.996, 0.089, 'gen'],  // Calle Cruceta, paso 7935, tramo v214_2242
   ['CENTRO DE ESTÉTICA Raquel Miranda', -87.3, -182.8, 0.781, 0.625, 'gen'],  // Calle Doctor Gomez Ulla, paso 912, tramo v214_1137
   ['Gobierno de Canarias', -97.6, -170.5, 0.761, 0.648, 'gen'],  // Calle Doctor Gomez Ulla, paso 913, tramo v214_1139
   ['LA IGLESIA DE JESUCRISTO DE LOS SANTOS DE LOS ULTIMOS DIAS', 20.5, -279.7, 0.555, -0.832, 'gen'],  // Calle Doctor Gómez Ulla, paso 329, tramo v214_0123
@@ -281,6 +282,7 @@ export default [
   ['Desirée de León', -4597.3, 928.0, 1.0, -0.016, 'gen'],  // Calle Mastil, paso 6429, tramo v214_2100
   ['Focan', -4595.1, 1220.3, 0.999, -0.05, 'gen'],  // Calle Mastil, paso 6436, tramo v214_2105
   ['Guacimeta Pizza', -4571.3, 1219.6, -1.0, 0.014, 'food'],  // Calle Mastil, paso 6436, tramo v214_2106
+  ['Salón de Juego', -4600.4, 964.3, 1.0, -0.015, 'gen'],  // Calle Mastil, paso 6452, tramo v214_2204
   ['ATR-LANZAROTE', 602.1, -10.2, -0.766, -0.643, 'gen'],  // Calle Mesana, paso 1471, tramo v214_1274
   ['MESANA', -4320.2, 1372.4, -0.015, -1.0, 'gen'],  // Calle Mesana, paso 1493, tramo v214_1293
   ['MovilKing', -729.7, -59.0, -0.887, 0.463, 'tech'],  // Calle Mexico, paso 2331, tramo v214_0404
@@ -371,6 +373,7 @@ export default [
   ['Farmacia Playa Honda', -4019.8, 1022.1, -0.139, -0.99, 'pharma'],  // Calle San Borondon, paso 6333, tramo v214_2037
   ['Wambo', -3842.3, 980.1, 0.148, 0.989, 'gen'],  // Calle San Borondon, paso 6342, tramo v214_2045
   ['PALACIO DE DEPORTES ARRECIFE', -2021.8, -1689.1, 0.413, 0.911, 'gen'],  // Calle Seguidilla, paso 5311, tramo v214_1696
+  ['TAMARINDOS', -11601.4, 4150.3, 0.994, -0.107, 'gen'],  // Calle Taburiente, paso 9614, tramo v214_2268
   ['Clinica W', -4129.8, 1046.9, -1.0, -0.024, 'pharma'],  // Calle Tajamar, paso 7996, tramo v214_2115
   ['Peluquería Canina ¡Qué Pelos!', -2190.3, -1759.5, -0.375, -0.927, 'gen'],  // Calle Tajaraste, paso 5215, tramo v214_1669
   ['ELECOTEL', -2179.8, -1763.8, -0.375, -0.927, 'gen'],  // Calle Tajaraste, paso 5216, tramo v214_1669
@@ -499,6 +502,11 @@ export default [
   ['DON RAFA ASADERO', -3704.5, 612.7, -0.083, -0.997, 'food'],  // sin nombre 2416, paso 8252, tramo v214_2198
   ['MECANICA', 632.9, -2606.3, -0.989, -0.146, 'gen'],  // sin nombre 2522, paso 3942, tramo v214_0697
   ['Talleres Alfeni S.L.', 634.4, -2616.4, -0.989, -0.146, 'gen'],  // sin nombre 2522, paso 3943, tramo v214_0697
+  ['Duty Free Shop', -11408.5, 4446.5, -0.268, 0.963, 'gen'],  // sin nombre 3268, paso 12199, tramo v214_2287
+  ['Serv·u', -11121.8, 3835.6, -0.99, 0.141, 'gen'],  // sin nombre 3313, paso 12226, tramo v214_2297
+  ['MUSEO AERONAUTICO', -5848.8, 714.1, -0.603, -0.798, 'gen'],  // sin nombre 3346, paso 12236, tramo v214_2303
+  ['WOK', -9157.1, 4694.2, 0.984, -0.176, 'gen'],  // sin nombre 3401, paso 12246, tramo v214_2304
+  ['SPAR', -9155.8, 4701.5, 0.984, -0.176, 'super'],  // sin nombre 3401, paso 12247, tramo v214_2304
   ['DISA', -2475.8, 462.5, 0.066, 0.998, 'gen'],  // sin nombre 453, paso 8140, tramo v214_2170
   ['elecmor', -2423.5, -1802.5, 0.945, -0.328, 'gen'],  // sin nombre 499, paso 5679, tramo v214_1821
   ['www.orlandorc.com', 1294.8, -1858.7, 0.329, -0.944, 'gen'],  // sin nombre 646, paso 4675, tramo v214_1104
