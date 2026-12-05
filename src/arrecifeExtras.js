@@ -49,6 +49,8 @@ const PUNTOS = [
 const CAJAS = [
   ['Argana Alta', -2617, -1003, -2434, -840],
   ['Maneje', -2200, 472, -3400, -1035],
+  // (Version 215) la urbanización de la izquierda de las gasolineras de Tahíche, subiendo (tools/cercado_nuevo.mjs)
+  ['Cercado Nuevo', 100, 560, -3440, -2660],
   ['Titerroy', -1232, -25, -1382, -364],
   ['Altavista', -238, 498, -2080, -495],
   ['Valterra', 100, 1700, -1050, 38],

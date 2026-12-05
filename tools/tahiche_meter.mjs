@@ -5,6 +5,7 @@
 // No toca public/map/arrecife.json ni costa-teguise.json: el juego junta los tres al cargar (src/mapaTahiche.js).
 // Uso (desde la carpeta del juego):  node tools/tahiche_meter.mjs
 import { readFileSync, writeFileSync, existsSync } from 'fs';
+import { meterCercado } from './cercado_nuevo.mjs';
 
 const AQUI = new URL('..', import.meta.url);
 const lee = (ruta) => JSON.parse(readFileSync(new URL(ruta, AQUI), 'utf8'));
@@ -468,6 +469,13 @@ if (existsSync(new URL('../data/tahiche_plantas.json', AQUI))) {
   }
   console.log('alturas del Catastro:', partes.length, 'partes ·', plantas.conDato, 'edificios con dato (', plantas.cambiados, 'cambian) ·', plantas.sinDato, 'sin dato · por plantas', JSON.stringify(plantas.porPlantas));
 } else console.log('alturas del Catastro: falta ../data/tahiche_plantas.json (python tools/tahiche_plantas.py); se quedan las estimadas');
+
+// ---------- Cercado Nuevo (tools/cercado_nuevo.mjs): las calles de OpenStreetMap y las casas del Catastro que faltaban
+// en la urbanización al oeste de la LZ-1, a la altura de las gasolineras (al sur del corte de z = -3003) ----------
+const cercado = meterCercado({ vias, trozosDeVia, roads, buildings, callesViejas, casasViejas, aqui: AQUI, ANCHO, one, two });
+console.log('Cercado Nuevo:', cercado.calles, 'calles (' + Math.round(cercado.metros) + ' m:', [...cercado.nombres].join(', ') + ') ·',
+  cercado.casas, 'casas del Catastro (por plantas', JSON.stringify(cercado.porPlantas) + ') ·', cercado.yaEstaban, 'que ya estaban ·',
+  cercado.sinPlantas, 'sin planta sobre rasante');
 
 // ---------- rótulos de los negocios con nombre: pegados a la pared más cercana ----------
 const CAT = (t) => {

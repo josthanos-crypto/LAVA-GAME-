@@ -20,6 +20,7 @@ sitios y el Juguete del Viento.
 | Relieve (MDT05 del IGN, CC BY 4.0) | `public/map/terreno-tahiche.json` | `python tools/tahiche_relieve.py` |
 | Color del suelo (PNOA del IGN, CC BY 4.0, 4 m por punto) | `public/tahiche/suelo.jpg` y `suelo-m.jpg` | `python tools/tahiche_foto.py` |
 | Alturas de los edificios (plantas del Catastro, INSPIRE) | dentro de `tahiche.json` (`h`, `pl`, `cat`) | `python tools/tahiche_plantas.py` (baja a `../data/tahiche_catastro/`) y otra vez `node tools/tahiche_meter.mjs` |
+| Cercado Nuevo: calles que faltaban (OpenStreetMap) y casas con su contorno y plantas (Catastro, INSPIRE) | dentro de `tahiche.json` (las piezas llevan también `cercado`) | `python tools/cercado_catastro.py` (baja a `../data/cercado_catastro/`) y otra vez `node tools/tahiche_meter.mjs` (llama a `tools/cercado_nuevo.mjs`) |
 
 Ni `arrecife.json` ni `costa-teguise.json` ni sus relieves se tocan: el juego junta lo nuevo al cargar
 (`src/mapaTahiche.js` y `relieveTahiche` de `src/terrain.js`). Va **encima del este**: si falta el archivo del este, esta
@@ -63,18 +64,52 @@ por eso aquí es `tahiche`.
 - Empalmes: por el sur, las dos calzadas de la LZ-1 y sus vías de servicio acaban justo en la punta de las de siempre
   (z = −3003); por el este, las cuatro calles que cruzan x = 1900 acaban en la punta de las del este.
 
+## Cercado Nuevo (05/12/2026)
+
+Lo que José Manuel llama **Cercado Nuevo**: «subiendo desde Arrecife a Tahíche, las casas que están a la izquierda de la
+gasolinera». Es la urbanización de casas al oeste de la LZ-1 a la altura de las dos gasolineras Moeve del km 2, en el
+término de **Teguise** (código postal 35507, Tahíche, según las direcciones del Catastro), aunque esté pegada a Arrecife.
+Sus calles llevan nombres de escritores y pintores: Garcilaso de la Vega, Emiliano Zapata, Horacio Quiroga, Pedro de
+Cornelius, Cardenal Cisneros, Ángel de Estrada, Miguel Caminos y, ya arriba, Dante, Caravaggio, Velázquez… Va de la
+calle Dante (z ≈ −3440) a la punta de abajo de Garcilaso de la Vega (z ≈ −2660), entre el malpaís del oeste (x ≈ 130)
+y la LZ-1; la caja del juego es `CERCADO_NUEVO` de `tools/cercado_nuevo.mjs`.
+
+- **El nombre**: no sale en ninguna fuente para este barrio. Ni OpenStreetMap ni el Catastro le ponen nombre; las paradas
+  de guagua de la LZ-1 de al lado se llaman «El Jamonal (Tahiche)» y «Tahiche Bajo». El callejero oficial (CartoCiudad,
+  IGN) sí tiene una vía «CERCADO NUEVO» de Tahíche, pero es un trozo de 100 m que cae encima de la Calle Mario Andrade,
+  en Tahíche (x −18…79, z ≈ −4475), 1,7 km más arriba: seguramente el nombre antiguo de esa calle. En el juego se pone
+  el nombre que dice José.
+- **Qué faltaba**: la mitad de abajo cae al sur del corte de z = −3003, donde manda el mapa del norte de Arrecife
+  (`public/extras/arrecife-norte-datos.js`), que solo traía las dos calles largas, dos transversales y las casas de la
+  punta de abajo. El conversor de Tahíche no cogía nada por debajo del corte.
+- **Qué se ha metido** (`tools/cercado_nuevo.mjs`, lo llama `tools/tahiche_meter.mjs`; va en `tahiche.json` con
+  `tahiche: 1` y `cercado: 1`, así el barrio lo trata como suyo: aceras, casas blancas, suelo fino, tráfico):
+  - 4 trozos de calle de OpenStreetMap (295 m): Pedro de Cornelius entre Emiliano Zapata y Garcilaso de la Vega y su cabo
+    del oeste, Horacio Quiroga (de un sentido, como en OpenStreetMap) y Cardenal Cisneros. Lo que pisa una calle que ya
+    está no entra; cada trozo acaba en el punto de la esquina.
+  - 64 casas del **Catastro** (servicios INSPIRE: contorno del edificio y plantas de sus partes; `tools/cercado_catastro.py`
+    las baja a `../data/cercado_catastro.json`): 52 de una planta y 12 de dos. Altura como en el resto de Tahíche (la
+    planta del cuerpo principal × 3 m + 0,4). Solo las que no estaban: 134 del Catastro ya estaban (de OpenStreetMap o
+    del norte de Arrecife) y no se repiten.
+  - El nombre de zona «Cercado Nuevo» (el aviso que sale al entrar: `CAJAS` de `src/arrecifeExtras.js`; antes ahí salía
+    «Maneje») y el sitio para empezar `?start=cercadonuevo` (en Garcilaso de la Vega, en medio del barrio).
+- **Suelo**: ya tenía la ortofoto PNOA: por arriba de z = −2790 la de Tahíche (`tahicheSuelo.js`) y por abajo la de la
+  franja del norte (`norteFoto.js`). Las losas de Tahíche se ponen finas solas donde hay casas o calles nuevas.
+- **Pendiente**: las calles nuevas tocan las de siempre a mitad de tramo (el mapa del norte no las parte en las
+  esquinas y no se toca): se ven unidas, pero el tráfico no dobla de unas a otras. Las casas son bloques blancos sin
+  fachada dibujada.
+
 ## Probar
 
 `?start=tahiche` («Tahíche» en la pantalla de inicio): el coche sale en la calle de la plaza, junto al Teleclub.
 `?start=fundacion` («Fundación César Manrique»): junto a la rotonda del Juguete del Viento.
 `?start=gasolineras` («Gasolineras de Tahíche»): en la vía de servicio de las Moeve.
+`?start=cercadonuevo` («Cercado Nuevo»): en la calle Garcilaso de la Vega, en medio de la urbanización.
 Fotos y comprobaciones: `pruebas/tahiche.js`.
 
 ## Pendiente (apuntado para José Manuel)
 
-- «Todo cercado nuevo»: no se sabe qué es. En OpenStreetMap, por la zona, solo sale «Cercado Carnero» (un paraje, x 2563 ·
-  z −2464, junto a la Avenida Las Palmeras, camino de Costa Teguise) y una «Calle El Cercado» muy lejos (x −6503). No se
-  ha hecho nada con eso.
+- «Todo cercado nuevo»: HECHO el 05/12/2026 (ver «Cercado Nuevo» arriba), con la duda del nombre oficial.
 - Fachadas dibujadas: faltan las capturas de Look Around (hoy las casas son bloques blancos genéricos).
 - La Fundación César Manrique: solo están sus edificios como bloques blancos y el cartel. La casa de verdad (las burbujas
   volcánicas, el mural, el jardín) hay que hacerla a mano con fotos.
