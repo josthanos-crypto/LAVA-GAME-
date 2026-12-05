@@ -153,6 +153,8 @@ export default [
   ['LAS ORQUIDEAS', -10933.6, 4288.3, -0.967, -0.254, 'gen'],  // Calle Barqueta, paso 9749, tramo v214_2523
   ['APARTAMENTOS SAN FERMIN', -9324.2, 4320.9, -0.405, -0.914, 'gen'],  // Calle Belgica, paso 9912, tramo v214_3002
   ['HYDE PARK', -9331.0, 4185.4, -0.971, 0.238, 'gen'],  // Calle Belgica, paso 9922, tramo v214_3014
+  ['Poolside Bar & Surf Café', -10814.6, 4528.8, -0.012, -1.0, 'food'],  // Calle Bernegal, paso 10374, tramo v214_3894
+  ['Apartamentos Jable Bermudas', -10827.8, 4528.9, -0.012, -1.0, 'gen'],  // Calle Bernegal, paso 10375, tramo v214_3894
   ['ISM Taller Lanzarote', 947.8, -1622.3, -0.163, 0.987, 'gen'],  // Calle Bilbao, paso 3232, tramo v214_0764
   ['Repartidores de Canarias, Soc. Coop.', 887.5, -1631.4, -0.167, 0.986, 'gen'],  // Calle Bilbao, paso 3237, tramo v214_0767
   ['Select', -719.8, -298.0, -1.0, 0.0, 'super'],  // Calle Blas Cabrera Topham, paso 2345, tramo v214_0413
@@ -480,6 +482,7 @@ export default [
   ['Villa Mirafondo', -9351.3, 4430.6, -0.944, 0.329, 'gen'],  // Calle Mirafondo, paso 10116, tramo v214_3125
   ['San Ginés', 40.7, -37.3, 0.941, -0.337, 'gen'],  // Calle Molino, paso 1037, tramo v214_1179
   ['LAS VILLAS', -9060.5, 4226.7, 0.85, -0.527, 'gen'],  // Calle Mónaco, paso 10119, tramo v214_3462
+  ['Wonderfull Supermarket', -9473.5, 4508.1, 0.937, -0.35, 'gen'],  // Calle Nasa, paso 11469, tramo v214_3932
   ['RULICAR', 532.8, -1792.0, -0.167, 0.986, 'gen'],  // Calle Nestor de la Torre, paso 3255, tramo v214_0773
   ['Fábrica y Exposición', 583.5, -1783.4, -0.167, 0.986, 'gen'],  // Calle Nestor de la Torre, paso 3258, tramo v214_0775
   ['macassar', 631.1, -1775.8, -0.164, 0.986, 'gen'],  // Calle Nestor de la Torre, paso 3261, tramo v214_0776
@@ -513,6 +516,7 @@ export default [
   ['WWW.TEE-FACTORY.ES', -491.7, 63.4, 0.903, -0.429, 'tech'],  // Calle Paraguay, paso 752, tramo v214_0285
   ['ACADEMIA CentroMix', -484.4, 53.6, -0.903, 0.429, 'gen'],  // Calle Paraguay, paso 753, tramo v214_0284
   ['ISFAS', -511.1, -2.7, -0.903, 0.429, 'pharma'],  // Calle Paraguay, paso 758, tramo v214_0284
+  ['Comercial Fuelanza', -4449.6, 503.9, -0.999, -0.036, 'gen'],  // Calle Pared del Canto, paso 7162, tramo v214_3845
   ['HUBARA', -854.4, -78.7, 0.925, -0.379, 'gen'],  // Calle Parranda de los Buches, paso 2605, tramo v214_0523
   ['PIAGGIO', -851.4, -38.2, -0.986, -0.167, 'retail'],  // Calle Parranda de los Buches, paso 2610, tramo v214_0524
   ['Kawasaki', -853.5, -25.7, -0.986, -0.167, 'retail'],  // Calle Parranda de los Buches, paso 2611, tramo v214_0524
@@ -551,6 +555,21 @@ export default [
   ['GRAFICAS ARBELO', -553.9, 71.8, 0.903, -0.43, 'tech'],  // Calle Quevedo, paso 530, tramo v214_0197
   ['G4 gestion 4', -570.1, 38.0, 0.903, -0.43, 'gen'],  // Calle Quevedo, paso 533, tramo v214_0199
   ['FARMACIA', -47.5, 234.9, -0.753, 0.658, 'pharma'],  // Calle Ramón Franco, paso 995, tramo v214_1165
+  ['Jumbo', -11896.0, 4348.6, 0.524, -0.852, 'gen'],  // Calle Reina Sofia, paso 8826, tramo v214_3870
+  ['Jordán Asesores', -11867.2, 4366.3, 0.524, -0.852, 'gen'],  // Calle Reina Sofia, paso 8829, tramo v214_3870
+  ['FARMACIA', -11797.8, 4391.3, -0.259, 0.966, 'pharma'],  // Calle Reina Sofia, paso 8835, tramo v214_3872
+  ['SUNNY SHOP', -11794.0, 4392.3, -0.259, 0.966, 'retail'],  // Calle Reina Sofia, paso 8835, tramo v214_3872
+  ['GRILL & RESTAURANT', -11785.7, 4398.2, -0.639, 0.769, 'food'],  // Calle Reina Sofia, paso 8836, tramo v214_3873
+  ['Lanzarote Palace', -11782.7, 4400.6, -0.639, 0.769, 'gen'],  // Calle Reina Sofia, paso 8836, tramo v214_3873
+  ['COCKTAIL & BAR', -11774.5, 4407.4, -0.639, 0.769, 'food'],  // Calle Reina Sofia, paso 8837, tramo v214_3873
+  ['Brennans', -11754.0, 4431.5, -0.702, 0.712, 'gen'],  // Calle Reina Sofia, paso 8839, tramo v214_3874
+  ['Fox\'s Bar', -11726.0, 4489.6, 0.952, -0.306, 'food'],  // Calle Reina Sofia, paso 8844, tramo v214_3876
+  ['The Hogan Stand', -11719.6, 4509.3, 1.0, -0.006, 'gen'],  // Calle Reina Sofia, paso 8846, tramo v214_3877
+  ['UNIQUE EVENTS', -11719.5, 4523.2, 1.0, -0.006, 'gen'],  // Calle Reina Sofia, paso 8847, tramo v214_3877
+  ['AUL SHILLELAGH', -11719.4, 4543.2, 1.0, -0.006, 'gen'],  // Calle Reina Sofia, paso 8849, tramo v214_3877
+  ['Antonio Restaurante', -12229.0, 4098.7, 0.987, -0.164, 'food'],  // Calle Reina Sofia, paso 8852, tramo v214_3879
+  ['THB Flora', -12135.8, 4188.9, 0.563, -0.826, 'gen'],  // Calle Reina Sofia, paso 8860, tramo v214_3880
+  ['KALMA', -11927.6, 4295.9, -0.728, 0.686, 'gen'],  // Calle Reina Sofia, paso 8877, tramo v214_3884
   ['Decoraciones CRISTINA', -1518.3, -964.7, 0.604, -0.797, 'gen'],  // Calle Rivera, paso 5994, tramo v214_1905
   ['PELUQUERÍA', -9847.3, 4540.3, -0.991, -0.134, 'gen'],  // Calle Rociega, paso 8544, tramo v214_2857
   ['JARDIN DE INFANCIA ALTAVISTA', 120.0, -1339.4, 0.987, 0.161, 'gen'],  // Calle Ruiz de Alarcon, paso 3672, tramo v214_0893

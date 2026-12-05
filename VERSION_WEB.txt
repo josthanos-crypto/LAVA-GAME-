@@ -3410,3 +3410,4 @@ Version 214 (tandas 26 y 27): 118 tramos mas de Playa Honda (centro comercial in
 Version 214 (casas que no salian): las aceras de la V214 llevan ajustar: una casa cuyo sitio pisa otra casa ya puesta (esquinas, versiones anteriores, piezas hechas a mano) se recorta al trozo libre o no se pone, sin dejar hueco en el bloque; no se dibuja una casa con otro edificio pegado delante (interior de manzana); el Ayuntamiento ya no lleva casas dentro. Unas 230 casas mas se levantan; 75 tapadas se quedan sin dibujo.
 Version 214 (tandas 28 y 29): 98 tramos mas de Playa Honda y 125 de Puerto del Carmen.
 Version 214 (tandas 30 y 31): 6 tramos de Playa Honda (concesionarios) y 53 de Puerto del Carmen.
+Version 214 (tandas 32 y 33): 50 tramos mas de Playa Honda y 73 de Puerto del Carmen.
