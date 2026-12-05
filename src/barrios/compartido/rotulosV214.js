@@ -181,6 +181,17 @@ export default [
   ['Lanzafishing', -1452.0, -298.3, -0.246, -0.969, 'gen'],  // Calle Carlos V, paso 2848, tramo v214_0630
   ['Glasurit', -1440.0, -301.4, -0.246, -0.969, 'gen'],  // Calle Carlos V, paso 2849, tramo v214_0630
   ['RENT A BIKE', -11319.3, 4702.8, -0.954, -0.298, 'gen'],  // Calle Cenobio, paso 11542, tramo v214_3713
+  ['CIBER LOCUTORIO AL JAIMA', -9718.5, 4596.8, 0.157, 0.988, 'tech'],  // Calle Chalana, paso 8940, tramo v214_4030
+  ['unide supermercados', -9732.2, 4599.7, 0.161, 0.987, 'super'],  // Calle Chalana, paso 8941, tramo v214_4031
+  ['LUZ DEL MAR', -9739.5, 4612.7, -0.169, -0.986, 'gen'],  // Calle Chalana, paso 8942, tramo v214_4029
+  ['eden', -9776.3, 4599.0, 0.995, -0.1, 'gen'],  // Calle Chalana, paso 8944, tramo v214_4034
+  ['studio FITNESS CENTRE', -9775.9, 4602.9, 0.995, -0.1, 'gen'],  // Calle Chalana, paso 8944, tramo v214_4034
+  ['TRUCO\'S PELUQUEROS', -9750.6, 4618.1, 0.177, 0.984, 'gen'],  // Calle Chalana, paso 8947, tramo v214_4032
+  ['good smoke', -9754.4, 4618.8, 0.177, 0.984, 'gen'],  // Calle Chalana, paso 8948, tramo v214_4032
+  ['THE DIAMOND SHOP', -9758.2, 4619.5, 0.177, 0.984, 'retail'],  // Calle Chalana, paso 8948, tramo v214_4032
+  ['VAPE & CBD SHOP', -9769.3, 4668.7, 0.86, -0.51, 'retail'],  // Calle Chalana, paso 8949, tramo v214_4036
+  ['Sabina', -9767.3, 4672.1, 0.86, -0.51, 'gen'],  // Calle Chalana, paso 8949, tramo v214_4036
+  ['Peñamar', -9606.5, 4573.0, 0.138, 0.99, 'gen'],  // Calle Chalana, paso 8968, tramo v214_4048
   ['Antonio Niz Hernández', 53.0, -1823.7, 0.985, 0.171, 'gen'],  // Calle Chimia, paso 3350, tramo v214_0803
   ['Andrea', -4114.5, 732.6, 0.06, 0.998, 'gen'],  // Calle Chimidas, paso 6663, tramo v214_3294
   ['La Opera', -3388.2, 677.0, 0.117, 0.993, 'gen'],  // Calle Chimidas, paso 6668, tramo v214_3299
@@ -273,6 +284,8 @@ export default [
   ['INTERSPORT', 10.5, 99.5, 0.741, 0.672, 'retail'],  // Calle Francos, paso 678, tramo v214_0254
   ['DULCIPÉ', -48.9, 188.3, 0.692, -0.722, 'food'],  // Calle Francos, paso 683, tramo v214_0257
   ['San Hair', -997.9, 144.7, -0.344, 0.939, 'gen'],  // Calle Fuencaliente, paso 1027, tramo v214_1175
+  ['FARMACIA', -12215.1, 4182.6, 0.971, -0.24, 'pharma'],  // Calle Geiser, paso 10424, tramo v214_4065
+  ['LA BAMBA', -12204.7, 4231.1, 0.954, -0.298, 'gen'],  // Calle Geiser, paso 10428, tramo v214_4069
   ['AROMAS', 274.4, -336.1, 0.086, 0.996, 'gen'],  // Calle Gerona, paso 2085, tramo v214_1509
   ['FREIREMAR, SA', 757.8, -208.2, -0.699, 0.715, 'gen'],  // Calle Gobernador José García Hernández, paso 1785, tramo v214_1398
   ['Bar Casa Juan Antonio', 85.4, -1421.1, 0.983, 0.181, 'food'],  // Calle Granada, paso 3394, tramo v214_1521
@@ -493,6 +506,8 @@ export default [
   ['DORESTE Y HEREDIA ASESORES S.L.', -235.2, -118.3, 0.662, -0.75, 'gen'],  // Calle Nicaragua, paso 742, tramo v214_0280
   ['2030 comunicaciones', -218.0, -102.4, 0.674, -0.739, 'tech'],  // Calle Nicaragua, paso 744, tramo v214_0281
   ['PODODENT', -129.3, -38.8, -0.659, 0.753, 'pharma'],  // Calle Nicaragua, paso 749, tramo v214_0283
+  ['The Grass Corner', -10306.4, 4645.8, -0.837, -0.547, 'gen'],  // Calle Nicaragua, paso 10447, tramo v214_4080
+  ['The Bucket List', -10121.2, 4712.0, 0.36, -0.933, 'gen'],  // Calle Nicaragua, paso 10465, tramo v214_4089
   ['EDIFICIO MEGA 10 NORTE Nº 44', -39.3, -81.2, -0.406, 0.914, 'gen'],  // Calle Norte, paso 1441, tramo v214_1264
   ['ICOT', -129.1, -138.0, 0.735, -0.678, 'gen'],  // Calle Norte, paso 1451, tramo v214_1268
   ['English Language Centre', -171.6, -241.9, -0.519, 0.855, 'gen'],  // Calle Nuestra Señora de Los Volcanes, paso 358, tramo v214_0138
@@ -609,6 +624,7 @@ export default [
   ['RESTAURANTE .COM@CASA POLO', 848.0, -428.0, 0.572, 0.82, 'food'],  // Calle Timon, paso 4577, tramo v214_1069
   ['MONTANA CLUB', -9715.7, 4368.8, 0.084, 0.996, 'gen'],  // Calle Timón, paso 10010, tramo v214_3061
   ['Gimnasio Arrecife', -742.1, 181.2, -0.091, -0.996, 'gen'],  // Calle Tofio, paso 1193, tramo v214_1217
+  ['APARTAMENTOS VILLA CANARIA', -7115.8, 3085.4, -0.984, 0.181, 'gen'],  // Calle Tomillo, paso 11449, tramo v214_4167
   ['Centro Sociocultural Tinasoria', 315.8, -1817.7, 0.985, 0.174, 'gen'],  // Calle Tornajo, paso 3437, tramo v214_1538
   ['Taller Morales', -1971.3, -1272.7, -0.569, 0.822, 'gen'],  // Calle Trasera Martínez Montañez, paso 6125, tramo v214_1946
   ['KIKE JEANS', -394.8, 156.3, -0.426, -0.905, 'retail'],  // Calle Triana, paso 2117, tramo v214_0309
@@ -643,6 +659,8 @@ export default [
   ['El Papeo', 227.1, -482.2, 0.289, -0.957, 'gen'],  // Calle Velázquez, paso 2047, tramo v214_1494
   ['La Pelu de Noe', -1815.5, -2128.5, 0.221, 0.975, 'gen'],  // Calle Victor Hugo, paso 4878, tramo v214_1583
   ['EL DUENDE', -1812.4, -2119.2, -0.223, -0.975, 'gen'],  // Calle Victor Hugo, paso 4878, tramo v214_1584
+  ['LA VISTA', -10281.6, 4303.7, 0.636, -0.772, 'gen'],  // Calle Vía Mare, paso 11413, tramo v214_4139
+  ['VILLA TARA', -10304.0, 4276.2, -0.337, 0.942, 'gen'],  // Calle Vía Mare, paso 11415, tramo v214_4141
   ['Hiper Regalos', -697.7, 235.6, -0.997, 0.083, 'retail'],  // Calle Yagabo, paso 2647, tramo v214_0541
   ['FERRER', -710.6, 223.8, 0.996, -0.093, 'retail'],  // Calle Yagabo, paso 2648, tramo v214_0540
   ['La cocina de Jose', -699.8, 211.3, -0.997, 0.083, 'food'],  // Calle Yagabo, paso 2649, tramo v214_0541
@@ -657,6 +675,9 @@ export default [
   ['All Sports British Bar', -12303.2, 4362.6, -0.676, -0.737, 'food'],  // Calle el Toscón, paso 8595, tramo v214_2901
   ['Hankey Panky\'s', -12312.1, 4370.8, -0.676, -0.737, 'gen'],  // Calle el Toscón, paso 8596, tramo v214_2901
   ['Taller Chapa y Pintura Betancort', -2190.3, -1449.4, 0.814, -0.58, 'gen'],  // Calle la Bella Lucia, paso 4984, tramo v214_1608
+  ['DETROIT', -11246.3, 4223.1, 0.173, 0.985, 'gen'],  // Calle los Sabandeños, paso 10466, tramo v214_4090
+  ['SMARTIE PANTS', -11260.0, 4225.5, 0.173, 0.985, 'gen'],  // Calle los Sabandeños, paso 10467, tramo v214_4090
+  ['AVA CAR', -11263.8, 4226.1, 0.173, 0.985, 'gen'],  // Calle los Sabandeños, paso 10467, tramo v214_4090
   ['La Tanganilla', -1590.0, -1092.4, 0.56, -0.829, 'gen'],  // Carretera San Bartolome, paso 5971, tramo v214_1900
   ['Rastro Remar', -1586.8, -1090.2, 0.56, -0.829, 'gen'],  // Carretera San Bartolome, paso 5971, tramo v214_1900
   ['RUMBO', -1603.4, -1116.1, 0.558, -0.83, 'gen'],  // Carretera San Bartolome, paso 5990, tramo v214_1903
