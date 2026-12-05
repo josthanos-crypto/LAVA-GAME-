@@ -75,11 +75,29 @@ export default [
   ['La Avenida', -8771.4, 4247.7, 0.699, 0.715, 'gen'],  // Avenida de las Playas, paso 8338, tramo v214_2409
   ['PayLess', -8788.4, 4264.3, 0.699, 0.715, 'super'],  // Avenida de las Playas, paso 8340, tramo v214_2409
   ['free motion', -8709.6, 4178.7, 0.704, 0.71, 'gen'],  // Avenida de las Playas, paso 8343, tramo v214_2411
+  ['Playa Mar', -10682.3, 4683.3, 0.05, 0.999, 'gen'],  // Avenida de las Playas, paso 8348, tramo v214_2481
+  ['Supermercado Begoña', -10724.5, 4682.1, -0.07, 0.998, 'super'],  // Avenida de las Playas, paso 8350, tramo v214_2483
+  ['The Sea View', -10728.4, 4681.8, -0.07, 0.998, 'gen'],  // Avenida de las Playas, paso 8350, tramo v214_2483
+  ['Restaurante Maritoni Snack Bar', -10735.6, 4681.3, -0.07, 0.998, 'food'],  // Avenida de las Playas, paso 8351, tramo v214_2483
+  ['valery', -10758.6, 4679.7, -0.07, 0.998, 'gen'],  // Avenida de las Playas, paso 8353, tramo v214_2483
+  ['Friendship Shop', -10794.0, 4667.0, 0.785, 0.619, 'retail'],  // Avenida de las Playas, paso 8354, tramo v214_2484
+  ['Murphys', -10972.2, 4631.2, -0.2, 0.98, 'food'],  // Avenida de las Playas, paso 8358, tramo v214_2485
+  ['Hensi', -10976.0, 4630.4, -0.2, 0.98, 'gen'],  // Avenida de las Playas, paso 8358, tramo v214_2485
+  ['The Galleon', -10995.0, 4626.5, -0.2, 0.98, 'gen'],  // Avenida de las Playas, paso 8360, tramo v214_2485
+  ['Melyanza', -11043.5, 4615.4, -0.08, 0.997, 'retail'],  // Avenida de las Playas, paso 8362, tramo v214_2486
+  ['MANGO', -11261.8, 4607.6, -0.01, 1.0, 'gen'],  // Avenida de las Playas, paso 8376, tramo v214_2490
   ['Soldaduras y Herramientas Industriales', 901.7, -280.2, 0.939, -0.344, 'gen'],  // Calle Agustin de La Hoz Betancort, paso 4458, tramo v214_1040
   ['Cervecería Meridiano', 863.4, -228.6, -0.618, -0.786, 'gen'],  // Calle Agustin de La Hoz Betancort, paso 4462, tramo v214_1043
   ['NAVITEC radioelectrónica', 830.9, -209.7, 0.812, 0.584, 'gen'],  // Calle Agustin de La Hoz Betancort, paso 4465, tramo v214_1044
   ['BESTIAL PRINT', -172.4, -85.2, 0.828, 0.56, 'gen'],  // Calle Ajey, paso 842, tramo v214_1123
   ['DUENDE', -4072.5, 903.4, -0.038, -0.999, 'gen'],  // Calle Alisios, paso 6588, tramo v214_2308
+  ['SUPER-MARIO', -3726.1, 850.8, 0.167, 0.986, 'gen'],  // Calle Alisios, paso 6630, tramo v214_2444
+  ['AUTOESCUELA LANZAROTE', -3730.0, 851.4, 0.167, 0.986, 'gen'],  // Calle Alisios, paso 6630, tramo v214_2444
+  ['Correos', -3813.8, 889.2, -0.149, -0.989, 'gen'],  // Calle Alisios, paso 6635, tramo v214_2447
+  ['LOCUTORIO', -3884.8, 901.9, -0.15, -0.989, 'tech'],  // Calle Alisios, paso 6640, tramo v214_2451
+  ['Zulima Guerrero Peluqueros', -3999.2, 906.8, -0.149, -0.989, 'gen'],  // Calle Alisios, paso 6646, tramo v214_2458
+  ['el reducto sport', -4046.2, 905.4, -0.041, -0.999, 'gen'],  // Calle Alisios, paso 6649, tramo v214_2460
+  ['Dolomiti Cafe', -4045.4, 888.2, 0.041, 0.999, 'food'],  // Calle Alisios, paso 6649, tramo v214_2461
   ['Nautalia', -480.3, 474.2, -0.965, 0.264, 'gen'],  // Calle Almirante Boado Endeiza, paso 1055, tramo v214_1182
   ['Allianz', -481.3, 470.4, -0.965, 0.264, 'gen'],  // Calle Almirante Boado Endeiza, paso 1055, tramo v214_1182
   ['Vadebicis', -483.6, 462.1, -0.965, 0.264, 'gen'],  // Calle Almirante Boado Endeiza, paso 1056, tramo v214_1182
@@ -204,6 +222,9 @@ export default [
   ['ALTAMIRA', 96.3, -1483.9, 0.983, 0.184, 'gen'],  // Calle Granada, paso 3399, tramo v214_1523
   ['ILUSION', -10941.2, 4451.0, -0.149, -0.989, 'gen'],  // Calle Guanapay, paso 9709, tramo v214_2425
   ['KONTIKI', -10959.0, 4518.6, 0.999, 0.038, 'gen'],  // Calle Guanapay, paso 9711, tramo v214_2426
+  ['Guanapay', -10962.1, 4601.8, 1.0, -0.004, 'gen'],  // Calle Guanapay, paso 9725, tramo v214_2495
+  ['posh travel tours', -10941.8, 4614.1, -0.996, -0.089, 'gen'],  // Calle Guanapay, paso 9726, tramo v214_2496
+  ['Supermarket Emarol', -10958.6, 4625.0, 0.994, 0.107, 'gen'],  // Calle Guanapay, paso 9727, tramo v214_2497
   ['TELEINSTAL S.L.', -700.2, -146.6, -0.443, -0.896, 'tech'],  // Calle Guatemala, paso 2474, tramo v214_0463
   ['www.gestorlanzarote.com', -750.9, 232.4, -0.996, 0.092, 'gen'],  // Calle Guenia, paso 451, tramo v214_0169
   ['COLEGIO PUBLICO ANTONIO ZEROLO', -766.0, 233.3, 0.995, -0.097, 'gen'],  // Calle Guenia, paso 451, tramo v214_0170

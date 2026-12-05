@@ -12219,5 +12219,317 @@ export default {
       { pared: '#f3f1ea', carp: '#2e211b', bajo: 'VA P' },
       { pared: '#f3f1ea', carp: '#2e211b', bajo: 'P V' },
     ] },
+    // v214_2438: Calle Alisios, acera izquierda, paso 6620 (playa_honda, intento 0)
+    { id: 'v214_2438', a: [-3332.2, 811.1], b: [-3337.4, 811.7], anchos: [5.2], altos: [6.6], casas: [
+      { pared: '#f3f1ea', bajo: 'V G', alto: 'VA', carp: '#2e211b' },
+    ] },
+    // v214_2439: Calle Alisios, acera izquierda, paso 6621 (playa_honda, intento 0)
+    { id: 'v214_2439', a: [-3342.5, 813.5], b: [-3349.1, 814.2], anchos: [6.6], altos: [6.6], casas: [
+      { pared: '#f3f1ea', bajo: 'V G', alto: 'V', carp: '#2e211b', cables: true },
+    ] },
+    // v214_2440: Calle Alisios, acera izquierda, paso 6622 (playa_honda, intento 0)
+    { id: 'v214_2440', a: [-3353.8, 814.5], b: [-3360.3, 815.1], anchos: [6.5], altos: [6.6], casas: [
+      { pared: '#f3f1ea', bajo: 'V V', alto: 'V', carp: '#2e211b', reja: '#222' },
+    ] },
+    // v214_2441: Calle Alisios, acera izquierda, pasos 6623-6624 (playa_honda, intento 0)
+    { id: 'v214_2441', a: [-3368.1, 817.7], b: [-3386.9, 819], anchos: [10, 8.9], altos: [6.6, 6.6], casas: [
+      { pared: '#efe3c4', bajo: 'P VA P', alto: 'VA VA', carp: '#f4f4f2' },
+      { pared: '#efe3c4', bajo: 'VA VA VA', alto: 'VA', carp: '#f4f4f2', zoc: { t: 'piedra', c: '#b0916a', junta: '#e3d3b6', h: 1 } },
+    ] },
+    // v214_2443: Calle Alisios, acera izquierda, paso 6628 (playa_honda, intento 0)
+    { id: 'v214_2443', a: [-3679.3, 868.1], b: [-3687.1, 869.2], anchos: [7.9], altos: [0], casas: [
+      null,
+    ] },
+    // v214_2444: Calle Alisios, acera derecha, paso 6630 (playa_honda, intento 0)
+    { id: 'v214_2444', a: [-3724.5, 850.5], b: [-3731.6, 851.7], anchos: [7.2], altos: [9.4], casas: [
+      { pared: '#f3f1ea', bajo: 'E Es P M', alto: 'B VA', toldo: '#d9a640', carp: '#2b2f33' },
+    ] },
+    // v214_2445: Calle Alisios, acera derecha, paso 6631 (playa_honda, intento 0)
+    { id: 'v214_2445', a: [-3765.7, 865.8], b: [-3773.6, 867.1], anchos: [7.9], altos: [4], casas: [
+      { pared: '#f3f1ea', bajo: 'V', carp: '#3f7f76', zoc: { t: 'piedra', c: '#34302d', h: 1.2 } },
+    ] },
+    // v214_2446: Calle Alisios, acera izquierda, pasos 6632-6633 (playa_honda, intento 0)
+    { id: 'v214_2446', a: [-3775.1, 882.2], b: [-3792.9, 885], anchos: [8, 10.1], altos: [6.6, 6.6], casas: [
+      { pared: '#f3f1ea', bajo: 'V P', alto: 'V B', carp: '#2e211b' },
+      { pared: '#f3f1ea', bajo: 'P PD V', alto: 'B V', carp: '#2e211b', cables: true },
+    ] },
+    // v214_2447: Calle Alisios, acera izquierda, paso 6635 (playa_honda, intento 0)
+    { id: 'v214_2447', a: [-3809.5, 888.6], b: [-3818.8, 890], anchos: [9.3], altos: [6.6], casas: [
+      { pared: '#f3f1ea', bajo: 'VA Es Es', alto: 'VA VA VA', carp: '#3a3b3d', zoc: { t: 'granito', c: '#7e8b86', h: 1 } },
+    ] },
+    // v214_2448: Calle Alisios, acera izquierda, pasos 6636-6637 (playa_honda, intento 0)
+    { id: 'v214_2448', a: [-3824.7, 890.9], b: [-3842.6, 893.6], anchos: [9, 9.1], altos: [6.6, 6.6], casas: [
+      { pared: '#f3f1ea', bajo: 'VA VA VA', alto: 'VA VA', carp: '#f4f4f2' },
+      { pared: '#f3f1ea', bajo: 'VR P V', alto: 'VA VA VA', carp: '#f4f4f2' },
+    ] },
+    // v214_2449: Calle Alisios, acera izquierda, paso 6638 (playa_honda, intento 0)
+    { id: 'v214_2449', a: [-3849.4, 894.9], b: [-3855.4, 895.8], anchos: [6.1], altos: [4], casas: [
+      { pared: '#f3f1ea', bajo: 'V P V', carp: '#222', reja: '#222' },
+    ] },
+    // v214_2450: Calle Alisios, acera derecha, pasos 6639-6640 (playa_honda, intento 0)
+    { id: 'v214_2450', a: [-3873.5, 883.8], b: [-3888.7, 886.2], anchos: [8, 7.3], altos: [6.6, 6.6], casas: [
+      { pared: '#f0e4df', bajo: 'VA P VA V', alto: 'VA', carp: '#4a2c1f', zoc: { t: 'piedra', c: '#6b5a48', h: 1 } },
+      { pared: '#f3f1ea', bajo: 'V P V', alto: 'VA VA', carp: '#4a2c1f', zoc: { t: 'piedra', c: '#8a7a68', h: 1.2 } },
+    ] },
+    // v214_2451: Calle Alisios, acera izquierda, paso 6640 (playa_honda, intento 0)
+    { id: 'v214_2451', a: [-3879.8, 901.1], b: [-3889.7, 902.6], anchos: [10], altos: [6.6], casas: [
+      { pared: '#f3f1ea', bajo: 'Es P Es P Es', alto: 'VA V', toldo: '#6b3a33', carp: '#f4f4f2', zoc: { t: 'piedra', c: '#34302d', h: 1 } },
+    ] },
+    // v214_2452: Calle Alisios, acera izquierda, paso 6641 (playa_honda, intento 0)
+    { id: 'v214_2452', a: [-3899.2, 903.9], b: [-3905, 904.8], anchos: [5.9], altos: [6.6], casas: [
+      { pared: '#f3f1ea', bajo: 'V P V', alto: 'V', carp: '#4a2c1f', num: 23, numX: 0.7 },
+    ] },
+    // v214_2453: Calle Alisios, acera derecha, paso 6641 (playa_honda, intento 0)
+    { id: 'v214_2453', a: [-3900.9, 889.4], b: [-3907.8, 890.2], anchos: [6.9], altos: [4], casas: [
+      { pared: '#e4cfc9', bajo: 'VR', carp: '#2e211b' },
+    ] },
+    // v214_2454: Calle Alisios, acera derecha, paso 6642 (playa_honda, intento 0)
+    { id: 'v214_2454', a: [-3917.3, 892.6], b: [-3923.5, 893.9], anchos: [6.3], altos: [6.6], casas: [
+      { pared: '#f3f1ea', bajo: 'VA', alto: 'VA', carp: '#1f7a45' },
+    ] },
+    // v214_2455: Calle Alisios, acera izquierda, paso 6643 (playa_honda, intento 0)
+    { id: 'v214_2455', a: [-3940.2, 908.8], b: [-3938.5, 918.7], anchos: [10], altos: [6.6], casas: [
+      { pared: '#f3f1ea', bajo: 'V P', alto: 'V V', carp: '#8b8f93' },
+    ] },
+    // v214_2456: Calle Alisios, acera izquierda, pasos 6644-6645 (playa_honda, intento 0)
+    { id: 'v214_2456', a: [-3972.9, 914.6], b: [-3974.1, 906.8], anchos: [7.9], altos: [6.6], casas: [
+      { pared: '#f3f1ea', bajo: 'VR P', alto: 'B VA', carp: '#2b2f33', cables: true },
+    ] },
+    // v214_2457: Calle Alisios, acera derecha, pasos 6645-6646 (playa_honda, intento 0)
+    { id: 'v214_2457', a: [-3977.9, 887.7], b: [-3996.9, 891.8], anchos: [7, 6.5, 6], altos: [6.6, 6.6, 6.6], casas: [
+      { pared: '#f3f1ea', bajo: 'P V', alto: 'VA VA', carp: '#2b2f33' },
+      { pared: '#f3f1ea', bajo: 'V V', alto: 'B VA', carp: '#2e211b', zoc: { t: 'piedra', c: '#7a6a5e', h: 1.2 } },
+      { pared: '#f3f1ea', bajo: 'VR V', alto: 'B VA', carp: '#2b2f33' },
+    ] },
+    // v214_2458: Calle Alisios, acera izquierda, paso 6646 (playa_honda, intento 0)
+    { id: 'v214_2458', a: [-3995.6, 906.3], b: [-4004.2, 907.6], anchos: [8.7], altos: [4], casas: [
+      { pared: '#f3f1ea', bajo: 'Es Es', toldo: '#6b6b6b', carp: '#2b2f33' },
+    ] },
+    // v214_2459: Calle Alisios, acera izquierda, paso 6647 (playa_honda, intento 0)
+    { id: 'v214_2459', a: [-4021.6, 904.5], b: [-4027.4, 904.9], anchos: [5.7], altos: [4], casas: [
+      { pared: '#efe3c4', bajo: 'V P V', carp: '#4a2c1f' },
+    ] },
+    // v214_2460: Calle Alisios, acera izquierda, paso 6649 (playa_honda, intento 0)
+    { id: 'v214_2460', a: [-4041.2, 905.2], b: [-4048.5, 905.5], anchos: [7.3], altos: [6.6], casas: [
+      { pared: '#f3f1ea', bajo: 'Es Es Es', alto: 'VA VA', carp: '#222', franja: { c: '#d6232c', y: 3.1, h: 0.8 } },
+    ] },
+    // v214_2461: Calle Alisios, acera derecha, paso 6649 (playa_honda, intento 0)
+    { id: 'v214_2461', a: [-4040.4, 888], b: [-4047.8, 888.3], anchos: [7.4], altos: [6.6], casas: [
+      { pared: '#f3f1ea', bajo: 'Es Es', alto: 'VA VA', carp: '#222', zoc: { t: 'piedra', c: '#7d756e', h: 3 } },
+    ] },
+    // v214_2462: Calle Leandro Perdomo, acera derecha, paso 7779 (playa_honda, intento 0)
+    { id: 'v214_2462', a: [-3190.2, 706.2], b: [-3197.4, 706.4], anchos: [7.2], altos: [4], casas: [
+      { pared: '#f3f1ea', bajo: 'V P V', carp: '#2e211b' },
+    ] },
+    // v214_2463: Calle Leandro Perdomo, acera derecha, paso 7780 (playa_honda, intento 0)
+    { id: 'v214_2463', a: [-3202.8, 705.8], b: [-3212.8, 706], anchos: [10], altos: [4], casas: [
+      { pared: '#f3f1ea', bajo: 'V V P', carp: '#2e211b' },
+    ] },
+    // v214_2464: Calle Leandro Perdomo, acera derecha, pasos 7781-7782 (playa_honda, intento 0)
+    { id: 'v214_2464', a: [-3222, 706], b: [-3236.6, 706.4], anchos: [7, 7.6], altos: [4, 4], casas: [
+      { pared: '#f3f1ea', bajo: 'PD V P', carp: '#4a2c1f' },
+      { pared: '#f3f1ea', bajo: 'V P VR', carp: '#4a2c1f' },
+    ] },
+    // v214_2465: Calle Leandro Perdomo, acera derecha, paso 7783 (playa_honda, intento 0)
+    { id: 'v214_2465', a: [-3241.1, 706.4], b: [-3251.1, 706.7], anchos: [10], altos: [4], casas: [
+      { pared: '#f3f1ea', bajo: 'VR V P', carp: '#2e211b' },
+    ] },
+    // v214_2466: Calle Leandro Perdomo, acera izquierda, paso 7784 (playa_honda, intento 0)
+    { id: 'v214_2466', a: [-3253.1, 730.9], b: [-3263.1, 731.2], anchos: [10], altos: [6.6], casas: [
+      { pared: '#f3f1ea', bajo: 'V V P', alto: 'V VA VA', carp: '#8b8f93', num: 9, numX: 0.15 },
+    ] },
+    // v214_2467: Calle Leandro Perdomo, acera derecha, paso 7785 (playa_honda, intento 0)
+    { id: 'v214_2467', a: [-3266.4, 708.1], b: [-3275.3, 708.4], anchos: [8.9], altos: [4], casas: [
+      { pared: '#f3f1ea', bajo: 'V P V', carp: '#2e211b', num: 10, numX: 0.1 },
+    ] },
+    // v214_2468: Calle Leandro Perdomo, acera derecha, pasos 7786-7787 (playa_honda, intento 0)
+    { id: 'v214_2468', a: [-3279.8, 708.5], b: [-3294.5, 708.9], anchos: [7, 7.6], altos: [4, 4], casas: [
+      { pared: '#f3f1ea', bajo: 'G V V', carp: '#3f7f76', num: 12, numX: 0.8 },
+      { pared: '#f3f1ea', bajo: 'V P V', carp: '#2e211b' },
+    ] },
+    // v214_2469: Calle Leandro Perdomo, acera izquierda, paso 7787 (playa_honda, intento 0)
+    { id: 'v214_2469', a: [-3287.8, 732.3], b: [-3297.8, 732.7], anchos: [10], altos: [6.6], casas: [
+      { pared: '#f3f1ea', bajo: 'VA P V V', alto: 'VA VA', carp: '#2b2f33', num: 15, numX: 0.2 },
+    ] },
+    // v214_2470: Calle Leandro Perdomo, acera derecha, paso 7788 (playa_honda, intento 0)
+    { id: 'v214_2470', a: [-3301.7, 708.6], b: [-3311.7, 708.8], anchos: [10], altos: [4], casas: [
+      { pared: '#f3f1ea', bajo: 'P V', carp: '#4a2c1f' },
+    ] },
+    // v214_2471: Calle Leandro Perdomo, acera izquierda, paso 7788 (playa_honda, intento 0)
+    { id: 'v214_2471', a: [-3305.9, 733.1], b: [-3311.2, 733.3], anchos: [5.3], altos: [6.6], casas: [
+      { pared: '#f3f1ea', bajo: 'G V P', alto: 'VA V', carp: '#2b2f33' },
+    ] },
+    // v214_2472: Calle Sentina, acera izquierda, pasos 7791-7792 (playa_honda, intento 0)
+    { id: 'v214_2472', a: [-3430.9, 988.1], b: [-3426.5, 1007.6], anchos: [10, 10.1], altos: [6.6, 6.6], casas: [
+      { pared: '#f3f1ea', bajo: 'V V', alto: 'VA', carp: '#3b4552', barandilla: '#2a2a2a' },
+      { pared: '#f3f1ea', bajo: 'V VA', alto: 'VA', carp: '#3b4552', barandilla: '#2a2a2a' },
+    ] },
+    // v214_2473: Calle Sentina, acera derecha, pasos 7792-7793 (playa_honda, intento 0)
+    { id: 'v214_2473', a: [-3444.3, 1002.7], b: [-3441.7, 1018], anchos: [7.7, 7.8], altos: [4, 4], casas: [
+      { pared: '#f3f1ea', bajo: 'VR', carp: '#3f7f76', reja: '#2f4a45' },
+      { pared: '#f3f1ea', bajo: 'VR V', carp: '#3f7f76', reja: '#2f4a45' },
+    ] },
+    // v214_2474: Calle Sentina, acera izquierda, pasos 7794-7795 (playa_honda, intento 0)
+    { id: 'v214_2474', a: [-3425.7, 1021.1], b: [-3422, 1043], anchos: [11, 11.2], altos: [6.6, 6.6], casas: [
+      { pared: '#f3f1ea', bajo: 'VR V V', alto: 'VA VA', carp: '#34404c', barandilla: '#2a2a2a' },
+      { pared: '#f3f1ea', bajo: 'VA V', alto: 'VA VA', carp: '#34404c', barandilla: '#2a2a2a' },
+    ] },
+    // v214_2475: Calle Sentina, acera derecha, pasos 7796-7797 (playa_honda, intento 0)
+    { id: 'v214_2475', a: [-3439.9, 1048.3], b: [-3438.5, 1066.9], anchos: [9.3, 9.4], altos: [4, 4], casas: [
+      { pared: '#f3f1ea', bajo: 'PD', carp: '#8a5a2b' },
+      { pared: '#f3f1ea', bajo: 'P', carp: '#8a5a2b' },
+    ] },
+    // v214_2476: Calle Sentina, acera izquierda, pasos 7796-7797 (playa_honda, intento 0)
+    { id: 'v214_2476', a: [-3421.2, 1046.1], b: [-3417.5, 1068.2], anchos: [11, 11.4], altos: [6.6, 6.6], casas: [
+      { pared: '#f3f1ea', bajo: 'VA P', alto: 'VA B', carp: '#2b2f33' },
+      { pared: '#f3f1ea', bajo: 'VA VA', alto: 'VA VA', carp: '#2b2f33', barandilla: '#2a2a2a' },
+    ] },
+    // v214_2477: Calle Sentina, acera derecha, paso 7798 (playa_honda, intento 0)
+    { id: 'v214_2477', a: [-3434.5, 1070.6], b: [-3433, 1080], anchos: [9.5], altos: [4], casas: [
+      { pared: '#f3f1ea', bajo: 'G:3', carp: '#8b8f93', zoc: { t: 'piedra', c: '#b08a6c', junta: '#e3d3b6', h: 1.5 } },
+    ] },
+    // v214_2478: Calle Sentina, acera derecha, paso 7799 (playa_honda, intento 0)
+    { id: 'v214_2478', a: [-3430.7, 1090.9], b: [-3429.3, 1099.7], anchos: [9], altos: [0], casas: [
+      null,
+    ] },
+    // v214_2479: Calle Siroco, acera izquierda, pasos 7800-7801 (playa_honda, intento 0)
+    { id: 'v214_2479', a: [-3482.7, 1129.6], b: [-3485.8, 1108.5], anchos: [7.5, 13.8], altos: [4, 4], casas: [
+      { pared: '#f3f1ea', bajo: 'VA V', carp: '#2b2f33' },
+      { pared: '#f3f1ea', bajo: 'VA VA VA PA VA', carp: '#2b2f33', reja: '#222' },
+    ] },
+    // v214_2480: Calle Siroco, acera derecha, paso 7803 (playa_honda, intento 0)
+    { id: 'v214_2480', a: [-3479.9, 1017.2], b: [-3481.3, 1009.4], anchos: [7.9], altos: [0], casas: [
+      null,
+    ] },
+    // v214_2481: Avenida de las Playas, acera derecha, pasos 8346-8348 (puerto_del_carmen, intento 0)
+    { id: 'v214_2481', a: [-10657.9, 4682.1], b: [-10684.1, 4683.4], anchos: [13.1, 13.1], altos: [4, 4], casas: [
+      { pared: '#e9dcc8', carp: '#2e211b', bajo: 'Es Es Es', corn: { c: '#4a3a35' } },
+      { pared: '#e9dcc8', carp: '#2e211b', bajo: 'Es Es Es', corn: { c: '#4a3a35' } },
+    ] },
+    // v214_2482: Avenida de las Playas, acera derecha, paso 8349 (puerto_del_carmen, intento 0)
+    { id: 'v214_2482', a: [-10691.4, 4677.5], b: [-10701.4, 4677.3], anchos: [10], altos: [4], casas: [
+      { pared: '#e9dcc8', carp: '#2e211b', bajo: 'Es Es Es', corn: { c: '#4a3a35' } },
+    ] },
+    // v214_2483: Avenida de las Playas, acera derecha, pasos 8350-8353 (puerto_del_carmen, intento 0)
+    { id: 'v214_2483', a: [-10720.4, 4682.4], b: [-10761.5, 4679.5], anchos: [10, 10, 11, 10.3], altos: [6.6, 6.6, 6.6, 6.6], casas: [
+      { pared: '#f3f1ea', carp: '#2e211b', bajo: 'Es Es', alto: 'VA B', toldo: '#e8e4d8' },
+      { pared: '#f3f1ea', carp: '#2e211b', bajo: 'Es Es', alto: 'B VA', toldo: '#e8d9b0' },
+      { pared: '#f3f1ea', carp: '#2e211b', bajo: 'M M', alto: 'VA VA VA' },
+      { pared: '#f3f1ea', carp: '#2e211b', bajo: 'M M', alto: 'VA VA' },
+    ] },
+    // v214_2484: Avenida de las Playas, acera derecha, pasos 8354-8355 (puerto_del_carmen, intento 0)
+    { id: 'v214_2484', a: [-10789.8, 4661.7], b: [-10795.4, 4668.8], anchos: [9], altos: [4], casas: [
+      { pared: '#f3f1ea', carp: '#8b8f93', bajo: 'Es M' },
+    ] },
+    // v214_2485: Avenida de las Playas, acera derecha, pasos 8358-8361 (puerto_del_carmen, intento 0)
+    { id: 'v214_2485', a: [-10965.3, 4632.6], b: [-11008.4, 4623.8], anchos: [11, 11, 11, 11], altos: [6.6, 6.6, 6.6, 6.6], casas: [
+      { pared: '#f3f1ea', carp: '#2e211b', bajo: 'Es M', alto: 'VA B', toldo: '#e8e4d8' },
+      { pared: '#f3f1ea', carp: '#2e211b', bajo: 'M P M', alto: 'B VA', toldo: '#e8e4d8' },
+      { pared: '#f3f1ea', carp: '#2e211b', bajo: 'Es Es', alto: 'VA VA' },
+      { pared: '#f3f1ea', carp: '#2e211b', bajo: 'PA Es', alto: 'VA B' },
+    ] },
+    // v214_2486: Avenida de las Playas, acera derecha, paso 8362 (puerto_del_carmen, intento 0)
+    { id: 'v214_2486', a: [-11038.5, 4615.8], b: [-11048.5, 4615], anchos: [10], altos: [6.6], casas: [
+      { pared: '#f3f1ea', carp: '#8b8f93', bajo: 'M M', alto: 'VA VA', zoc: { t: 'piedra', c: '#34302d', h: 1.6 }, toldo: '#6b3a33' },
+    ] },
+    // v214_2487: Avenida de las Playas, acera derecha, pasos 8363-8367 (puerto_del_carmen, intento 0)
+    { id: 'v214_2487', a: [-11091.9, 4611.1], b: [-11155.6, 4613.7], anchos: [32, 31.7], altos: [0, 0], casas: [
+      null,
+      null,
+    ] },
+    // v214_2488: Avenida de las Playas, acera derecha, pasos 8368-8375 (puerto_del_carmen, intento 0)
+    { id: 'v214_2488', a: [-11163.1, 4614], b: [-11256.6, 4605.1], anchos: [47, 47], altos: [0, 0], casas: [
+      null,
+      null,
+    ] },
+    // v214_2489: Avenida de las Playas, acera izquierda, pasos 8368-8374 (puerto_del_carmen, intento 0)
+    { id: 'v214_2489', a: [-11161.5, 4639.1], b: [-11245.5, 4632.3], anchos: [14, 56.3, 14], altos: [4, 12, 4], casas: [
+      { pared: '#f3f1ea', carp: '#2e211b', bajo: 'Es Es' },
+      { pared: '#6f7378', carp: '#2e211b', bajo: 'Es Es Es Es Es Es Es Es', alto: 'VA VA VA VA VA VA VA VA', zoc: { t: 'liso', c: '#e6e6e2', h: 0.9 } },
+      { pared: '#f3f1ea', carp: '#8b8f93', bajo: 'Es' },
+    ] },
+    // v214_2490: Avenida de las Playas, acera derecha, paso 8376 (puerto_del_carmen, intento 0)
+    { id: 'v214_2490', a: [-11256.8, 4607.7], b: [-11266.8, 4607.6], anchos: [10], altos: [6.6], casas: [
+      { pared: '#e2e4e6', carp: '#8b8f93', bajo: 'Es Es', alto: 'VA VA' },
+    ] },
+    // v214_2492: Calle Guanapay, acera izquierda, paso 9720 (puerto_del_carmen, intento 0)
+    { id: 'v214_2492', a: [-10936.2, 4533.9], b: [-10936.1, 4543.6], anchos: [9.7], altos: [6.6], casas: [
+      { pared: '#f3f1ea', carp: '#1f5f4a', bajo: 'VA V', alto: 'VA VA', zoc: { t: 'piedra', c: '#34302d', h: 1.8 }, barandilla: '#2a2a2a' },
+    ] },
+    // v214_2493: Calle Guanapay, acera derecha, pasos 9722-9723 (puerto_del_carmen, intento 0)
+    { id: 'v214_2493', a: [-10961, 4565.1], b: [-10962.9, 4579.1], anchos: [7, 7.1], altos: [6.6, 6.6], casas: [
+      { pared: '#f3f1ea', carp: '#2e211b', bajo: 'P V', alto: 'VA B', zoc: { t: 'piedra', c: '#34302d', h: 1 } },
+      { pared: '#f3f1ea', carp: '#2e211b', bajo: 'V P', alto: 'B VA', zoc: { t: 'piedra', c: '#34302d', h: 1 } },
+    ] },
+    // v214_2494: Calle Guanapay, acera izquierda, pasos 9722-9723 (puerto_del_carmen, intento 0)
+    { id: 'v214_2494', a: [-10939.6, 4566.6], b: [-10940.9, 4580.9], anchos: [7.2, 7.2], altos: [6.6, 6.6], casas: [
+      { pared: '#f3f1ea', carp: '#2e211b', bajo: 'V V', alto: 'B VA', zoc: { t: 'piedra', c: '#34302d', h: 1 } },
+      { pared: '#f3f1ea', carp: '#1f7a45', bajo: 'P V', alto: 'VA B', zoc: { t: 'piedra', c: '#34302d', h: 1 } },
+    ] },
+    // v214_2495: Calle Guanapay, acera derecha, pasos 9725-9726 (puerto_del_carmen, intento 0)
+    { id: 'v214_2495', a: [-10962.1, 4595.1], b: [-10962, 4619.1], anchos: [12, 12], altos: [9.4, 9.4], casas: [
+      { pared: '#f3f1ea', carp: '#2e211b', bajo: 'Es M E', alto: 'V B', toldo: '#c9a35a' },
+      { pared: '#f3f1ea', carp: '#2e211b', bajo: 'G M P', alto: 'V VA', zoc: { t: 'piedra', c: '#34302d', h: 1 } },
+    ] },
+    // v214_2496: Calle Guanapay, acera izquierda, paso 9726 (puerto_del_carmen, intento 0)
+    { id: 'v214_2496', a: [-10941.4, 4609.1], b: [-10942.2, 4618.1], anchos: [9], altos: [4], casas: [
+      { pared: '#f3f1ea', carp: '#2e211b', bajo: 'V P', zoc: { t: 'piedra', c: '#34302d', h: 1 } },
+    ] },
+    // v214_2497: Calle Guanapay, acera derecha, paso 9727 (puerto_del_carmen, intento 0)
+    { id: 'v214_2497', a: [-10958.1, 4620.7], b: [-10959.1, 4630], anchos: [9.3], altos: [6.6], casas: [
+      { pared: '#f3f1ea', carp: '#2e211b', bajo: 'E P E', alto: 'VA V', rejaEscaparate: '#4a4a4a' },
+    ] },
+    // v214_2498: Calle Guanapay, acera izquierda, paso 9727 (puerto_del_carmen, intento 0)
+    { id: 'v214_2498', a: [-10941.7, 4623.8], b: [-10942.7, 4631.3], anchos: [7.5], altos: [6.6], casas: [
+      { pared: '#f3f1ea', carp: '#2e211b', bajo: 'V Es', alto: 'B Es' },
+    ] },
+    // v214_2499: Calle Barqueta, acera izquierda, paso 9728 (puerto_del_carmen, intento 0)
+    { id: 'v214_2499', a: [-10968.8, 3943.7], b: [-10963.4, 3942.3], anchos: [5.6], altos: [4], casas: [
+      { pared: '#f3f1ea', carp: '#2e211b', bajo: 'V VA V', zoc: { t: 'piedra', c: '#34302d', h: 1 }, reja: '#222' },
+    ] },
+    // v214_2500: Calle Barqueta, acera izquierda, pasos 9735-9737 (puerto_del_carmen, intento 0)
+    { id: 'v214_2500', a: [-10968.1, 4202.6], b: [-10970.9, 4175.2], anchos: [8, 14, 5.6], altos: [4, 4, 4], casas: [
+      { pared: '#f3f1ea', carp: '#3f7f76', bajo: 'P' },
+      { pared: '#f3f1ea', carp: '#3f7f76', bajo: 'VR VR', ventanaAlta: true },
+      { pared: '#f3f1ea', carp: '#8b8f93', bajo: 'P' },
+    ] },
+    // v214_2501: Calle Barqueta, acera izquierda, paso 9738 (puerto_del_carmen, intento 0)
+    { id: 'v214_2501', a: [-10974.4, 4162.8], b: [-10975, 4156.6], anchos: [6.3], altos: [6.6], casas: [
+      { pared: '#f3f1ea', carp: '#4a2c1f', bajo: 'P V', alto: 'VC' },
+    ] },
+    // v214_2502: Calle Barqueta, acera derecha, paso 9739 (puerto_del_carmen, intento 0)
+    { id: 'v214_2502', a: [-10955, 4149.8], b: [-10955.7, 4140.8], anchos: [9], altos: [6.6], casas: [
+      { pared: '#f3f1ea', carp: '#2e3a38', bajo: 'VA V', alto: 'VA VA', zoc: { t: 'piedra', c: '#34302d', h: 1 }, reja: '#222' },
+    ] },
+    // v214_2503: Calle Barqueta, acera izquierda, pasos 9740-9741 (puerto_del_carmen, intento 0)
+    { id: 'v214_2503', a: [-10978.6, 4136.8], b: [-10979.4, 4121.9], anchos: [7.5, 7.4], altos: [6.6, 6.6], casas: [
+      { pared: '#f3f1ea', carp: '#4a2c1f', bajo: 'P V', alto: 'B' },
+      { pared: '#f3f1ea', carp: '#4a2c1f', bajo: 'V P', alto: 'B VA' },
+    ] },
+    // v214_2504: Calle Barqueta, acera derecha, paso 9741 (puerto_del_carmen, intento 0)
+    { id: 'v214_2504', a: [-10955.6, 4126.6], b: [-10955.2, 4119.3], anchos: [7.2], altos: [6.6], casas: [
+      { pared: '#f3f1ea', carp: '#2e211b', bajo: 'VR', alto: 'VR' },
+    ] },
+    // v214_2505: Calle Barqueta, acera derecha, pasos 9742-9743 (puerto_del_carmen, intento 0)
+    { id: 'v214_2505', a: [-10936.4, 4251.5], b: [-10938.4, 4232.6], anchos: [9.5, 9.5], altos: [6.6, 6.6], casas: [
+      { pared: '#f3f1ea', carp: '#2a2a2a', bajo: 'VA P', alto: 'B VA', zoc: { t: 'piedra', c: '#34302d', h: 1 } },
+      { pared: '#f3f1ea', carp: '#2a2a2a', bajo: 'P VA', alto: 'VA B', zoc: { t: 'piedra', c: '#34302d', h: 1 } },
+    ] },
+    // v214_2506: Calle Barqueta, acera izquierda, pasos 9743-9744 (puerto_del_carmen, intento 0)
+    { id: 'v214_2506', a: [-10960.3, 4242.4], b: [-10963, 4223.2], anchos: [9.7, 9.7], altos: [6.6, 6.6], casas: [
+      { pared: '#f3f1ea', carp: '#1f5f4a', bajo: 'VA VA', alto: 'VA VA', zoc: { t: 'piedra', c: '#34302d', h: 1 } },
+      { pared: '#f3f1ea', carp: '#1f5f4a', bajo: 'VA VA', alto: 'VA VA', zoc: { t: 'piedra', c: '#34302d', h: 1 } },
+    ] },
+    // v214_2507: Calle Barqueta, acera derecha, pasos 9744-9745 (puerto_del_carmen, intento 0)
+    { id: 'v214_2507', a: [-10936.1, 4223.3], b: [-10939.5, 4209.9], anchos: [7, 6.9], altos: [6.6, 6.6], casas: [
+      { pared: '#f3f1ea', carp: '#4a2c1f', bajo: 'VA VA', alto: 'B VA', num: 6, numX: 0.15 },
+      { pared: '#f3f1ea', carp: '#3f6a4a', bajo: 'V V', alto: 'V V' },
+    ] },
+    // v214_2508: sin nombre 3237, acera derecha, pasos 12131-12137 (puerto_del_carmen, intento 0)
+    { id: 'v214_2508', a: [-6333.9, 879.2], b: [-6346.2, 943.9], anchos: [22, 22, 21.9], altos: [4, 4, 4], casas: [
+      { pared: '#e8eaf0', carp: '#8b8f93', bajo: 'Es Es Es Es', zoc: { t: 'liso', c: '#8e9093', h: 0.9 } },
+      { pared: '#e8eaf0', carp: '#8b8f93', bajo: 'Es Es Es Es', zoc: { t: 'liso', c: '#8e9093', h: 0.9 } },
+      { pared: '#e8eaf0', carp: '#8b8f93', bajo: 'Es Es P Es', zoc: { t: 'liso', c: '#8e9093', h: 0.9 } },
+    ] },
   ],
 };
