@@ -134,7 +134,8 @@ for tid in sorted(TRAMOS):
     for ro in r.get('rotulos') or []:
         rotulos.append({'id': tid, 'calle': t['calle'], **ro})
     n_tramos += 1
-    casa_lines.append(f'  // {nota}\n  {{ a: {js(t["a"])}, b: {js(t["b"])}, fondo: {t["fondo"]}, casas: [\n    '
+    # ajustar: el kit mira qué hay en el sitio de cada casa (esquinas, piezas a mano, interior de manzana): kitCalles.js
+    casa_lines.append(f'  // {nota}\n  {{ a: {js(t["a"])}, b: {js(t["b"])}, fondo: {t["fondo"]}, ajustar: true, casas: [\n    '
                       + ', '.join(js(c) for c in casas) + '] },')
     cuerpo = '\n'.join(f'      {js(d) if d else "null"},' for d in dibs)
     dib_lines.append(f'    // {tid}: {nota}\n    {{ id: \'{tid}\', a: {js(t["a"])}, b: {js(t["b"])}, anchos: {js(anchos)}, '
