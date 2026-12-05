@@ -962,6 +962,7 @@ function buildStreetlights(map) {
   group.userData.headMat = headMat;
   group.userData.glowMat = glowMat;
   group.userData.spots = spots;
+  group.userData.lampPos = lampPos;   // (Version 215) para que un barrio añada sus farolas a las de los focos (tahicheFarolas.js)
   return group;
 }
 

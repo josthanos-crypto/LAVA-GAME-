@@ -45,6 +45,10 @@ por eso aquí es `tahiche`.
 - Las **gasolineras**: las dos Moeve del km 2 (una a cada lado de la carretera). Usan el modelo de gasolinera del juego
   (`buildFuelStations` de `world.js`: marquesina, surtidores y tótem con los colores de la marca), colocadas en el centro
   de su marquesina de OpenStreetMap y giradas como ella; las tiendas son los edificios de su solar.
+- `../../tahicheFarolas.js`: las **farolas** de la LZ-1 (desde el cruce con la circunvalación), de sus rotondas y de las
+  carreteras del pueblo (LZ-10 y LZ-34): 418. El reparto general de `world.js` (900 para todo el mapa) no llegaba. Usan la
+  forma y los materiales de las generales (se encienden con ellas) y se añaden a sus focos (`lampPos`). Una cada 28 m; en
+  las calzadas de un sentido, siempre por fuera. OpenStreetMap no dice si la carretera de verdad está iluminada.
 - Las calles se **parten en los cruces** (el tráfico del juego solo enlaza las calles por sus puntas): así los coches
   entran y salen de las rotondas y doblan en las esquinas. Las calzadas de la LZ-1 solo se parten en las rotondas.
 - Las guaguas que pasan son las interurbanas blancas (`traffic.js`); el tráfico es el de siempre.

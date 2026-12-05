@@ -12,6 +12,7 @@ import { desnivelesTahiche } from '../../desniveles/tahiche.js';
 import { prepararCallesOsm } from '../compartido/callesOsm.js';
 import { tuneSueloTahiche, buildSueloTahiche } from '../../tahicheSuelo.js';
 import { buildSitiosTahiche, buildDetalleTahiche } from '../../tahicheSitios.js';
+import { buildFarolasTahiche } from '../../tahicheFarolas.js';
 
 export const BARRIO = {
   id: 'tahiche',
@@ -59,5 +60,7 @@ export function construir({ scene, map, colliders }) {
   buildDetalleTahiche(scene, map);
   // el muro del centro penitenciario, los carteles de los sitios con nombre y el Juguete del Viento
   const sitios = buildSitiosTahiche(scene, map, colliders);
-  return { sitios };
+  // las farolas de la LZ-1 y de las carreteras del pueblo, que el reparto general no llega a poner (tahicheFarolas.js)
+  const farolas = buildFarolasTahiche(scene, map);
+  return { sitios, farolas };
 }
