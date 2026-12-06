@@ -2,6 +2,7 @@ import { carrilDerecho } from './circunvalacion.js';
 import * as THREE from 'three';
 import { randomTrafficCar, makeCar } from './carModels.js';
 import { roadSigns, lightState } from './senales.js';
+import { partirEnCruces } from './trafficCruces.js';
 import { addIndicators, blinkPhase } from './carKit.js';
 import { makeGuagua, GUAGUA_LEN } from './guaguas.js';
 import { makeGuaguaInterurbana, GUAGUA_INTER_LEN } from './guaguasInterurbanas.js';
@@ -62,7 +63,7 @@ export class Traffic {
     this.scene = scene;
     this.nodes = roads._nodes;
     // (por los caminos de tierra del campo no pasan coches)
-    this.roads = roads.filter(r => !r.ped && !r.dirt && r.p.length >= 2);
+    this.roads = partirEnCruces(roads.filter(r => !r.ped && !r.dirt && r.p.length >= 2));
     // graph: endpoint key -> [{road, fromStart}]
     this.graph = new Map();
     for (const r of this.roads) {

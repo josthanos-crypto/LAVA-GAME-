@@ -1358,17 +1358,18 @@ async function init() {
       const rise = locales.inside ? 0
         : (realHeight(act.pos.x + fw.x * 5, act.pos.y + fw.y * 5) - realHeight(act.pos.x - fw.x * 5, act.pos.y - fw.y * 5)) / 10;
       const pct = Math.round(Math.abs(rise) * 100);
-      streetZone.textContent = pct >= 3 ? `${rise > 0 ? '▲ Sube' : '▼ Baja'} un ${pct} %` : 'Arrecife · Lanzarote';
+      streetZone.textContent = pct >= 3 ? `${rise > 0 ? '▲ Sube' : '▼ Baja'} un ${pct} %` : (window.__pueblo === '' ? 'Lanzarote' : `${window.__pueblo || 'Arrecife'} · Lanzarote`);
       streetZone.classList.toggle('slope', pct >= 3);
     }
     const hh = String(Math.floor(gameMinutes / 60)).padStart(2, '0');
     const mm = String(Math.floor(gameMinutes % 60)).padStart(2, '0');
     const period = dayNight.label(gameMinutes);
     $('clock').textContent = hh + ':' + mm;
-    if (period !== lastPeriod) {
-      lastPeriod = period;
+    const pueblo = window.__pueblo === '' ? 'Lanzarote' : (window.__pueblo || 'Arrecife');
+    if (period + pueblo !== lastPeriod) {
+      lastPeriod = period + pueblo;
       const place = $('clockwrap')?.querySelector?.('.place');
-      if (place) place.textContent = period ? `Arrecife · ${period}` : 'Islas Canarias';
+      if (place) place.textContent = period ? `${pueblo} · ${period}` : 'Islas Canarias';
     }
 
     // GPS: ruta hasta el destino de la misión, encargos y policía en el minimapa

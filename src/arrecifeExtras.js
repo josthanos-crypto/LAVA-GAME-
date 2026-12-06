@@ -50,21 +50,40 @@ const CAJAS = [
   ['Argana Alta', -2617, -1003, -2434, -840],
   ['Maneje', -2200, 472, -3400, -1035],
   // (Version 215) la urbanización de la izquierda de las gasolineras de Tahíche, subiendo (tools/cercado_nuevo.mjs)
-  ['Cercado Nuevo', 100, 560, -3440, -2660],
+  ['Cercado Nuevo', 100, 560, -3440, -2660, ''],
   ['Titerroy', -1232, -25, -1382, -364],
   ['Altavista', -238, 498, -2080, -495],
   ['Valterra', 100, 1700, -1050, 38],
   ['Arrecife Centro', -950, 894, -178, 900],
   ['San Francisco Javier', -1799, -1036, -582, 432],
-  ['Playa Honda', -5320, -2880, -20, 1500],
-].map(([name, x0, x1, z0, z1]) => ({ name, x0, x1, z0, z1, area: (x1 - x0) * (z1 - z0) }))
+  ['Playa Honda', -5320, -2880, -20, 1500, 'Playa Honda'],
+  // (Version 217) los pueblos de fuera de Arrecife: el letrero de arriba dice «<pueblo> · Lanzarote»
+  ['Aeropuerto de Lanzarote', -6750, -5400, 450, 2050, ''],
+  ['Los Pocillos y Matagorda', -9300, -6000, 2050, 4500, 'Puerto del Carmen'],
+  ['Puerto del Carmen', -12960, -9300, 3150, 4900, 'Puerto del Carmen'],
+  ['Tahíche', -330, 1860, -6440, -3440, 'Tahíche'],
+  ['Las Caletas', 2450, 4600, -3000, -1300, 'Las Caletas'],
+  ['Costa Teguise', 2900, 7300, -6200, -3000, 'Costa Teguise'],
+].map(([name, x0, x1, z0, z1, pueblo = 'Arrecife']) => ({ name, x0, x1, z0, z1, pueblo, area: (x1 - x0) * (z1 - z0) }))
   // donde se solapan, gana la más pequeña (la más concreta)
   .sort((a, b) => a.area - b.area);
 
+function cajaAt(x, z) {
+  for (const c of CAJAS) if (x >= c.x0 && x <= c.x1 && z >= c.z0 && z <= c.z1) return c;
+  return null;
+}
+
 function barrioAt(x, z) {
   for (const p of PUNTOS) if (Math.hypot(p.x - x, p.z - z) < p.r) return p.name;
-  for (const c of CAJAS) if (x >= c.x0 && x <= c.x1 && z >= c.z0 && z <= c.z1) return c.name;
-  return '';
+  return cajaAt(x, z)?.name || '';
+}
+
+// el pueblo donde estás ('' = fuera de los pueblos: el letrero dice solo «Lanzarote»)
+function puebloAt(x, z) {
+  const c = cajaAt(x, z);
+  if (c) return c.pueblo;
+  for (const p of PUNTOS) if (Math.hypot(p.x - x, p.z - z) < p.r) return 'Arrecife';
+  return x > -3500 && x < 2500 && z > -2000 && z < 1700 ? 'Arrecife' : '';
 }
 
 /* ---------------- Barcos ---------------- */
@@ -1820,6 +1839,7 @@ function mount(g) {
       if (b && seen) toast(b);
       window.__barrio = b;
     }
+    window.__pueblo = puebloAt(p.x, p.y);
     seen = true;
     const now = performance.now() / 1000;
     for (const h of hints) {
