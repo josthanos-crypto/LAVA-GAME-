@@ -13969,4 +13969,466 @@ export default [
   // Calle Testeyna, acera derecha, paso 11269 (puerto_del_carmen, intento 0)
   { a: [-12313, 4267.2], b: [-12320.5, 4269.6], fondo: 9, ajustar: true, casas: [
     [7.8, 4, '#f3f1ea']] },
+  // Calle Garcilaso de la Vega, acera izquierda, paso 12283 (cercado_nuevo, intento 0)
+  { a: [197.5, -2782], b: [190.6, -2784.4], fondo: 9, ajustar: true, casas: [
+    [7.3, 6.6, '#f3f1ea']] },
+  // Calle Garcilaso de la Vega, acera izquierda, paso 12284 (cercado_nuevo, intento 0)
+  { a: [200.4, -2788.3], b: [203.4, -2796.7], fondo: 9, ajustar: true, casas: [
+    [9, 6.6, '#f3f1ea']] },
+  // Calle Garcilaso de la Vega, acera izquierda, pasos 12286-12287 (cercado_nuevo, intento 0)
+  { a: [210.5, -2847.6], b: [210.5, -2865.4], fondo: 9, ajustar: true, casas: [
+    [9, 6.6, '#f3f1ea'], [8.8, 6.6, '#f3f1ea']] },
+  // Calle Garcilaso de la Vega, acera derecha, paso 12288 (cercado_nuevo, intento 0)
+  { a: [238.2, -2862.2], b: [240.8, -2871.9], fondo: 9, ajustar: true, casas: [
+    [10, 4, '#f3f1ea']] },
+  // Calle Garcilaso de la Vega, acera izquierda, paso 12290 (cercado_nuevo, intento 0)
+  { a: [223.1, -2895.6], b: [224.6, -2900.7], fondo: 9, ajustar: true, casas: [
+    [5.4, 4, '#f3f1ea']] },
+  // Calle Garcilaso de la Vega, acera derecha, paso 12291 (cercado_nuevo, intento 0)
+  { a: [253.2, -2900.3], b: [255.9, -2908.9], fondo: 9, ajustar: true, casas: [
+    [9, 4, '#efe3c4']] },
+  // Calle Garcilaso de la Vega, acera derecha, pasos 12292-12293 (cercado_nuevo, intento 0)
+  { a: [254.9, -2917.4], b: [258.2, -2936.5], fondo: 9, ajustar: true, casas: [
+    [5.5, 6.6, '#efd5bb'], [8, 6.6, '#efd5bb'], [5.9, 4, '#efd5bb']] },
+  // Calle Garcilaso de la Vega, acera izquierda, paso 12294 (cercado_nuevo, intento 0)
+  { a: [244.6, -2954.5], b: [246.5, -2960.9], fondo: 9, ajustar: true, casas: [
+    [6.7, 6.6, '#f3f1ea']] },
+  // Calle Garcilaso de la Vega, acera izquierda, paso 12295 (cercado_nuevo, intento 0)
+  { a: [248.4, -2964.6], b: [250.8, -2972.6], fondo: 9, ajustar: true, casas: [
+    [8.4, 6.6, '#f3f1ea']] },
+  // Calle Garcilaso de la Vega, acera derecha, paso 12296 (cercado_nuevo, intento 0)
+  { a: [266.5, -2971.8], b: [268.2, -2977.4], fondo: 9, ajustar: true, casas: [
+    [5.8, 4, '#f3f1ea']] },
+  // Calle Garcilaso de la Vega, acera izquierda, paso 12297 (cercado_nuevo, intento 0)
+  { a: [252.4, -2986.8], b: [254.9, -2996.5], fondo: 9, ajustar: true, casas: [
+    [10, 4, '#f3f1ea']] },
+  // Calle Garcilaso de la Vega, acera derecha, paso 12297 (cercado_nuevo, intento 0)
+  { a: [269.5, -2982], b: [272.1, -2990.6], fondo: 9, ajustar: true, casas: [
+    [4.5, 4, '#f3f1ea'], [4.5, 6.6, '#f3f1ea']] },
+  // Calle Garcilaso de la Vega, acera derecha, pasos 12299-12300 (cercado_nuevo, intento 0)
+  { a: [393.8, -3282], b: [392.1, -3288.5], fondo: 9, ajustar: true, casas: [
+    [6.7, 4, '#f3f1ea']] },
+  // Calle Garcilaso de la Vega, acera derecha, paso 12301 (cercado_nuevo, intento 0)
+  { a: [409.2, -3293.4], b: [417.5, -3295.7], fondo: 9, ajustar: true, casas: [
+    [8.7, 4, '#f3f1ea']] },
+  // Calle Garcilaso de la Vega, acera derecha, paso 12302 (cercado_nuevo, intento 0)
+  { a: [424.6, -3296.7], b: [431.4, -3298.8], fondo: 9, ajustar: true, casas: [
+    [7.1, 4, '#f3f1ea']] },
+  // Calle Garcilaso de la Vega, acera derecha, paso 12303 (cercado_nuevo, intento 0)
+  { a: [441.1, -3300.4], b: [449.3, -3302.9], fondo: 9, ajustar: true, casas: [
+    [8.6, 4, '#f3f1ea']] },
+  // Calle Garcilaso de la Vega, acera derecha, pasos 12304-12305 (cercado_nuevo, intento 0)
+  { a: [475, -3311.5], b: [496.7, -3318.2], fondo: 9, ajustar: true, casas: [
+    [8, 6.6, '#f3f1ea'], [7.6, 6.6, '#f3f1ea'], [7, 4, '#f3f1ea']] },
+  // Calle Garcilaso de la Vega, acera derecha, pasos 12306-12307 (cercado_nuevo, intento 0)
+  { a: [517.4, -3326.5], b: [536.5, -3331.9], fondo: 9, ajustar: true, casas: [
+    [7, 4, '#f3f1ea'], [6.5, 4, '#f3f1ea'], [6.3, 4, '#f3f1ea']] },
+  // Calle Garcilaso de la Vega, acera izquierda, pasos 12308-12309 (cercado_nuevo, intento 0)
+  { a: [253.2, -3014.1], b: [265.7, -3016.8], fondo: 9, ajustar: true, casas: [
+    [6.5, 4, '#f0dfb0'], [6.4, 4, '#f0dfb0']] },
+  // Calle Garcilaso de la Vega, acera derecha, paso 12309 (cercado_nuevo, intento 0)
+  { a: [283.5, -3018.3], b: [285.6, -3025.7], fondo: 9, ajustar: true, casas: [
+    [7.6, 0, '#f3f1ea', { solar: 'tapia' }]] },
+  // Calle Garcilaso de la Vega, acera derecha, paso 12310 (cercado_nuevo, intento 0)
+  { a: [288, -3037.6], b: [290.4, -3045.6], fondo: 9, ajustar: true, casas: [
+    [8.3, 4, '#f3f1ea']] },
+  // Calle Garcilaso de la Vega, acera izquierda, paso 12311 (cercado_nuevo, intento 0)
+  { a: [272.4, -3051.7], b: [274.3, -3057.3], fondo: 9, ajustar: true, casas: [
+    [5.9, 6.6, '#f3f1ea']] },
+  // Calle Garcilaso de la Vega, acera izquierda, paso 12312 (cercado_nuevo, intento 0)
+  { a: [277, -3064], b: [279.9, -3073.3], fondo: 9, ajustar: true, casas: [
+    [9.7, 4, '#f3f1ea']] },
+  // Calle Garcilaso de la Vega, acera derecha, paso 12312 (cercado_nuevo, intento 0)
+  { a: [295.1, -3060.1], b: [297.7, -3068.1], fondo: 9, ajustar: true, casas: [
+    [8.4, 4, '#f3f1ea']] },
+  // Calle Garcilaso de la Vega, acera derecha, paso 12313 (cercado_nuevo, intento 0)
+  { a: [299.6, -3079.4], b: [302.2, -3087.4], fondo: 9, ajustar: true, casas: [
+    [8.4, 4, '#f3f1ea']] },
+  // Calle Garcilaso de la Vega, acera derecha, pasos 12314-12315 (cercado_nuevo, intento 0)
+  { a: [305.4, -3097.2], b: [309.1, -3110], fondo: 9, ajustar: true, casas: [
+    [5, 4, '#f3f1ea'], [3.8, 0, '#f3f1ea', { solar: 'murete' }], [4.5, 4, '#f3f1ea']] },
+  // Calle Garcilaso de la Vega, acera izquierda, paso 12315 (cercado_nuevo, intento 0)
+  { a: [292.5, -3112.4], b: [294.2, -3118.5], fondo: 9, ajustar: true, casas: [
+    [6.4, 4, '#f3f1ea']] },
+  // Calle Garcilaso de la Vega, acera derecha, pasos 12316-12317 (cercado_nuevo, intento 0)
+  { a: [326.9, -3122.3], b: [313.3, -3126.2], fondo: 9, ajustar: true, casas: [
+    [7, 4, '#f3f1ea'], [7.2, 4, '#f3f1ea']] },
+  // Calle Garcilaso de la Vega, acera izquierda, paso 12318 (cercado_nuevo, intento 0)
+  { a: [307.2, -3156], b: [309.4, -3162.7], fondo: 9, ajustar: true, casas: [
+    [7.1, 6.6, '#f3f1ea']] },
+  // Calle Garcilaso de la Vega, acera izquierda, paso 12319 (cercado_nuevo, intento 0)
+  { a: [310, -3168.1], b: [312.3, -3173.8], fondo: 9, ajustar: true, casas: [
+    [6.1, 4, '#f3f1ea']] },
+  // Calle Garcilaso de la Vega, acera derecha, paso 12319 (cercado_nuevo, intento 0)
+  { a: [322.6, -3160.5], b: [325.2, -3168.7], fondo: 9, ajustar: true, casas: [
+    [8.6, 6.6, '#efe3c4']] },
+  // Calle Garcilaso de la Vega, acera izquierda, paso 12320 (cercado_nuevo, intento 0)
+  { a: [309, -3180.9], b: [311.7, -3187.6], fondo: 9, ajustar: true, casas: [
+    [7.2, 6.6, '#e8d8a8']] },
+  // Calle Garcilaso de la Vega, acera derecha, paso 12320 (cercado_nuevo, intento 0)
+  { a: [328.8, -3173.9], b: [331, -3182.7], fondo: 9, ajustar: true, casas: [
+    [9.1, 4, '#f3f1ea']] },
+  // Calle Garcilaso de la Vega, acera izquierda, paso 12321 (cercado_nuevo, intento 0)
+  { a: [316.1, -3189.1], b: [319.1, -3196.9], fondo: 9, ajustar: true, casas: [
+    [8.3, 6.6, '#f3f1ea']] },
+  // Calle Garcilaso de la Vega, acera derecha, paso 12322 (cercado_nuevo, intento 0)
+  { a: [333.2, -3194.4], b: [335.5, -3204.2], fondo: 9, ajustar: true, casas: [
+    [6, 6.6, '#f3f1ea'], [4, 4, '#f3f1ea']] },
+  // Calle Garcilaso de la Vega, acera izquierda, paso 12323 (cercado_nuevo, intento 0)
+  { a: [323.9, -3230], b: [325.3, -3235.3], fondo: 9, ajustar: true, casas: [
+    [5.4, 6.6, '#f3f1ea']] },
+  // Calle Garcilaso de la Vega, acera derecha, paso 12323 (cercado_nuevo, intento 0)
+  { a: [345.4, -3227.4], b: [351.2, -3231.8], fondo: 9, ajustar: true, casas: [
+    [7.3, 6.6, '#f3f1ea']] },
+  // Calle Garcilaso de la Vega, acera derecha, pasos 12324-12327 (cercado_nuevo, intento 0)
+  { a: [346.9, -3237], b: [354.9, -3269], fondo: 9, ajustar: true, casas: [
+    [4.5, 4, '#f3f1ea'], [7, 4, '#f3f1ea'], [7.5, 6.6, '#f3f1ea'], [4, 4, '#f3f1ea'], [6.5, 4, '#f3f1ea'], [3.4, 4, '#f3f1ea']] },
+  // Calle Garcilaso de la Vega, acera izquierda, paso 12324 (cercado_nuevo, intento 0)
+  { a: [328.9, -3239.7], b: [331, -3249.5], fondo: 9, ajustar: true, casas: [
+    [10, 4, '#f3f1ea']] },
+  // Calle Garcilaso de la Vega, acera izquierda, paso 12326 (cercado_nuevo, intento 0)
+  { a: [333.1, -3267], b: [342.6, -3269.9], fondo: 9, ajustar: true, casas: [
+    [10, 4, '#f3f1ea']] },
+  // Calle Garcilaso de la Vega, acera derecha, paso 12329 (cercado_nuevo, intento 0)
+  { a: [376.3, -3282.1], b: [381.8, -3283.6], fondo: 9, ajustar: true, casas: [
+    [5.8, 4, '#f3f1ea']] },
+  // Calle Cardenal Cisneros, acera izquierda, pasos 12331-12332 (cercado_nuevo, intento 0)
+  { a: [204.3, -3239.3], b: [205.9, -3221.3], fondo: 9, ajustar: true, casas: [
+    [5.5, 4, '#f3f1ea'], [6, 4, '#f3f1ea'], [6.6, 6.6, '#f3f1ea']] },
+  // Calle Cardenal Cisneros, acera derecha, pasos 12332-12333 (cercado_nuevo, intento 0)
+  { a: [188.3, -3227.2], b: [189.4, -3208.4], fondo: 9, ajustar: true, casas: [
+    [6.5, 4, '#f3f1ea'], [5.5, 4, '#f3f1ea'], [6.8, 4, '#f3f1ea']] },
+  // Calle Cardenal Cisneros, acera izquierda, pasos 12334-12335 (cercado_nuevo, intento 0)
+  { a: [207.7, -3207.1], b: [208.8, -3189], fondo: 9, ajustar: true, casas: [
+    [5.5, 6.6, '#f3f1ea'], [5.5, 6.6, '#f3f1ea'], [4, 6.6, '#f3f1ea'], [3, 6.6, '#f3f1ea']] },
+  // Calle Cardenal Cisneros, acera derecha, pasos 12334-12335 (cercado_nuevo, intento 0)
+  { a: [184.1, -3201.6], b: [185.7, -3183.3], fondo: 9, ajustar: true, casas: [
+    [9, 4, '#f3f1ea'], [9.5, 4, '#f3f1ea']] },
+  // Calle Cardenal Cisneros, acera izquierda, paso 12336 (cercado_nuevo, intento 0)
+  { a: [210.1, -3181.7], b: [210.8, -3171.7], fondo: 9, ajustar: true, casas: [
+    [10, 6.6, '#f3f1ea']] },
+  // Calle Cardenal Cisneros, acera izquierda, pasos 12337-12338 (cercado_nuevo, intento 0)
+  { a: [217.2, -3155.5], b: [217.6, -3150.5], fondo: 9, ajustar: true, casas: [
+    [5, 4, '#f3f1ea']] },
+  // Calle Cardenal Cisneros, acera derecha, paso 12338 (cercado_nuevo, intento 0)
+  { a: [196.1, -3145.4], b: [196.8, -3135.5], fondo: 9, ajustar: true, casas: [
+    [10, 6.6, '#eef0f2']] },
+  // Calle Cardenal Cisneros, acera izquierda, paso 12339 (cercado_nuevo, intento 0)
+  { a: [217, -3129.1], b: [216.5, -3122.2], fondo: 9, ajustar: true, casas: [
+    [6.9, 4, '#f3f1ea']] },
+  // Calle Cardenal Cisneros, acera derecha, paso 12340 (cercado_nuevo, intento 0)
+  { a: [199, -3120.7], b: [198.3, -3110.7], fondo: 9, ajustar: true, casas: [
+    [10, 4, '#f3f1ea']] },
+  // Calle Cardenal Cisneros, acera izquierda, pasos 12341-12343 (cercado_nuevo, intento 0)
+  { a: [208.6, -3097.1], b: [201.7, -3067.7], fondo: 9, ajustar: true, casas: [
+    [9, 4, '#f3f1ea'], [10, 4, '#f3f1ea'], [11.2, 4, '#f3f1ea']] },
+  // Calle Cardenal Cisneros, acera derecha, pasos 12343-12344 (cercado_nuevo, intento 0)
+  { a: [186.7, -3079.2], b: [181.7, -3064.9], fondo: 9, ajustar: true, casas: [
+    [7.6, 6.6, '#efe3c4'], [7.6, 6.6, '#efe3c4']] },
+  // Calle Cardenal Cisneros, acera izquierda, pasos 12345-12346 (cercado_nuevo, intento 0)
+  { a: [171.5, -2955.8], b: [165, -2938], fondo: 9, ajustar: true, casas: [
+    [9.5, 4, '#f3f1ea'], [9.5, 4, '#f3f1ea']] },
+  // Calle Cardenal Cisneros, acera derecha, pasos 12345-12346 (cercado_nuevo, intento 0)
+  { a: [151.1, -2964.5], b: [144.3, -2940.5], fondo: 9, ajustar: true, casas: [
+    [12, 4, '#f3f1ea'], [13, 4, '#efe2dc']] },
+  // Calle Cardenal Cisneros, acera izquierda, pasos 12347-12348 (cercado_nuevo, intento 0)
+  { a: [163.3, -2925.1], b: [157.8, -2905], fondo: 9, ajustar: true, casas: [
+    [11, 4, '#f3f1ea'], [9.9, 4, '#f3f1ea']] },
+  // Calle Cardenal Cisneros, acera derecha, paso 12348 (cercado_nuevo, intento 0)
+  { a: [140, -2920.5], b: [137, -2911], fondo: 9, ajustar: true, casas: [
+    [10, 4, '#f3f1ea']] },
+  // Calle Emiliano Zapata, acera derecha, paso 12349 (cercado_nuevo, intento 0)
+  { a: [316.9, -3000.5], b: [314.4, -2992.5], fondo: 9, ajustar: true, casas: [
+    [8.4, 6.6, '#ecdcc0']] },
+  // Calle Emiliano Zapata, acera derecha, paso 12350 (cercado_nuevo, intento 0)
+  { a: [312, -2980.8], b: [310.5, -2975.9], fondo: 9, ajustar: true, casas: [
+    [5.1, 6.6, '#f3f1ea']] },
+  // Calle Emiliano Zapata, acera izquierda, paso 12351 (cercado_nuevo, intento 0)
+  { a: [324.7, -2960], b: [322.4, -2951.8], fondo: 9, ajustar: true, casas: [
+    [8.5, 4, '#f3f1ea']] },
+  // Calle Emiliano Zapata, acera izquierda, paso 12352 (cercado_nuevo, intento 0)
+  { a: [320.7, -2939.9], b: [318.7, -2932.8], fondo: 9, ajustar: true, casas: [
+    [7.4, 4, '#f3f1ea']] },
+  // Calle Emiliano Zapata, acera derecha, pasos 12353-12354 (cercado_nuevo, intento 0)
+  { a: [299.1, -2924.9], b: [294.7, -2909.3], fondo: 9, ajustar: true, casas: [
+    [8, 4, '#d8b9a6'], [8.2, 4, '#d8b9a6']] },
+  // Calle Emiliano Zapata, acera izquierda, pasos 12353-12354 (cercado_nuevo, intento 0)
+  { a: [316.9, -2919.4], b: [312.8, -2904], fondo: 9, ajustar: true, casas: [
+    [8, 4, '#f3f1ea'], [7.9, 4, '#f3f1ea']] },
+  // Calle Emiliano Zapata, acera derecha, paso 12355 (cercado_nuevo, intento 0)
+  { a: [281.9, -2903.5], b: [290.6, -2901], fondo: 9, ajustar: true, casas: [
+    [9.1, 6.6, '#f3f1ea']] },
+  // Calle Emiliano Zapata, acera izquierda, paso 12355 (cercado_nuevo, intento 0)
+  { a: [309, -2900.6], b: [306.6, -2891.5], fondo: 9, ajustar: true, casas: [
+    [9.4, 4, '#f3f1ea']] },
+  // Calle Emiliano Zapata, acera izquierda, pasos 12356-12357 (cercado_nuevo, intento 0)
+  { a: [297.9, -2862.4], b: [294.1, -2848.3], fondo: 9, ajustar: true, casas: [
+    [8, 4, '#f3f1ea'], [6.5, 4, '#f3f1ea']] },
+  // Calle Emiliano Zapata, acera izquierda, paso 12358 (cercado_nuevo, intento 0)
+  { a: [294.3, -2841.3], b: [291.7, -2833.1], fondo: 9, ajustar: true, casas: [
+    [8.6, 4, '#efe3c4']] },
+  // Calle Emiliano Zapata, acera izquierda, pasos 12362-12363 (cercado_nuevo, intento 0)
+  { a: [363.2, -3096.6], b: [358.6, -3081.6], fondo: 9, ajustar: true, casas: [
+    [8, 4, '#f3f1ea'], [7.6, 4, '#f3f1ea']] },
+  // Calle Emiliano Zapata, acera derecha, paso 12363 (cercado_nuevo, intento 0)
+  { a: [342.9, -3092.2], b: [340.9, -3086.1], fondo: 9, ajustar: true, casas: [
+    [6.5, 4, '#f3f1ea']] },
+  // Calle Emiliano Zapata, acera derecha, paso 12364 (cercado_nuevo, intento 0)
+  { a: [340.2, -3079.6], b: [337.9, -3072.8], fondo: 9, ajustar: true, casas: [
+    [7.2, 4, '#f3f1ea']] },
+  // Calle Emiliano Zapata, acera izquierda, paso 12364 (cercado_nuevo, intento 0)
+  { a: [363, -3073.9], b: [360.8, -3066.2], fondo: 9, ajustar: true, casas: [
+    [8, 4, '#f3f1ea']] },
+  // Calle Emiliano Zapata, acera derecha, pasos 12365-12366 (cercado_nuevo, intento 0)
+  { a: [333.7, -3060.8], b: [329.1, -3046.7], fondo: 9, ajustar: true, casas: [
+    [7.4, 6.6, '#f3f1ea'], [7.4, 6.6, '#f3f1ea']] },
+  // Calle Emiliano Zapata, acera izquierda, paso 12366 (cercado_nuevo, intento 0)
+  { a: [348.8, -3045.7], b: [345.8, -3036.2], fondo: 9, ajustar: true, casas: [
+    [10, 4, '#e4cfc9']] },
+  // Calle Emiliano Zapata, acera derecha, paso 12367 (cercado_nuevo, intento 0)
+  { a: [331.5, -3038.6], b: [328.7, -3029], fondo: 9, ajustar: true, casas: [
+    [10, 4, '#ecd9b5']] },
+  // Calle Eloy Escobar, acera izquierda, pasos 12368-12369 (cercado_nuevo, intento 0)
+  { a: [380.3, -3370.7], b: [385.6, -3373.2], fondo: 9, ajustar: true, casas: [
+    [5.9, 6.6, '#e9edf2']] },
+  // Calle Eloy Escobar, acera izquierda, pasos 12370-12371 (cercado_nuevo, intento 0)
+  { a: [338.4, -3349.9], b: [321.5, -3344.4], fondo: 9, ajustar: true, casas: [
+    [9, 4, '#f3f1ea'], [8.7, 4, '#f3f1ea']] },
+  // Calle Eloy Escobar, acera derecha, paso 12371 (cercado_nuevo, intento 0)
+  { a: [318.9, -3367.3], b: [316.9, -3361.3], fondo: 9, ajustar: true, casas: [
+    [6.3, 6.6, '#f1ede4']] },
+  // Calle Eloy Escobar, acera izquierda, paso 12372 (cercado_nuevo, intento 0)
+  { a: [316.8, -3345.2], b: [307.7, -3341], fondo: 9, ajustar: true, casas: [
+    [10, 4, '#a9abad']] },
+  // Calle Eloy Escobar, acera derecha, paso 12373 (cercado_nuevo, intento 0)
+  { a: [299.1, -3355.3], b: [291.5, -3354], fondo: 9, ajustar: true, casas: [
+    [7.7, 6.6, '#f3f1ea']] },
+  // Calle Eloy Escobar, acera derecha, pasos 12374-12375 (cercado_nuevo, intento 0)
+  { a: [276.5, -3345.2], b: [259.2, -3335.9], fondo: 9, ajustar: true, casas: [
+    [9.5, 6.6, '#f3f1ea'], [10.2, 6.6, '#f3f1ea']] },
+  // Calle Eloy Escobar, acera derecha, pasos 12376-12377 (cercado_nuevo, intento 0)
+  { a: [254, -3333.2], b: [237.5, -3325.5], fondo: 9, ajustar: true, casas: [
+    [9, 6.6, '#f3f1ea'], [9.2, 6.6, '#f3f1ea']] },
+  // Calle Eloy Escobar, acera izquierda, paso 12376 (cercado_nuevo, intento 0)
+  { a: [266.7, -3313.6], b: [256.8, -3312.1], fondo: 9, ajustar: true, casas: [
+    [10, 6.6, '#e6ebf2']] },
+  // Calle Eloy Escobar, acera izquierda, pasos 12378-12379 (cercado_nuevo, intento 0)
+  { a: [243.1, -3306.7], b: [226.4, -3301.3], fondo: 9, ajustar: true, casas: [
+    [6, 6.6, '#f3f1ea'], [6, 6.6, '#f3f1ea'], [5.5, 6.6, '#f3f1ea']] },
+  // Calle Eloy Escobar, acera derecha, pasos 12378-12379 (cercado_nuevo, intento 0)
+  { a: [232.3, -3322.2], b: [216.2, -3314.8], fondo: 9, ajustar: true, casas: [
+    [8.5, 4, '#f3f1ea'], [9.2, 4, '#f3f1ea']] },
+  // Calle Eloy Escobar, acera izquierda, pasos 12380-12381 (cercado_nuevo, intento 0)
+  { a: [221.3, -3296.1], b: [202.2, -3287.6], fondo: 9, ajustar: true, casas: [
+    [11, 6.6, '#e6ebf5'], [9.9, 6.6, '#e6ebf5']] },
+  // Calle Eloy Escobar, acera derecha, paso 12381 (cercado_nuevo, intento 0)
+  { a: [202.2, -3310.5], b: [193.2, -3306.3], fondo: 9, ajustar: true, casas: [
+    [9.9, 0, '#5a5f62', { solar: 'tapia' }]] },
+  // Calle Copérnico, acera izquierda, pasos 12382-12383 (cercado_nuevo, intento 0)
+  { a: [267.2, -3372.3], b: [250.3, -3363.9], fondo: 9, ajustar: true, casas: [
+    [9, 4, '#f3f1ea'], [9.8, 4, '#f3f1ea']] },
+  // Calle Copérnico, acera derecha, paso 12383 (cercado_nuevo, intento 0)
+  { a: [250.6, -3387.5], b: [242.1, -3383.6], fondo: 9, ajustar: true, casas: [
+    [9.4, 6.6, '#f3f1ea']] },
+  // Calle Copérnico, acera izquierda, pasos 12384-12385 (cercado_nuevo, intento 0)
+  { a: [244.2, -3363], b: [229, -3356.3], fondo: 9, ajustar: true, casas: [
+    [8, 6.6, '#f3f1ea'], [8.5, 6.6, '#f3f1ea']] },
+  // Calle Copérnico, acera derecha, paso 12384 (cercado_nuevo, intento 0)
+  { a: [237.7, -3385], b: [232.5, -3382.9], fondo: 9, ajustar: true, casas: [
+    [5.6, 4, '#f3f1ea']] },
+  // Calle Copérnico, acera derecha, paso 12385 (cercado_nuevo, intento 0)
+  { a: [228.8, -3379.8], b: [221.5, -3376.5], fondo: 9, ajustar: true, casas: [
+    [8, 0, '#6b6866', { solar: 'tapia' }]] },
+  // Calle Copérnico, acera izquierda, pasos 12386-12387 (cercado_nuevo, intento 0)
+  { a: [224.2, -3351], b: [208.1, -3343.3], fondo: 9, ajustar: true, casas: [
+    [9, 4, '#c5cfdc'], [8.8, 4, '#c5cfdc']] },
+  // Calle Copérnico, acera derecha, pasos 12386-12387 (cercado_nuevo, intento 0)
+  { a: [216.7, -3371.9], b: [198.7, -3364.7], fondo: 9, ajustar: true, casas: [
+    [10, 4, '#e6e2e8'], [9.4, 4, '#e6e2e8']] },
+  // Calle Copérnico, acera izquierda, pasos 12388-12389 (cercado_nuevo, intento 0)
+  { a: [198.9, -3340.5], b: [184.2, -3333.9], fondo: 9, ajustar: true, casas: [
+    [5.5, 4, '#f3f1ea'], [10.6, 6.6, '#f3f1ea']] },
+  // Calle Copérnico, acera derecha, paso 12388 (cercado_nuevo, intento 0)
+  { a: [192.5, -3353.3], b: [187.7, -3351.1], fondo: 9, ajustar: true, casas: [
+    [5.3, 4, '#f3f1ea']] },
+  // Calle Copérnico, acera izquierda, pasos 12390-12391 (cercado_nuevo, intento 0)
+  { a: [176, -3330.2], b: [159.7, -3322.4], fondo: 9, ajustar: true, casas: [
+    [9, 6.6, '#f3f1ea'], [9.1, 6.6, '#f3f1ea']] },
+  // Calle Copérnico, acera derecha, paso 12391 (cercado_nuevo, intento 0)
+  { a: [158.3, -3344], b: [151.6, -3344.5], fondo: 9, ajustar: true, casas: [
+    [6.7, 4, '#f3f1ea']] },
+  // Calle Copérnico, acera derecha, paso 12392 (cercado_nuevo, intento 0)
+  { a: [267.2, -3372.3], b: [270.5, -3365.4], fondo: 9, ajustar: true, casas: [
+    [7.6, 4, '#f3f1ea']] },
+  // Calle Copérnico, acera izquierda, paso 12393 (cercado_nuevo, intento 0)
+  { a: [289.5, -3365.7], b: [291.3, -3355.8], fondo: 9, ajustar: true, casas: [
+    [10, 6.6, '#eef0f4']] },
+  // Calle Copérnico, acera derecha, paso 12394 (cercado_nuevo, intento 0)
+  { a: [273.3, -3351.1], b: [276.5, -3345.2], fondo: 9, ajustar: true, casas: [
+    [6.8, 6.6, '#f3f1ea']] },
+  // Calle César Falcón, acera derecha, paso 12395 (cercado_nuevo, intento 0)
+  { a: [204.3, -3239.3], b: [209.5, -3239.8], fondo: 9, ajustar: true, casas: [
+    [5.2, 4, '#f3f1ea']] },
+  // Calle César Falcón, acera izquierda, paso 12396 (cercado_nuevo, intento 0)
+  { a: [206.6, -3264.3], b: [215.9, -3268], fondo: 9, ajustar: true, casas: [
+    [10, 4, '#f3f1ea']] },
+  // Calle César Falcón, acera derecha, pasos 12397-12398 (cercado_nuevo, intento 0)
+  { a: [232, -3245.6], b: [250, -3253.2], fondo: 9, ajustar: true, casas: [
+    [9.5, 4, '#f3f1ea'], [10.1, 6.6, '#f3f1ea']] },
+  // Calle César Falcón, acera izquierda, paso 12399 (cercado_nuevo, intento 0)
+  { a: [240.7, -3275.4], b: [250.5, -3277.1], fondo: 9, ajustar: true, casas: [
+    [10, 6.6, '#f3f1ea']] },
+  // Calle César Falcón, acera derecha, paso 12400 (cercado_nuevo, intento 0)
+  { a: [267.8, -3263.7], b: [273.1, -3265.3], fondo: 9, ajustar: true, casas: [
+    [5.6, 6.6, '#f3f1ea']] },
+  // Calle César Falcón, acera derecha, pasos 12401-12402 (cercado_nuevo, intento 0)
+  { a: [284.5, -3270.9], b: [303.7, -3279.8], fondo: 9, ajustar: true, casas: [
+    [10.6, 4, '#f3f1ea'], [10.6, 4, '#f3f1ea']] },
+  // Calle César Falcón, acera izquierda, paso 12402 (cercado_nuevo, intento 0)
+  { a: [285.9, -3293.3], b: [294.9, -3297.6], fondo: 9, ajustar: true, casas: [
+    [10, 4, '#f1dede']] },
+  // Calle César Falcón, acera derecha, pasos 12403-12404 (cercado_nuevo, intento 0)
+  { a: [313.8, -3285.2], b: [330.4, -3293.3], fondo: 9, ajustar: true, casas: [
+    [10.2, 4, '#eef1f6'], [8.3, 4, '#eef1f6']] },
+  // Calle César Falcón, acera izquierda, pasos 12403-12404 (cercado_nuevo, intento 0)
+  { a: [305.4, -3308.1], b: [319.2, -3311.1], fondo: 9, ajustar: true, casas: [
+    [7.5, 6.6, '#f3efe6'], [6.6, 6.6, '#f3f1ea']] },
+  // Calle César Falcón, acera derecha, pasos 12405-12406 (cercado_nuevo, intento 0)
+  { a: [338.2, -3301.4], b: [354.9, -3307], fondo: 9, ajustar: true, casas: [
+    [9, 4, '#f3f1ea'], [8.6, 4, '#f3f1ea']] },
+  // Calle César Falcón, acera izquierda, pasos 12405-12406 (cercado_nuevo, intento 0)
+  { a: [329.2, -3316.8], b: [343.8, -3322.4], fondo: 9, ajustar: true, casas: [
+    [6.4, 4, '#f3f1ea'], [9.3, 4, '#f3f1ea']] },
+  // Calle César Falcón, acera izquierda, pasos 12407-12408 (cercado_nuevo, intento 0)
+  { a: [349.8, -3328.3], b: [365.8, -3332.7], fondo: 9, ajustar: true, casas: [
+    [7, 4, '#f3f1ea'], [9.6, 4, '#f3f1ea']] },
+  // Calle Horacio Quiroga, acera derecha, paso 12409 (cercado_nuevo, intento 0)
+  { a: [224.8, -3040.4], b: [226.5, -3046.6], fondo: 9, ajustar: true, casas: [
+    [6.4, 4, '#e4e2dd']] },
+  // Calle Horacio Quiroga, acera derecha, pasos 12413-12414 (cercado_nuevo, intento 0)
+  { a: [211.8, -2988.8], b: [216.5, -3004], fondo: 9, ajustar: true, casas: [
+    [15.9, 0, '#f3f1ea', { solar: 'abierto' }]] },
+  // Calle Horacio Quiroga, acera derecha, pasos 12415-12416 (cercado_nuevo, intento 0)
+  { a: [215.3, -3010.9], b: [220, -3026.1], fondo: 9, ajustar: true, casas: [
+    [8, 4, '#f3f1ea'], [7.9, 4, '#f3f1ea']] },
+  // Calle Horacio Quiroga, acera izquierda, pasos 12418-12419 (cercado_nuevo, intento 0)
+  { a: [201.6, -2952.1], b: [197.6, -2937.7], fondo: 9, ajustar: true, casas: [
+    [7.5, 4, '#f3f1ea'], [7.4, 4, '#f3f1ea']] },
+  // Calle Horacio Quiroga, acera izquierda, paso 12420 (cercado_nuevo, intento 0)
+  { a: [196.7, -2931.1], b: [194.8, -2924.3], fondo: 9, ajustar: true, casas: [
+    [7.2, 4, '#f3f1ea']] },
+  // Calle Horacio Quiroga, acera izquierda, paso 12422 (cercado_nuevo, intento 0)
+  { a: [194.5, -2908.9], b: [191.7, -2899.3], fondo: 9, ajustar: true, casas: [
+    [10, 4, '#f3f1ea']] },
+  // Calle Horacio Quiroga, acera izquierda, paso 12423 (cercado_nuevo, intento 0)
+  { a: [180.1, -2875], b: [178.5, -2869.2], fondo: 9, ajustar: true, casas: [
+    [6, 6.6, '#f3f1ea']] },
+  // Calle Caravaggio, acera izquierda, pasos 12425-12426 (cercado_nuevo, intento 0)
+  { a: [345.4, -3227.4], b: [354.7, -3215.2], fondo: 9, ajustar: true, casas: [
+    [8, 6.6, '#f3f1ea'], [7.4, 6.6, '#f3f1ea']] },
+  // Calle Caravaggio, acera izquierda, pasos 12428-12429 (cercado_nuevo, intento 0)
+  { a: [366.6, -3202.1], b: [379.2, -3184.5], fondo: 9, ajustar: true, casas: [
+    [9, 4, '#f3f1ea'], [6.5, 6.6, '#f3f1ea'], [6.2, 4, '#f3f1ea']] },
+  // Calle Caravaggio, acera derecha, paso 12430 (cercado_nuevo, intento 0)
+  { a: [364.4, -3170.6], b: [369.8, -3162.9], fondo: 9, ajustar: true, casas: [
+    [9.5, 4, '#4a4745']] },
+  // Calle Caravaggio, acera izquierda, paso 12431 (cercado_nuevo, intento 0)
+  { a: [552.9, -3143.7], b: [546, -3143.3], fondo: 9, ajustar: true, casas: [
+    [7, 4, '#e6d3b8']] },
+  // Calle Caravaggio, acera izquierda, pasos 12432-12433 (cercado_nuevo, intento 0)
+  { a: [539, -3140.1], b: [525.9, -3138.9], fondo: 9, ajustar: true, casas: [
+    [13.2, 6.6, '#f3f1ea']] },
+  // Calle Caravaggio, acera izquierda, pasos 12434-12435 (cercado_nuevo, intento 0)
+  { a: [517.7, -3138.9], b: [500.2, -3133.4], fondo: 9, ajustar: true, casas: [
+    [9.5, 4, '#e6d3b8'], [8.8, 4, '#e6d3b8']] },
+  // Calle Dante, acera derecha, pasos 12439-12440 (cercado_nuevo, intento 0)
+  { a: [309.1, -3110], b: [322.3, -3106.3], fondo: 9, ajustar: true, casas: [
+    [13.7, 4, '#f3f1ea']] },
+  // Calle Dante, acera derecha, pasos 12441-12442 (cercado_nuevo, intento 0)
+  { a: [331.9, -3103.4], b: [345.1, -3099.1], fondo: 9, ajustar: true, casas: [
+    [7, 4, '#f3f1ea'], [6.9, 4, '#f3f1ea']] },
+  // Calle Dante, acera izquierda, paso 12441 (cercado_nuevo, intento 0)
+  { a: [335.5, -3122.9], b: [342.8, -3120.8], fondo: 9, ajustar: true, casas: [
+    [7.6, 4, '#f3f1ea']] },
+  // Calle Dante, acera derecha, pasos 12443-12447 (cercado_nuevo, intento 0)
+  { a: [362.3, -3095.6], b: [380.6, -3090], fondo: 9, ajustar: true, casas: [
+    [5, 0, '#f3f1ea', { solar: 'tapia' }], [7, 6.6, '#f3f1ea'], [7.1, 4, '#f3f1ea']] },
+  // Calle Dante, acera izquierda, paso 12443 (cercado_nuevo, intento 0)
+  { a: [366.8, -3117.2], b: [374.3, -3113.2], fondo: 9, ajustar: true, casas: [
+    [8.5, 0, '#f3f1ea', { solar: 'tapia' }]] },
+  // Calle Dante, acera izquierda, paso 12444 (cercado_nuevo, intento 0)
+  { a: [373.5, -3102.4], b: [378.5, -3100.8], fondo: 9, ajustar: true, casas: [
+    [5.3, 0, '#a9abad', { solar: 'tapia' }]] },
+  // Calle Dante, acera izquierda, pasos 12447-12448 (cercado_nuevo, intento 0)
+  { a: [396.8, -3077.6], b: [391.1, -3057.4], fondo: 9, ajustar: true, casas: [
+    [7.5, 6.6, '#f3f1ea'], [6.5, 6.6, '#f3f1ea'], [7, 6.6, '#f3f1ea']] },
+  // Calle Fernando Alegría, acera derecha, paso 12449 (cercado_nuevo, intento 0)
+  { a: [214.4, -3064.7], b: [204.7, -3067], fondo: 9, ajustar: true, casas: [
+    [10, 4, '#f3f1ea']] },
+  // Calle Fernando Alegría, acera derecha, pasos 12452-12453 (cercado_nuevo, intento 0)
+  { a: [167.9, -3086.3], b: [156.6, -3088.7], fondo: 9, ajustar: true, casas: [
+    [5.5, 4, '#f3f1ea'], [6, 4, '#f3f1ea']] },
+  // Calle Fernando Alegría, acera derecha, paso 12454 (cercado_nuevo, intento 0)
+  { a: [153.4, -3157.2], b: [152.7, -3164.5], fondo: 9, ajustar: true, casas: [
+    [7.3, 6.6, '#f3f1ea']] },
+  // Calle Fernando Alegría, acera derecha, paso 12455 (cercado_nuevo, intento 0)
+  { a: [152.4, -3172], b: [152, -3179.7], fondo: 9, ajustar: true, casas: [
+    [7.8, 4, '#f3f1ea']] },
+  // Calle Fernando Alegría, acera derecha, paso 12456 (cercado_nuevo, intento 0)
+  { a: [162.4, -3238.4], b: [168.9, -3238.7], fondo: 9, ajustar: true, casas: [
+    [6.5, 6.6, '#f3f1ea']] },
+  // Calle Fernando Alegría, acera derecha, paso 12459 (cercado_nuevo, intento 0)
+  { a: [154.3, -3191.5], b: [153.8, -3197.3], fondo: 9, ajustar: true, casas: [
+    [5.9, 6.6, '#f3f1ea']] },
+  // Calle Fernando Alegría, acera derecha, paso 12463 (cercado_nuevo, intento 0)
+  { a: [148.5, -3208.2], b: [148.2, -3216.6], fondo: 9, ajustar: true, casas: [
+    [8.4, 6.6, '#f3f1ea']] },
+  // Calle Fernando Alegría, acera derecha, paso 12464 (cercado_nuevo, intento 0)
+  { a: [146.7, -3237.8], b: [153.9, -3238], fondo: 9, ajustar: true, casas: [
+    [7.2, 0, '#34302d', { solar: 'tapia' }]] },
+  // Calle Fernando Alegría, acera derecha, paso 12466 (cercado_nuevo, intento 0)
+  { a: [147.2, -3227], b: [146.8, -3235.7], fondo: 9, ajustar: true, casas: [
+    [8.7, 6.6, '#f3f1ea']] },
+  // Calle Pedro de Cornelius, acera derecha, pasos 12467-12468 (cercado_nuevo, intento 0)
+  { a: [245.4, -2954.3], b: [228.7, -2959.1], fondo: 9, ajustar: true, casas: [
+    [8, 6.6, '#f3f1ea'], [9.4, 6.6, '#f3f1ea']] },
+  // Calle Pedro de Cornelius, acera izquierda, paso 12469 (cercado_nuevo, intento 0)
+  { a: [212.4, -2949.1], b: [204.7, -2951.2], fondo: 9, ajustar: true, casas: [
+    [8, 4, '#f3f1ea']] },
+  // Calle Pedro de Cornelius, acera derecha, paso 12470 (cercado_nuevo, intento 0)
+  { a: [169.9, -2955.8], b: [179, -2952.1], fondo: 9, ajustar: true, casas: [
+    [9.8, 4, '#f3f1ea']] },
+  // Calle Pedro de Cornelius, acera izquierda, pasos 12471-12472 (cercado_nuevo, intento 0)
+  { a: [299.8, -2924.6], b: [281.5, -2930.1], fondo: 9, ajustar: true, casas: [
+    [5.5, 4, '#e8c3ae'], [8, 4, '#e8c3ae'], [5.5, 4, '#e8c3ae']] },
+  // Calle Angel de Estrada, acera izquierda, pasos 12475-12476 (cercado_nuevo, intento 0)
+  { a: [175.8, -2856.3], b: [172.7, -2845.5], fondo: 9, ajustar: true, casas: [
+    [5, 6.6, '#f3f1ea'], [6.3, 6.6, '#f3f1ea']] },
+  // Calle Angel de Estrada, acera derecha, paso 12476 (cercado_nuevo, intento 0)
+  { a: [175.2, -2826.7], b: [183.8, -2823.5], fondo: 9, ajustar: true, casas: [
+    [9.2, 6.6, '#f3f1ea']] },
+  // Calle Angel de Estrada, acera derecha, paso 12477 (cercado_nuevo, intento 0)
+  { a: [198.4, -2818.4], b: [206.5, -2815.4], fondo: 9, ajustar: true, casas: [
+    [8.7, 4, '#f3f1ea']] },
+  // Calle Juan de Encina, acera derecha, paso 12478 (cercado_nuevo, intento 0)
+  { a: [389.6, -3334.6], b: [388.2, -3342], fondo: 9, ajustar: true, casas: [
+    [7.5, 4, '#f3f1ea']] },
+  // Calle Juan de Encina, acera derecha, paso 12479 (cercado_nuevo, intento 0)
+  { a: [388.9, -3352.4], b: [385.2, -3359.7], fondo: 9, ajustar: true, casas: [
+    [8.2, 6.6, '#f3f1ea']] },
+  // Calle Juan de Encina, acera derecha, paso 12480 (cercado_nuevo, intento 0)
+  { a: [383.2, -3364.6], b: [380.3, -3370.7], fondo: 9, ajustar: true, casas: [
+    [6.8, 6.6, '#f3f1ea']] },
+  // Calle Miguel Caminos, acera izquierda, paso 12481 (cercado_nuevo, intento 0)
+  { a: [175.4, -2759.3], b: [170.2, -2760.4], fondo: 9, ajustar: true, casas: [
+    [5.3, 4, '#f3f1ea']] },
+  // sin nombre 4330, acera derecha, pasos 12484-12485 (cercado_nuevo, intento 0)
+  { a: [522.6, -3298], b: [518.1, -3312], fondo: 9, ajustar: true, casas: [
+    [1.4, 0, '#6b5d52', { solar: 'abierto' }], [7.5, 4, '#f3f1ea'], [5.8, 4, '#f3f1ea']] },
+  // sin nombre 4330, acera izquierda, pasos 12485-12486 (cercado_nuevo, intento 0)
+  { a: [502.1, -3300.6], b: [496.7, -3318.2], fondo: 9, ajustar: true, casas: [
+    [9, 4, '#f3f1ea'], [9.4, 4, '#f3f1ea']] },
+  // sin nombre 4330, acera derecha, paso 12486 (cercado_nuevo, intento 0)
+  { a: [519.1, -3320.4], b: [517.4, -3326.6], fondo: 9, ajustar: true, casas: [
+    [6.4, 4, '#f3f1ea']] },
 ];
