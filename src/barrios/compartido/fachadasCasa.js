@@ -7,6 +7,7 @@ import ACERAS_V206 from './fachadasCasaV206.js';
 import ACERAS_V207 from './fachadasCasaV207.js';
 import ACERAS_V208 from './fachadasCasaV208.js';
 import ACERAS_V214 from './fachadasCasaV214.js';
+import ACERAS_V220 from './fachadasCasaV220.js';
 import ROTULOS_V208 from './rotulosV208.js';
 import ROTULOS_V214 from './rotulosV214.js';
 
@@ -2737,6 +2738,8 @@ const ACERAS = [
   // ===== FOTOS NUEVAS (Version 208): el centro de Arrecife, de las capturas de Look Around de centro (fachadasCasaV208.js) =====
   ...ACERAS_V208,
   ...ACERAS_V214,
+  // (Version 220) los tramos del centro descritos en la 208 que se quedaron fuera por la posicion de la camara (fachadasCasaV220.js)
+  ...ACERAS_V220,
 ];
 
 // (Version 186) naves y bloques que son un solo edificio (Naos, el polígono, Crispín Corujo): se pinta entero, sin

@@ -57,8 +57,8 @@ export default [
   ['Why Not?', -9614.2, 4696.1, 0.236, 0.972, 'gen'],  // Avenida de las Playas, paso 8292, tramo v214_2391
   ['Lani\'s', -9700.4, 4712.2, 0.121, -0.993, 'gen'],  // Avenida de las Playas, paso 8299, tramo v214_2394
   ['Cabrera Medina', -9750.6, 4707.0, 0.974, -0.228, 'gen'],  // Avenida de las Playas, paso 8303, tramo v214_2396
-  ['adidas', -9751.5, 4703.2, 0.974, -0.228, 'retail'],  // Avenida de las Playas, paso 8304, tramo v214_2396
-  ['SONI', -9752.4, 4699.5, 0.974, -0.228, 'gen'],  // Avenida de las Playas, paso 8305, tramo v214_2396
+  ['adidas', -9751.5, 4703.2, 0.974, -0.228, 'retail'],  // Avenida de las Playas, paso 8304, tramo v214_2396 (recolocado en el juego)
+  ['SONI', -9752.4, 4699.5, 0.974, -0.228, 'gen'],  // Avenida de las Playas, paso 8305, tramo v214_2396 (recolocado en el juego)
   ['Capri', -9783.8, 4684.0, 0.51, 0.86, 'gen'],  // Avenida de las Playas, paso 8305, tramo v214_2397
   ['SALÓN DE JUEGOS', -9805.7, 4696.9, 0.51, 0.86, 'gen'],  // Avenida de las Playas, paso 8307, tramo v214_2397
   ['SPORTIUM', -9809.0, 4698.9, 0.51, 0.86, 'gen'],  // Avenida de las Playas, paso 8307, tramo v214_2397
@@ -194,9 +194,9 @@ export default [
   ['LUZ DEL MAR', -9739.5, 4612.7, -0.169, -0.986, 'gen'],  // Calle Chalana, paso 8942, tramo v214_4029
   ['eden', -9776.3, 4599.0, 0.995, -0.1, 'gen'],  // Calle Chalana, paso 8944, tramo v214_4034
   ['studio FITNESS CENTRE', -9775.9, 4602.9, 0.995, -0.1, 'gen'],  // Calle Chalana, paso 8944, tramo v214_4034
-  ['TRUCO\'S PELUQUEROS', -9750.6, 4618.1, 0.177, 0.984, 'gen'],  // Calle Chalana, paso 8947, tramo v214_4032
-  ['good smoke', -9754.4, 4618.8, 0.177, 0.984, 'gen'],  // Calle Chalana, paso 8948, tramo v214_4032
-  ['THE DIAMOND SHOP', -9758.2, 4619.5, 0.177, 0.984, 'retail'],  // Calle Chalana, paso 8948, tramo v214_4032
+  ['TRUCO\'S PELUQUEROS', -9750.6, 4618.1, -0.177, -0.984, 'gen'],  // Calle Chalana, paso 8947, tramo v214_4032 (recolocado en el juego)
+  ['good smoke', -9754.4, 4618.8, -0.177, -0.984, 'gen'],  // Calle Chalana, paso 8948, tramo v214_4032 (recolocado en el juego)
+  ['THE DIAMOND SHOP', -9758.2, 4619.5, -0.177, -0.984, 'retail'],  // Calle Chalana, paso 8948, tramo v214_4032 (recolocado en el juego)
   ['VAPE & CBD SHOP', -9769.3, 4668.7, 0.86, -0.51, 'retail'],  // Calle Chalana, paso 8949, tramo v214_4036
   ['Sabina', -9767.3, 4672.1, 0.86, -0.51, 'gen'],  // Calle Chalana, paso 8949, tramo v214_4036
   ['Peñamar', -9606.5, 4573.0, 0.138, 0.99, 'gen'],  // Calle Chalana, paso 8968, tramo v214_4048
@@ -607,7 +607,7 @@ export default [
   ['THB Flora', -12135.8, 4188.9, 0.563, -0.826, 'gen'],  // Calle Reina Sofia, paso 8860, tramo v214_3880
   ['KALMA', -11927.6, 4295.9, -0.728, 0.686, 'gen'],  // Calle Reina Sofia, paso 8877, tramo v214_3884
   ['Decoraciones CRISTINA', -1518.3, -964.7, 0.604, -0.797, 'gen'],  // Calle Rivera, paso 5994, tramo v214_1905
-  ['PELUQUERÍA', -9847.3, 4540.3, -0.991, -0.134, 'gen'],  // Calle Rociega, paso 8544, tramo v214_2857
+  ['PELUQUERÍA', -9847.3, 4540.3, -0.991, -0.134, 'gen'],  // Calle Rociega, paso 8544, tramo v214_2857 (recolocado en el juego)
   ['Jardines del Puerto', -11730.7, 4570.7, 0.861, 0.509, 'gen'],  // Calle Roque Nubio, paso 9465, tramo v214_4595
   ['DA VINCI', -11816.0, 4614.6, 0.995, -0.101, 'gen'],  // Calle Roque Nubio, paso 9480, tramo v214_4602
   ['Grill', -11816.3, 4610.7, 0.995, -0.101, 'food'],  // Calle Roque Nubio, paso 9480, tramo v214_4602

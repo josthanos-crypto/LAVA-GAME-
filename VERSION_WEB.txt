@@ -3507,3 +3507,23 @@ Version 218 (06/12/2026) - Cercado Nuevo con sus fachadas dibujadas
 - Visto en el juego: Garcilaso de la Vega a pie de calle de dia (la casa del 38 con su puerta en arco y su balcon, como en la foto). Compila. Consola sin errores.
 - Sin comprobar: el movil.
 - Cambiados: src/barrios/compartido/fachadasCasaV214.js y src/fachadasDibujadas/calles/v214_fotos_nuevas.js. Sin tocar main.js ni index.html.
+
+Version 219 (07/12/2026) - Rotulos de Puerto del Carmen bien de cara
+- Se miro por que v214_rotulos.py giraba 6 rotulos de Puerto del Carmen. Comparado con las casas y calles del plano y visto en el juego:
+  - adidas y SONI (Avenida de las Playas) y PELUQUERIA (Calle Rociega) ya estaban bien: se quedan como estaban.
+  - TRUCO'S PELUQUEROS, good smoke y THE DIAMOND SHOP (Calle Chalana) miraban hacia dentro de la casa: ahora dan a la calle, encima de las persianas de las tiendas.
+- Los 6 quedan fijados en _trabajo_fachadas/v214/rotulos_ajustes.json, para que el script no los vuelva a girar. La copia de antes esta en _copia_antes_cercado_fachadas (rotulos_ajustes.json y rotulosV214_HEAD.js).
+- Visto en el juego: Calle Chalana de dia, los tres rotulos se leen desde la calle. Compila. Consola sin errores.
+- Sin comprobar: el movil.
+- Cambiado: src/barrios/compartido/rotulosV214.js. Sin tocar main.js ni index.html.
+
+Version 220 (07/12/2026) - Los tramos del centro de Arrecife que se quedaron fuera en la 208
+- En la Version 208 se apartaron 244 tramos del centro porque la camara de sus fotos caia dentro de un edificio del mapa, y entonces las casas nuevas se levantaban hacia la calzada. Estaban descritos casa a casa (_trabajo_fachadas/v208/res).
+- Ahora las aceras con `ajustar` (las de la 214) miran en el plano hacia que lado entra la casa y solo ocupan el trozo de bloque generico libre, asi que se pueden meter.
+- De los 244: 16 sin casas en la foto; 86 ya tenian fachada de la 214 (fotos nuevas con la posicion buena) y se quedan con esa; 9 pisaban a otro del mismo bloque; 2 se quitaron porque sus casas se metian en la calle (Calle Francos y Calle Quevedo). Quedan 131 tramos en fachadasCasaV220.js. En el juego levantan casas 76 de ellos (135 casas con su fachada dibujada); los otros 55 caen donde ya hay casas hechas a mano o de otra tanda y el juego los deja como estaban.
+- Trabajo en _trabajo_fachadas/v220 (tramos_id.json, res/centro_camara.json, quitados_en_calle.json). Copia de antes en _copia_antes_centro_v220.
+- Los 36 rotulos leidos en esos tramos NO se han puesto (_trabajo_fachadas/v220/rotulos_leidos.json).
+- OJO: como la camara de esas fotos estaba mal situada, alguna casa puede llevar la fachada de otra cercana o en orden al reves. Se ha mirado en el juego la Avenida Mancomunidad (bloque de siete plantas con tiendas y toldos) y otra calle del centro.
+- Comprobado: ninguna casa nueva pisa una calle. Compila. Consola sin errores.
+- Sin comprobar: el movil; casa a casa contra su foto.
+- Cambiados: src/barrios/compartido/fachadasCasa.js (importa la 220), fachadasCasaV220.js y src/fachadasDibujadas/calles/v220_fotos_nuevas.js (nuevos). Sin tocar main.js ni index.html.
