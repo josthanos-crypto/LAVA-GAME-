@@ -8,8 +8,13 @@ import ACERAS_V207 from './fachadasCasaV207.js';
 import ACERAS_V208 from './fachadasCasaV208.js';
 import ACERAS_V214 from './fachadasCasaV214.js';
 import ACERAS_V220 from './fachadasCasaV220.js';
+import ACERAS_V224 from './fachadasCasaV224.js';
+import ACERAS_V225 from './fachadasCasaV225.js';
+import ACERAS_V226 from './fachadasCasaV226.js';
 import ROTULOS_V208 from './rotulosV208.js';
 import ROTULOS_V214 from './rotulosV214.js';
+import ROTULOS_V220 from './rotulosV220.js';
+import ROTULOS_V224 from './rotulosV224.js';
 
 /**
  * (Version 180) Las fachadas que seguían genéricas en Altavista, Argana Alta y Titerroy (y los tramos vecinos de
@@ -2740,6 +2745,12 @@ const ACERAS = [
   ...ACERAS_V214,
   // (Version 220) los tramos del centro descritos en la 208 que se quedaron fuera por la posicion de la camara (fachadasCasaV220.js)
   ...ACERAS_V220,
+  // (Version 224) los tramos del centro que se quedaron fuera en la 222, situados con portales oficiales o la camara (fachadasCasaV224.js)
+  ...ACERAS_V224,
+  // (Version 225) fotos otra vez de las calles de Arrecife que seguian sin foto (fachadasCasaV225.js)
+  ...ACERAS_V225,
+  // (Version 226) las fotos de la 225 que no habian entrado, colocadas con la medida del juego, y Las Caletas (fachadasCasaV226.js)
+  ...ACERAS_V226,
 ];
 
 // (Version 186) naves y bloques que son un solo edificio (Naos, el polígono, Crispín Corujo): se pinta entero, sin
@@ -2897,6 +2908,10 @@ const ROTULOS = [
   ...ROTULOS_V208,
   // (Version 214) los leidos en las fotos de lo que faltaba: José Manuel dijo el 04/12/2026 que se pusieran todos
   ...ROTULOS_V214,
+  // (Version 220) los de los tramos del centro de la 220 (rotulosV220.js)
+  ...ROTULOS_V220,
+  // (Version 224) rotulos con su sitio comprobado por direccion publica o por la foto (rotulosV224.js)
+  ...ROTULOS_V224,
 ];
 
 const llano = s => String(s == null ? '' : s).normalize('NFD').replace(/[^a-zA-Z0-9]/g, '').toLowerCase();

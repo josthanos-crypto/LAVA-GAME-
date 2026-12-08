@@ -15,7 +15,7 @@ for f in sorted(glob.glob(os.path.join(W, 'res', '*.json'))):
 
 HUECOS = {'P', 'PA', 'PD', 'V', 'VR', 'VC', 'VA', 'B', 'G', 'M', 'Mr', 'E', 'Es', 'VB', 'T', '_'}
 ALTOS = (4.0, 6.6, 9.4, 12.0, 14.8, 17.6, 20.4)   # (Version 208) el centro tiene bloques de cinco a siete plantas
-SOLARES = {'tapia', 'murete', 'abierto', 'coches'}
+SOLARES = {'tapia', 'murete', 'abierto', 'coches', 'sin_ver'}   # (Version 226) sin_ver: no se toca
 COLOR = re.compile(r'^#[0-9a-fA-F]{6}$')
 avisos = []
 
@@ -82,6 +82,10 @@ def solapa(e, o):
     if e['k'] != o['k']:
         return 0
     ux, uz = (e['b'][0] - e['a'][0]) / e['L'], (e['b'][1] - e['a'][1]) / e['L']
+    # (Version 226) dos caras distintas del mismo bloque (delante y costado) no se pisan: tienen que ir paralelas y juntas
+    vx, vz = (o['b'][0] - o['a'][0]) / o['L'], (o['b'][1] - o['a'][1]) / o['L']
+    if abs(ux * vx + uz * vz) < 0.9 or abs((o['a'][0] - e['a'][0]) * -uz + (o['a'][1] - e['a'][1]) * ux) > 3:
+        return 0
     pa = (o['a'][0] - e['a'][0]) * ux + (o['a'][1] - e['a'][1]) * uz
     pb = (o['b'][0] - e['a'][0]) * ux + (o['b'][1] - e['a'][1]) * uz
     return min(e['L'], max(pa, pb)) - max(0, min(pa, pb))
@@ -135,7 +139,8 @@ for tid in sorted(TRAMOS):
         rotulos.append({'id': tid, 'calle': t['calle'], **ro})
     n_tramos += 1
     # ajustar: el kit mira qué hay en el sitio de cada casa (esquinas, piezas a mano, interior de manzana): kitCalles.js
-    casa_lines.append(f'  // {nota}\n  {{ a: {js(t["a"])}, b: {js(t["b"])}, fondo: {t["fondo"]}, ajustar: true, casas: [\n    '
+    dentro = f', dentro: {js(t["dentro"])}' if t.get('dentro') else ''   # (Version 222) hacia donde entra la casa
+    casa_lines.append(f'  // {nota}\n  {{ a: {js(t["a"])}, b: {js(t["b"])}, fondo: {t["fondo"]}{dentro}, ajustar: true, casas: [\n    '
                       + ', '.join(js(c) for c in casas) + '] },')
     cuerpo = '\n'.join(f'      {js(d) if d else "null"},' for d in dibs)
     dib_lines.append(f'    // {tid}: {nota}\n    {{ id: \'{tid}\', a: {js(t["a"])}, b: {js(t["b"])}, anchos: {js(anchos)}, '

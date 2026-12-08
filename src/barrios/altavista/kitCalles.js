@@ -108,14 +108,16 @@ function restar(poly, lados) {
 const r2 = q => [+q[0].toFixed(2), +q[1].toFixed(2)];
 const cerrar = p => [...p.map(r2), r2(p[0])];
 
-/** el marco de una acera: u a lo largo de a→b, n hacia dentro de la manzana */
-function marcoAcera(map, a, b) {
+/** el marco de una acera: u a lo largo de a→b, n hacia dentro de la manzana
+ * (Version 222) `dentro` [x, z]: hacia dónde entra la casa, sacado del rumbo de la foto (si no, lo dicen las casas del mapa) */
+function marcoAcera(map, a, b, dentro) {
   const L = Math.hypot(b[0] - a[0], b[1] - a[1]);
   const u = [(b[0] - a[0]) / L, (b[1] - a[1]) / L];
   let n = [-u[1], u[0]];
   const m = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
   const lleno = s => map.buildings.some(q => Array.isArray(q.p) && dentroDe(q.p, m[0] + n[0] * s, m[1] + n[1] * s));
-  if (!lleno(3) && lleno(-3)) n = [-n[0], -n[1]];
+  if (dentro) { if (n[0] * dentro[0] + n[1] * dentro[1] < 0) n = [-n[0], -n[1]]; }
+  else if (!lleno(3) && lleno(-3)) n = [-n[0], -n[1]];
   const P = (s, t) => [a[0] + u[0] * s + n[0] * t, a[1] + u[1] * s + n[1] * t];
   return { L, u, n, P };
 }
@@ -221,9 +223,9 @@ const DELANTE = [0.3, 0.8, 1.4];  // m por delante de la fachada: si ahí hay ot
  * - solo se recorta lo genérico donde de verdad se pone una casa o un solar.
  * Cada casa lleva `aceraClave` y `aceraCasa` (su número) para que las fachadas dibujadas la encuentren aunque se haya recortado.
  */
-function aceraAjustada(map, { a, b, fondo = 9, casas }) {
+function aceraAjustada(map, { a, b, fondo = 9, casas, dentro }) {
   if (!Array.isArray(map?.buildings) || !casas?.length) return;
-  const M = marcoAcera(map, a, b);
+  const M = marcoAcera(map, a, b, dentro);
   const total = casas.reduce((s, c) => s + c[0], 0);
   const k = M.L / total;
   const clave = a.join() + '|' + b.join();
@@ -237,6 +239,8 @@ function aceraAjustada(map, { a, b, fondo = 9, casas }) {
     const s0 = s, s1 = s + ancho * k;
     s = s1;
     const f = extra.fondo || fondo;
+    // (Version 226) trozo que ninguna foto enseña: no se toca (el bloque se queda como estaba)
+    if (alto <= 0 && extra.solar === 'sin_ver') return;
     if (alto <= 0) { planes.push({ i, s0, s1, f, solar: true, extra }); return; }
     // ¿da al interior? Otra casa, una pieza hecha a mano u otro bloque genérico pegado delante (el bloque de detrás
     // puede asomar por delante si su fachada no es recta: ese no cuenta, lo recorta la acera)

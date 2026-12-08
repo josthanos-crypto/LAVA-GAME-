@@ -34,7 +34,7 @@ import { suelosSinFoto } from '../../sueloSinFoto.js';
 import { tuneAvenidaFredOlsen, buildAvenidaFredOlsen } from '../../avenidaFredOlsen.js';
 import { buildWalkIndex } from '../../aceras.js';
 import { buildParadasGuagua } from '../../paradasGuagua.js';
-import { tuneParqueComercialPuerto, buildParqueComercialPuerto } from '../../parqueComercialPuerto.js';
+import { tuneParqueComercialPuerto, buildParqueComercialPuerto, navesParqueSinFoto } from '../../parqueComercialPuerto.js';
 import { buildRamblaArboles } from '../../ramblaArboles.js';
 import { buildRamblaGimnasio } from '../../ramblaGimnasio.js';
 import { buildRamblaPaseoExtras } from '../../ramblaPaseoExtras.js';
@@ -110,6 +110,8 @@ export function prepararMapa(map) {
   buildWalkIndex(map.roads);
   // (Version 180) las fachadas que seguían genéricas, de la segunda pasada de capturas de casa: lo último
   tuneFachadasCasa(map);
+  // (Version 226) lo que sigue genérico en el polígono del IKEA (sin foto de Apple) se queda como nave, no como casa con tienda
+  navesParqueSinFoto(map);
   // (Version 187) los solares que han ido dejando las aceras de todos los barrios: qué es cada uno (tapia, murete,
   // abierto o con coches). Lo último de todo: necesita el mapa ya terminado
   tuneSolares(map);

@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { pintarCasa, altoDibujo } from './pintor.js';
+import { trozosGenericos } from './genericas.js';
 // todas las calles de la carpeta calles/ (cada archivo: { nombre, aceras: [{ a, b, anchos, casas }] })
 const MODULOS = import.meta.glob('./calles/*.js', { eager: true });
 
@@ -194,6 +195,8 @@ function montar(g) {
   const movil = tactil();
   const S = movil ? 26 : 44;
   const cerca = movil ? 130 : CERCA, lejos = movil ? 200 : LEJOS, porVuelta = movil ? 1 : POR_VUELTA;
+  // (Version 223) las inventadas de los bloques genéricos (genericas.js): menos nitidez y algo más cerca
+  const SG = movil ? 18 : 30, cercaG = movil ? 100 : 160, lejosG = movil ? 150 : 230;
   const R = rejilla(g.map), tapadas = [];
   const calles = CALLES.map(calle => {
     const casas = casasDeCalle(g.map, calle, R, tapadas);
@@ -202,7 +205,13 @@ function montar(g) {
     const r = casas.reduce((m, c) => Math.max(m, Math.hypot(c.p0[0] - cx, c.p0[1] - cz)), 0);
     return { nombre: calle.nombre, casas, cx, cz, r, grupo: null };
   }).filter(c => c.casas.length);
-  window.__fachadasDibujadas = { calles: calles.map(c => ({ nombre: c.nombre, casas: c.casas.length })), tapadas };
+  let genericas = [];
+  try { genericas = trozosGenericos(g.map, R); } catch (e) { console.warn('Fachadas genéricas:', e); }
+  const tiempos = [];   // (Version 223) [tipo, casas, ms buscando, ms pintando] de las últimas aceras montadas
+  window.__fachadasDibujadas = { calles: calles.map(c => ({ nombre: c.nombre, casas: c.casas.length })), tapadas, tiempos,
+    genericas: () => ({ trozos: genericas.length, preparados: genericas.filter(c => c.casas).length,
+      pintados: genericas.filter(c => c.grupo).length, casas: genericas.reduce((s, c) => s + (c.casas?.length || 0), 0) }) };
+  calles.push(...genericas);
   const mirar = () => {
     const p = g.camera?.position;
     if (!p) return;
@@ -210,14 +219,22 @@ function montar(g) {
     const pendientes = [];
     for (const c of calles) {
       const d = Math.hypot(p.x - c.cx, p.z - c.cz) - c.r;
-      if (!c.grupo && d < cerca && c.casas.length) pendientes.push([d, c]);
-      else if (c.grupo && d > lejos) {
+      if (!c.grupo && d < (c.generica ? cercaG : cerca) && (!c.casas || c.casas.length)) pendientes.push([d, c]);
+      else if (c.grupo && d > (c.generica ? lejosG : lejos)) {
         soltar(g, c.grupo);
         c.grupo = null;
       }
     }
     pendientes.sort((x, y) => x[0] - y[0]).slice(0, porVuelta).forEach(([, c]) => {
-      try { c.grupo = montarCalle(g, c.casas, S); } catch (e) { console.warn('Fachadas dibujadas:', c.nombre, e); c.casas = []; }
+      try {
+        const t0 = performance.now();
+        if (!c.casas) c.casas = c.preparar();
+        const t1 = performance.now();
+        if (c.casas.length) c.grupo = montarCalle(g, c.casas, c.generica ? SG : S);
+        tiempos.push([c.generica ? 'g' : 'f', c.casas.length, Math.round(t1 - t0), Math.round(performance.now() - t1)]);
+        if (tiempos.length > 40) tiempos.shift();
+        if (c.generica && c.grupo) c.grupo.name = 'fachadasGenericas';
+      } catch (e) { console.warn('Fachadas dibujadas:', c.nombre, e); c.casas = []; }
     });
   };
   mirar();
