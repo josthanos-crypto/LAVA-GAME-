@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { terrainY } from './terrain.js';
+import { isTouchDevice } from './touch.js';
 
 /**
  * (Version 183) Luz debajo de los puentes (José Manuel: «al pasar por debajo de un puente parece que entras en un cuarto
@@ -44,7 +45,7 @@ function lamparas(t, p) {
  * las lámparas: paneles de luz pegados a la cara de abajo del tablero (como pegarAlTablero de trinchera.js: el tablero
  * es una losa recta apoyada en sus esquinas, y cada lámpara se sube o se baja lo justo para quedar debajo de ella)
  */
-function mallaLamparas(TRINCHERAS) {
+function mallaLamparas(TRINCHERAS, puntos = []) {
   const geos = [];
   for (const t of TRINCHERAS) {
     if (t.tipo !== 'trinchera') continue;
@@ -63,6 +64,8 @@ function mallaLamparas(TRINCHERAS) {
         g.rotateY(Math.atan2(-p.c[1], p.c[0]));
         g.translate(x, losa(s, z) - terrainY(x, zz) - 1.3, zz);
         geos.push(g.index ? g.toNonIndexed() : g);
+        // (para los focos: dónde está cada lámpara, con su altura sobre el mar, y lo que baja la zanja ahí)
+        puntos.push({ x, z: zz, y: losa(s, z) - 1.35, prof: t.prof });
       }
     }
   }
@@ -178,7 +181,19 @@ export function montarLucesPuentes(g, grupos, TRINCHERAS) {
   const charcos = [malla(below, mat, 'below'), malla(stay, mat, 'stay')].filter(Boolean);
   for (const m of charcos) { m.visible = false; g.scene.add(m); }
   g.postfx?.excludeFromAO?.(...charcos);
-  const lamp = mallaLamparas(TRINCHERAS);
+  const puntos = [];
+  const lamp = mallaLamparas(TRINCHERAS, puntos);
+  // (Version 193) dos focos de verdad que se ponen de noche bajo las lámparas más cercanas a la cámara (antes la luz la
+  // daba la losa gris del fondo, que tapaba las aceras). Las luces no pasan por el sombreador del relieve: su altura se
+  // pone a mano, como hace world.js con las farolas. En el móvil no (cada foco cuesta en todos los píxeles)
+  const focos = [];
+  for (let i = 0; i < (isTouchDevice() ? 0 : 2); i++) {
+    const f = new THREE.SpotLight(0xffd29a, 0, 22, 1.1, 0.7, 1.4);
+    f.position.set(0, -500, 0);
+    f.target.position.set(0, -510, 0);
+    g.scene.add(f, f.target);
+    focos.push(f);
+  }
   if (lamp) { g.scene.add(lamp); g.postfx?.excludeFromAO?.(lamp); }
   const lista = rellenos(TRINCHERAS);
   const relleno = [mallaRelleno(lista, 'below'), mallaRelleno(lista, 'stay')].filter(Boolean);
@@ -223,6 +238,18 @@ export function montarLucesPuentes(g, grupos, TRINCHERAS) {
     // de día, la luz que rebota bajo el tablero; de noche casi nada (la ponen los charcos de las farolas)
     // las lámparas: gris de día, encendidas de noche
     if (lamp) lamp.material.color.setRGB(0.25 + on * 0.95, 0.24 + on * 0.85, 0.22 + on * 0.6);
+    if (focos.length) {
+      const c = g.camera.position, base = g.terrainUniforms?.terrainBase?.value ?? 0;
+      const cerca = on > 0.05 ? puntos.map(q => [Math.hypot(q.x - c.x, q.z - c.z), q]).filter(([d]) => d < 70).sort((a, b) => a[0] - b[0]) : [];
+      focos.forEach((f, i) => {
+        const q = cerca[i]?.[1];
+        f.intensity = q ? on * 90 : 0;
+        if (!q) return;
+        f.position.set(q.x, q.y - base, q.z);
+        f.target.position.set(q.x, q.y - base - q.prof, q.z);
+        f.target.updateMatrixWorld();
+      });
+    }
     // la losa: de día la luz que rebota; de noche, la luz cálida de las lámparas del tablero
     for (const m of losas) m.emissive.setRGB(0.12 * (1 - on) + 0.09 * on, 0.115 * (1 - on) + 0.07 * on, 0.105 * (1 - on) + 0.04 * on);
   };

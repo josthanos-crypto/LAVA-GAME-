@@ -3045,3 +3045,545 @@ Version 190 - Altavista, tercera tanda: 93 tramos, 398 casas y 17 solares de las
   de casas con su fachada dibujada, aceras libres y coches aparcados.
 - Sin comprobar: cada casa contra su foto; los 17 solares uno a uno; de noche; en el movil; la velocidad al jugar.
 - Falta de Altavista: las calles que la cola aun no habia capturado (34 de 76).
+
+Version 191 - Lo que trajo la cola de capturas despues de la 190: 53 tramos (72 casas, 14 solares) y 3 naves (29/11/2026)
+- Lo pidio Jose Manuel el 29/11/2026: analizar lo subido y lo que hay en la carpeta, dejar Titerroy (la cola lo esta
+  repitiendo ahora) y anadir todo lo demas.
+- Analisis: en la web (main) ya estaba todo hasta la Version 190 (Argana Baja, Valterra, El Charco y El Lomo en la
+  186; Playa Honda en la 187; Altavista hasta el 28/11 a las 22:39 en la 190). Lo nuevo en la carpeta
+  Downloads\recursos lava game 2026-11-25 web casa fachadas son 815 pasos capturados despues: Altavista (Temisa,
+  Blasco Ibanez, Cervantes, Filipinas, Guasia, Guigua, Leopoldo Von Buch, Mosta, Pablo Picasso, Padre Claret, Pena
+  del Espino, Regulo, los muelles y Nicolas Estevanez, casi todas repetidas por la cola con mas pasos), Alfonso XIII
+  (Argana Baja) y cuatro calles de El Lomo. Titerroy NO: la cola lo esta repitiendo (iba por El Tres de Mayo a las
+  13:20).
+- Como se hizo (PC de casa): se cruzo cada foto de lado con el mapa de la Version 190. De 1.630 fotos, 820 no dan a
+  ningun edificio (son de verdad plazas, solares y descampados, ya vacios en el juego), 628 dan a casas ya hechas y
+  182 a bloques que seguian genericos: 61 tramos. Se miraron las 83 fotos en 14 hojas.
+- Hecho:
+  * src/barrios/compartido/fachadasCasa.js, seccion final «FOTOS NUEVAS (Version 191)»: 53 tramos con 72 casas y 14
+    solares (tapia, murete, abierto o con coches, segun la foto). En el juego entran 55 casas: las demas son esquinas
+    que ya ponia otra calle. Destacan el taller y la nave de Temisa con la casa numero 66, la fila tostada de dos
+    plantas con balcones de Temisa, las casas blancas de carpinteria verde, los duplex de Pena del Espino, el bloque
+    tostado de tres plantas de Alfonso XIII y la casa de mamposteria con porton de madera (Alfonso XIII 29).
+  * Tres naves de El Lomo pintadas enteras (lista BLOQUES): Hermanos Aguilar Sanchez y Los Marmoles.
+  * Fachadas dibujadas casa a casa (no por patron): src/fachadasDibujadas/calles/v191_fotos_nuevas.js, con su pared,
+    carpinteria, puertas, ventanas, garajes, persianas, zocalo y numero cuando se lee.
+- No puesto: dos tramos que pisaban una calzada (Temisa paso 48, esquina con Francisco Matallana, y Pablo Picasso
+  paso 8), dos de la plaza de Pablo Picasso (el bloque del mapa no se ve en la foto) y 9 que el programa descarto
+  (cortos o pegados a una calle).
+- Rotulos (lista ROTULOS, confirmados por Jose Manuel el 29/11/2026): Clean and Detail (Blasco Ibanez paso 23) y
+  La Despensa (Padre Claret paso 12). Confirmados pero sin poner porque la foto no deja leer el nombre entero: el bar
+  «Temisa ... bocadillos» (Temisa paso 13) y el local «Tesi...» que se alquila (Leopoldo Von Buch paso 11).
+- Comprobado (PC de casa, de dia, dos cargas): sin errores; 888 tramos en fachadasCasa (835 + 53) y 31 naves; 55
+  casas nuevas en pie y ninguna pisa una calzada (por calculo); las 55 fachadas dibujadas cargan; fotos a pie de
+  calle de Temisa (fila tostada y casas de garaje verde), Alfonso XIII 29 y Mosta 30. Compila.
+- Sin comprobar: el resto de tramos de cerca (en tres fotos la camara quedo en una azotea), de noche, en el movil.
+- Pendiente: Titerroy, cuando la cola termine de repetirlo.
+- Fotos borradas: con permiso de Jose Manuel, los PNG ya usados de altavista, argana_baja, el_charco, lomo, playa_honda
+  y valterra (unos 16 GB); se quedan CSV, hojas y Titerroy. Aviso para la cola en freebuff-lava-mapasotos_borradas.json.
+- Para la siguiente tanda (solo lo capturado despues del 29/11/2026 a las 13:20): tools/fachadas_nuevas.md, con
+  tools/fachadas_pasos_nuevos.py, tools/servir_cruce.mjs y pruebas/cruceFotos.js.
+- Archivos: src/barrios/compartido/fachadasCasa.js, src/fachadasDibujadas/calles/v191_fotos_nuevas.js (nuevo) y las
+  herramientas de arriba (nuevas).
+- De pruebas: se empieza ya en el roadster blanco (turbo salto con la J). En src/main.js, EMPEZAR_EN_ROADSTER = true;
+  poner false para volver al coche elegido.
+- Bajar del coche, mucho mas rapido: a pie los faros se escondian y, al cambiar el numero de luces, three.js rehacia
+  los shaders de toda la ciudad (6-12 s helado). Ahora solo se apagan (intensidad 0). Ademas, en el ordenador la
+  pantalla de carga prepara la ciudad mirando a los cuatro lados antes de jugar (src/calentarVista.js, nuevo).
+- Calle Fajardo, donde empieza la peatonal Hermanos Zerolo: aceras de 4,2 m hasta las casas, sin escalon con el
+  tramo ancho ni franja gris (src/acerasAMano.js, nuevo).
+
+Version 192 - Nadar y salir del agua, el Parque Tematico de nuevo en verde y el suelo sin aspecto de foto (29/11/2026)
+- Lo pidio Jose Manuel: al nadar hacia la orilla el muneco no podia salir, nadaba "como de lado" y se veia fatal; y
+  el parque pequeno de junto al Cabildo estaba mejor antes, "hasta verde como antes".
+- Nadar (src/character.js):
+  * Nadaba de lado porque el cuerpo se tumbaba sobre el eje este-oeste del mundo y no sobre el suyo: segun hacia donde
+    nadara, quedaba de costado. Ahora va tumbado mirando hacia donde avanza, girando sobre la cadera (a ras del agua).
+  * Crol de verdad: los brazos dan la vuelta entera (entran delante, tiran por debajo y vuelven por fuera del agua con
+    el codo alto), el cuerpo rueda hacia el brazo que tira, la cabeza gira para respirar y las piernas baten juntas
+    sin doblar la rodilla. Parado, flota casi de pie remando con los brazos y pedaleando. Va a 1,5 m/s.
+  * Saltar (Espacio, y en el movil el boton Saltar) en el agua: si hay orilla delante, sale; si no, una patada fuerte.
+- Salir del agua (src/character.js y src/coast.js):
+  * La orilla era una pared invisible cerrada: nadando no se podia cruzar por ningun sitio. Ahora:
+  * Donde la tierra esta a ras del agua (playas, rampas) se sale andando, y de la arena se entra andando al mar.
+  * Contra el muro del paseo o un muelle: se agarra al borde, se impulsa con los brazos, sube una rodilla, se pone de
+    pie y da un paso (con Saltar, o solo al empujar medio segundo contra el borde). Hasta 2,4 m sobre el mar.
+  * Desde el paseo o un muelle se puede saltar al agua (Saltar corriendo hacia el mar). Andando no se cae.
+  * Debajo de un puente o de una pasarela no se sale (no hay donde agarrarse).
+  * El agua ya no es la rejilla de 4 m: es la linea de la orilla de verdad (antes, junto al paseo, el muneco se ponia
+    de pie dentro del agua o nadaba sobre la acera).
+- El Parque Tematico (src/parqueTematico.js, nuevo; lo engancha barrios/compartido/index.js):
+  * Por que ya no era verde: en la Version 157 el parque paso a ser solo la foto aerea (vista de cerca, borrosa) y sus
+    zonas dejaron de contar como parque, asi que se quedo sin cesped, sin laureles y sin palmeras.
+  * Mirado en las fotos de 2017 a noviembre de 2026 de la ficha del parque y en noticias de La Voz de Lanzarote (solo
+    se miran, no se ha copiado nada al juego) y medido sobre la ortofoto oficial del IGN que ya estaba en el juego.
+  * Hecho en 3D: parterres de picon rojo con matas verdes, pitas y alguna buganvilla; la franja de picon negro de
+    abajo; unas 95 palmeras (washingtonias altas y alguna canaria) y unos 48 laureles de Indias; la plaza oscura de la
+    fuente de pajarita con la vela de la cintura; la plaza grande del roseton; las cinco plazoletas con dibujo
+    (estrella, ajedrez, hexagono, rombos y la redonda); el ovalo oscuro; el camino de asfalto en lazo; los paseos de
+    adoquin beige con su bordillo; las tres rampas al paseo del mar; el parque infantil vallado (suelo de caucho rojo,
+    dos torres de madera con tejadillo, puente, tobogan, columpio de nido, giratorio y balancines); bancos de listones
+    y farolas de columna gris a lo largo de los paseos.
+  * Verde: hoy el parque real casi no tiene cesped (esta seco desde 2018); en 2017 el rectangulo del medio era cesped
+    y asi se ha vuelto a poner, como pidio Jose Manuel. Si lo quiere aun mas verde, se puede poner cesped en mas sitios.
+  * El mapa traia un bloque de pisos de 9 m en medio de la plaza del roseton; en la foto aerea solo hay un circulo
+    gris: se queda como una tarima baja de piedra.
+- Todos los parques y los solares, sin aspecto de foto de satelite (lo pidio Jose Manuel mientras se hacia esto:
+  «termina todos los parques y los solares, que no se vea como una imagen de satelite»):
+  * El suelo de toda la ciudad era la foto aerea (unos 0,7 m por punto): entre las casas, en los solares y en los
+    huecos de los parques se veian los tejados, los coches y las sombras de la foto. Ahora (src/sueloSinFoto.js, nuevo)
+    la foto se mira desenfocada a unos 25 m y llevada hacia el color de la tierra: solo da el tono de cada zona
+    (campo de lava, jable, tierra, lo verde); encima va grano de suelo (piedrecillas y manchas) y, donde la foto es
+    verde, matojo. Vale para la foto general, la del norte y la de Playa Honda. No se toca el suelo fino de las zonas
+    hechas a mano (Reducto, Avenida Fred Olsen, trasera del Hospital), que lleva pintadas de verdad.
+  * Los 189 solares del kit de calles ya tenian su tierra, su tapia o su murete (Version 187): siguen igual.
+  * Parques infantiles (src/parks.js): el suelo de caucho era un degradado rojo-verde que, repetido, parecia un tablero
+    de ajedrez gigante; ahora es caucho rojo teja con su granito. Los muy grandes (mas de 1.200 m2: patios y
+    explanadas) van de losa, con el caucho solo alrededor de los juegos.
+  * Las vallas de los parques infantiles y los setos de los parques iban girados de traves (desde fuera se veian como
+    rayas negras largas que salian del parque): ahora van a lo largo del borde. Lo mismo los paneles del parque del
+    paseo frente a la Calle Real.
+- Archivos: src/character.js, src/coast.js, src/parqueTematico.js y src/sueloSinFoto.js (nuevos), src/parks.js,
+  src/barrios/compartido/index.js, MAPA_CODIGO.md. Sin tocar main.js ni index.html. Copias de antes en ..\_copia_antes_nado, ..\_copia_antes_parque y ..\_copia_antes_suelos.
+- Comprobado en el navegador, de dia: nadar a crol en la Playa del Reducto (fotos de lado con el agua quitada y con
+  ella); salir andando a la arena; trepar el muro del paseo de la Marina (seis fotos de la subida) y saltar al agua
+  desde el paseo; el Parque Tematico desde arriba y a pie (parque infantil, fuente, roseton, ajedrez, cesped);
+  antes y despues del suelo en un patio de manzana, una plaza y el parque grande del norte (z = -1800); en el movil
+  (pantalla de telefono, en horizontal) se nada y sale el boton Saltar. Compila con npx vite build --base ./.
+- Sin comprobar: de noche; nadar en el Charco y en la Marina; todos los parques uno a uno; la velocidad en un movil
+  de verdad (solo emulado en el navegador).
+
+Version 193 - Puente y rotonda del Cabildo: las aceras ya no se meten por debajo del puente (30/11/2026)
+- Lo dijo Jose Manuel: «la rotonda del Cabildo sigue fatal. La acera se mete por debajo del puente y cosas asi».
+- Debajo de cada puente de la circunvalacion habia una losa gris en el fondo de la zanja. Estaba para tapar el trozo de
+  la calle de arriba que el juego hundia en la zanja, pero tambien tapaba las aceras de la calle de abajo: por eso
+  parecia que la acera se metia por debajo del puente. Ahora la calle de arriba (asfalto y rayas) no se pinta dentro
+  de la zanja (ahi ya esta el puente con su asfalto) y la losa ya no hace falta: debajo del puente se ve la calle de
+  abajo tal cual, con sus aceras y sus rayas. Vale para los 12 puentes de zanja.
+- De noche, la luz calida de debajo del puente la daba esa losa: ahora la ponen dos focos que se colocan solos bajo
+  las lamparas del puente mas cercano (solo en el ordenador; en el movil no, para que vaya fluido).
+- La rotonda del Cabildo (Vela Latina) llevaba dos anillos de asfalto a medio centimetro (el suyo y el general de las
+  rotondas) y su acera a 8 mm de la del mapa: se pisaban. Ahora solo va el suyo y su acera 2,5 cm por encima.
+- La circunvalacion en curva dentro de su zanja (enlace de San Bartolome) ya no se toma por una calle que cruza por
+  arriba (no pierde asfalto ni rayas).
+- Comprobado (PC de casa, navegador, calidad alta y modo movil): a pie por la acera bajo el puente del Cabildo, en
+  coche por debajo, de dia y de noche, la rotonda desde arriba; Pereyra Galviaty y San Bartolome por debajo;
+  P.revisar() bien en los 13 cruces. Compila.
+- Sin comprobar: los otros puentes de zanja uno a uno de noche, y en un movil de verdad.
+- Archivos: src/rotondasCalzada.js, src/world.js, src/trinchera.js, src/puenteRayas.js, src/puentesLuz.js,
+  src/rotondaCabildo.js. Copia de antes en ../_copia_antes_cabildo/.
+
+Version 194 - Titerroy entero y lo nuevo de la cola de capturas despues de la 191: 302 tramos (490 casas, 67 solares) con su fachada dibujada (30/11/2026)
+- Lo pidio Jose Manuel el 30/11/2026: analizar la carpeta Downloads\recursos lava game 2026-11-25 web casa fachadas
+  (la cola de capturas sigue metiendo fotos) y meter las fachadas de las casas nuevas. Numero 194: la 192 es la del
+  nado y el parque (PR aparte) y la 193 puede usarla la sesion de rotondas.
+- Analisis: hasta la 191 estaba todo lo capturado antes del 29/11/2026 a las 13:20, menos Titerroy. Nuevo: Titerroy
+  entero (la cola lo repitio el 29/11 de 6:00 a 20:05, 1.154 pasos) y despues de las 13:20 Argana Alta (10 calles),
+  Argana Baja (17), Valterra (15) y El Lomo (16): 742 pasos. En total 1.896 pasos y 5.682 fotos.
+- Como se hizo (PC de casa, copia _lava_v191): cada foto de lado se cruzo con el mapa (pruebas/cruceFotos.js).
+  De 3.786 fotos de lado, 1.430 no dan a ningun edificio, 1.156 dan a casas ya hechas y 1.200 a bloques genericos:
+  349 tramos (y 38 descartados por cortos o por pisar una calzada). Se miraron casa a casa en 363 hojas de fotos.
+  Quedan 302: 47 no se ponen (la foto mira a una plaza, un descampado, a lo largo de la calle o la tapa un camion) y
+  16 que pisaban otro tramo del mismo bloque.
+- Hecho:
+  * src/barrios/compartido/fachadasCasaV194.js (nuevo): los 302 tramos (Titerroy 187, Valterra 52, Argana Alta 29,
+    El Lomo 18, Argana Baja 16) con 490 casas y 67 solares (tapia, murete, abierto o coches). Se junta al final de
+    ACERAS en fachadasCasa.js (dos lineas).
+  * src/fachadasDibujadas/calles/v194_fotos_nuevas.js (nuevo): la fachada dibujada de cada casa, mirando sus fotos:
+    pared, carpinteria, puertas, ventanas, portones, garajes, persianas, zocalo de piedra y numero cuando se lee.
+  * tools/fachadas_v194_montar.py (nuevo): junta lo descrito con los tramos y escribe esos dos archivos.
+    tools/servir_cruce.mjs acepta el puerto como tercer dato.
+- Rotulos: NO puestos. Se leen 35 en las fotos (lista en _trabajo_fachadas\v194\rotulos_leidos.json): Jose Manuel
+  tiene que confirmarlos antes de ponerlos en ROTULOS.
+- Comprobado (PC de casa, de dia): sin errores; 1.190 tramos en fachadasCasa (888 + 302); de 482 casas dibujadas,
+  410 en pie (las demas son esquinas que ya ponia otra calle) y ninguna pisa una calzada (por calculo); fotos a pie
+  de calle en Sabin Berthelot 33-39 (porton de madera y muro de piedra) y Tinguafaya; en movil (horizontal,
+  modo tactil) se pintan igual. Compila.
+- Sin comprobar: casa a casa en el juego (solo unas pocas), de noche, la velocidad en un movil de verdad.
+
+Version 195 - El juego se abre siempre sin sonido (30/11/2026)
+- Al abrir el juego no suena nada: ni el motor, ni la ciudad, ni el mar. El sonido se pone con el botón del altavoz o con la tecla V.
+- Ya no se recuerda la elección de la vez anterior: cada vez que se abre, empieza en silencio.
+- Archivo: src/sound.js. Compila bien.
+
+Version 196 - Los puentes, repasados uno a uno por arriba y por abajo; el del Cabildo, arreglado (30/11/2026)
+- Pedido de Jose Manuel: "mirar todos los puentes por un lado y por el otro y arreglar el puente". El del Cabildo se
+  veia mal en la copia unida: una caja gris debajo del tablero, el tablero como una losa fina flotando, una mancha
+  negra bajo el tablero, barras largas en el cielo, gente andando por el aire encima de la zanja y sin rayas en la
+  bajada.
+- La causa grande (afectaba a todos los puentes): las aceras, bordillos y rayas de las calles no bajaban con la zanja.
+  Sus materiales traen gancho propio (la rotonda del Cabildo los recorta) y terrain.js los envuelve; trinchera.js solo
+  parcheaba el gancho general, asi que se quedaban arriba, flotando sobre la zanja. Ahora terrain.js tiene
+  extrasTerreno: la zanja se mete detras del terreno de cualquier material, en cualquier orden de carga.
+- Hecho en los puentes (trinchera.js):
+  * Debajo de los tableros con taludes de tierra, el talud forrado de hormigon con juntas (como en los pasos de verdad)
+    en vez del muro suelto al pie, que se veia como una caja gris.
+  * Canto del tablero a los dos lados (de lo bajo de las vigas a ras de la losa): ya no parece una lamina.
+  * Estribos en las dos puntas, enterrados: el tablero ya no queda en el aire donde el terreno no es plano.
+  * Cabildo: fondo de la zanja 1,8 m mas ancho (el camino de peatones del oeste caia en la cuesta) y tablero 4 m mas
+    ancho (la gente de la acera andaba por fuera de la valla).
+  * Fuera de la oclusion ambiental (calidad alta) todo lo que no baja con la zanja: dejaba estelas fantasma en el cielo
+    encima de las bocas de los tuneles.
+- Calles (world.js y rotondasCalzada.js): sin disco de asfalto en las esquinas a caballo de una zanja (la mancha negra
+  bajo el tablero del Cabildo); aceras, bordillos y caminos de peatones sin los trozos que suben por la cuesta de una
+  zanja o de un terraplen ni los que pasan por encima de un tunel (dientes oscuros en las bocas); farolas fuera de
+  debajo de los tableros y de las cuestas (salian torcidas).
+- puenteRayas.js: las rayas de la calle de abajo, por encima de su asfalto (en las rampas no se veian).
+- pruebas/puentes.js: foto() (camara fija que no depende de que el juego vaya fluido) y vista(k, i, 'abajo'|'arriba',
+  lado) para mirar cada cruce desde los dos lados.
+- Comprobado (PC de casa, calidad alta, de dia): los 13 cruces por arriba y por abajo desde los dos lados;
+  P.revisar() bien; Cabildo tambien en modo movil (horizontal, tactil). Compila. El juego sigue sin sonido.
+  De noche (23:00) el del Cabildo por abajo: lamparas del tablero encendidas.
+- Sin comprobar: de noche los demas cruces; en un movil de verdad. Quedan dos o tres triangulitos oscuros pequenos
+  dentro de la boca del tunel de la LZ-1.
+
+Version 197 - Lo nuevo de la cola de capturas despues de la 194: Rambla Medular (El Lomo) y El Charco, 18 tramos (24 casas, 3 solares) con su fachada dibujada (30/11/2026)
+- Fotos nuevas: las capturadas el 30/11/2026 entre las 09:45 y las 11:42 (81 pasos, 241 fotos): Rambla Medular, Los Alonsos, J, K y L en El Lomo; Franchi Roca, Guanapay, El Salto, El Requinto, Brasil, Braulio de Leon Navarro, Albacete, Domingo Fajardo y otras de El Charco.
+- La mayoria de esas fotos dan a casas que ya estaban hechas (El Charco ya se hizo en la 191) o a edificios con fachada propia: solo 46 fotos de lado dan a bloques genericos. Salen 26 tramos; ninguno pisa casas ya puestas.
+- Cada casa se describio mirando su foto. Quedan fuera 8 tramos: la foto mira a un parque, al mar, a un cruce o a lo largo de la calle, o pisa otro tramo del mismo bloque.
+- En el juego: 1208 aceras de casas (1190 + 18) y 22 casas dibujadas nuevas en pie (las otras 2 se quedan genericas). Sin errores en la consola. El juego sigue sin sonido.
+- Archivos: src/barrios/compartido/fachadasCasaV197.js (nuevo), src/fachadasDibujadas/calles/v197_fotos_nuevas.js (nuevo), fachadasCasa.js (los junta al final de ACERAS).
+- tools/fachadas_v194_montar.py pasa a tools/fachadas_montar.py y lleva el numero de version como tercer dato.
+- Rotulos leidos en las fotos, sin poner (hay que confirmarlos): "Armeria La Fuente" (Calle Guanapay), "Archivo Arrecife" (Calle Brasil). "Restaurante Gopi" ya estaba en el juego.
+- No probado esta vez en modo movil (es el mismo dibujante que en la 194, que si se probo). Compila bien.
+
+Version 198 - Lo nuevo de la cola de capturas despues de la 197: El Charco y Playa Honda, 62 tramos (95 casas, 8 solares) con su fachada dibujada (30/11/2026)
+- Fotos nuevas: las capturadas el 30/11/2026 entre las 11:42 y las 15:32 (193 pasos, 579 fotos). El Charco: Juan de Quesada, La Graciosa, La Puntilla, Las Golondrinas, Liebre, Lugo, Muelle, Murcia, Orense, Pasaje Fotografo Gabriel Fernandez, Pontevedra, Tres Papas, Trinidad de Leon Perdomo, D y Pasaje El Velero. Playa Honda: Avenida Playa Honda, Agua Marina, Ancla, Anzuelo, Barlovento, Bita, Bolardo, Cruceta, Crujia, Estay, Federico Moreno Torroba, Gavia y Goleta.
+- Calle Hermanos Diaz Rijo (Playa Honda) no entra: la cola la estaba capturando en ese momento; va en la siguiente tanda.
+- 191 fotos de lado dan a bloques genericos: salen 69 tramos; ninguno pisa casas ya puestas.
+- Cada casa se describio mirando su foto. Quedan fuera 7 tramos: la foto mira a una plaza, un jardin o a lo largo de la calle, o pisa otro tramo del mismo bloque.
+- En el juego: 1270 aceras de casas (1208 + 62) y 84 casas dibujadas nuevas en pie (el resto se quedan genericas o son solares). Sin errores en la consola. El juego sigue sin sonido.
+- Archivos: src/barrios/compartido/fachadasCasaV198.js (nuevo), src/fachadasDibujadas/calles/v198_fotos_nuevas.js (nuevo), fachadasCasa.js (los junta al final de ACERAS).
+- Rotulos leidos en las fotos, sin poner (hay que confirmarlos): "Donde Celso" (Calle Juan de Quesada, letra cursiva). Graciplus, Oishi, ICSE y Siemens Maquinaria ya estaban en el juego.
+- Las fotos usadas (579 PNG) se borran para siempre al acabar, como pidio Jose Manuel. No probado esta vez en modo movil. Compila bien.
+
+Version 199 - El rotulo de Siemens Maquinaria, en su fachada (30/11/2026)
+- Siemens Maquinaria estaba en la Calle Perez Galdos (paso 12). Se mueve a la fachada donde se ve en la foto de la Version 198: Calle Trinidad de Leon Perdomo (El Charco), paso 4, la casa de color teja con escaparate (tramo v198_034). Lo confirmo Jose Manuel.
+- Archivo: src/barrios/compartido/fachadasCasa.js (lista ROTULOS). Compila bien. El juego sigue sin sonido.
+
+Version 200 - La Delegacion del Gobierno, en su sitio (30/11/2026)
+- Estaba en la acera de enfrente (el edificio de la Biblioteca Universitaria). Va en la esquina de Blas Cabrera Felipe con Jose Betancort, al lado del Casino Club Nautico, como dijo Jose Manuel (en OpenStreetMap: Direccion Insular de la Administracion General del Estado).
+- El castillete con la portada de dos arcos, el balcon verde, las banderas y la placa da a Blas Cabrera Felipe; el ala baja dobla la esquina por Jose Betancort. El edificio de la biblioteca vuelve a ser normal.
+- Las ventanas del edificio quedaban metidas dentro de la pared blanca y no se veian: ahora salen.
+- Archivo: src/delegacion.js. Compila bien. El juego sigue sin sonido.
+
+
+Version 201
+- La circunvalacion (LZ-3) arreglada entera, como autovia. Pedido por Jose Manuel en el puente de Francisco Matallana: solo habia un lado hecho, tenia acera y gente patinando.
+- Faltaban trozos de calzada: 127 m del sentido este bajo el puente de Francisco Matallana, 20 m del sentido oeste justo debajo del tablero, y 320 m + 37 m entre el enlace de la LZ-1 y Maneje. Se rellenan con los puntos de OpenStreetMap (se habian perdido al juntar el mapa del norte).
+- Sin aceras ni bordillos en toda la circunvalacion; ni peatones ni patinadores por ella (esta prohibido andar).
+- Rayas de autovia: carriles de 3,5 m, linea continua en los dos bordes y discontinua entre carriles (2 o 3 por sentido segun el tramo), tambien dentro de las zanjas de los puentes. Los coches van por el carril de la derecha.
+- Archivo nuevo: src/circunvalacion.js (retoques en world.js, puenteRayas.js, aceras.js, skaters.js, traffic.js). Compila bien. El juego sigue sin sonido.
+
+
+Version 202
+- El Real Casino Club Nautico (al lado de la Delegacion del Gobierno) como en las fotos: el edificio blanco tipo barco con la franja azul marino, la barandilla de barco, el cuerpo alto con el rotulo «Real Club Nautico» y los mastiles con banderas; el ala de la piscina, la pista verde con su valla y la piscina con el solarium, las tumbonas y el murete al mar. Antes era un solar con tres cajas sueltas.
+- El mollito: el muelle pequeno de adoquin oscuro de enfrente de la Delegacion, pegado a la Biblioteca, con su borde de piedra y la escalerilla de la punta para subir del agua (se puede tirar uno al agua desde alli), y doce barquitas fondeadas en la bahia, meciendose.
+- El Parque Islas Canarias como esta ahora: 16 jardineras con murete de piedra clara, picon negro, buganvillas, tabaibas, arbustos y palmeras; la plaza de losa clara redondeada hacia el casino con el ovalo del mosaico de azulejo roto verde, azul y amarillo; farolas altas de cabeza curvada y bancos. La zona de juegos sigue como estaba.
+- Sacado de fotos de internet (Flickr, Alamy, Canarias7) y de la ortofoto del IGN. Archivos nuevos: src/casinoNautico.js, src/mollito.js, src/parqueIslasCanarias.js. Compila bien. El juego sigue sin sonido.
+
+
+Version 203
+- El esqueleto de ballena (rorcual tropical de 11 m) en su sitio: en el brazo oeste del Charco, en las Cuatro Esquinas (Avenida Cesar Manrique, 11), metido en el agua a unos metros del muro de la avenida, sobre dos columnas blancas, casi recto, con la cabeza hacia el oeste y la cola oscura, como en las fotos de internet y como dijo Jose Manuel. Estaba en el otro lado, fuera del estanque de la entrada del Charco, junto al puente.
+- Archivo: src/charcoEntrada.js. Compila bien. El juego sigue sin sonido.
+
+
+Version 204
+- El frente del casino (Real Club Nautico) rehecho como en las fotos (Festival Atlantico 2018, Canarias7 2024): da al norte, al aparcamiento, y es una sola fachada blanca larga y seguida de punta a punta, con los ventanales oscuros, la franja azul marino y la barandilla de barco; el cuerpo alto con el rotulo «Real Club Nautico» en la mitad del este, el porche blanco de la entrada con la puerta y los escalones debajo, las banderas en el extremo del este y la esquina redondeada hacia la curva de Blas Cabrera Felipe. Lo de dentro (pista, piscina, solarium) sigue igual.
+- Archivo: src/casinoNautico.js. Compila bien. El juego sigue sin sonido.
+
+Version 205 - Lo nuevo de la cola de capturas despues de la 198: Playa Honda (y lo de "altavista" que en realidad cae en Playa Honda), 32 tramos (37 casas, 7 solares) con su fachada dibujada (01/12/2026)
+- Fotos nuevas: las capturadas del 30/11/2026 15:32 al 01/12/2026 11:44 (306 pasos, 918 fotos). Playa Honda: Hermanos Diaz Rijo, Joaquin Rodrigo, Joaquin Turina, Jose Maria Gil, La Camuesa, Lancha, Las Adelfas, Las Palmeras, Las Puntas, Los Cactus, Los Hibiscos, Maria Merida, Mascaron, Mayor, Nestor Alamo, Noray, Proa, Red, Sotavento, Tinecheide, Toldilla, Trancanil, Paseo de Sotavento, Residencial Playa Honda y Via Secundino Delgado. Carpeta altavista: Fray Luis De Leon, Testeina, Guillermo Tophan y Guillermo Toledo Duchemin (Maps las llevo a calles de Playa Honda como Chimidas o Granada; cada foto va donde se hizo).
+- Calle Enrique Suarez Lubary (altavista) no entra: se estaba capturando en ese momento; va en la siguiente tanda.
+- La mayoria de las fotos dan a casas ya hechas: 181 fotos de lado dan a bloques genericos y salen 38 tramos; ninguno pisa casas ya puestas.
+- Cada casa se describio mirando su foto. Quedan fuera 6 tramos: la foto mira a lo largo de la calle, a un muro o pegada a la pared, o pisa otro tramo del mismo bloque.
+- En el juego: 1302 aceras de casas (1270 + 32) y 31 casas dibujadas nuevas en pie (el resto se quedan genericas o son solares). Sin errores en la consola. El juego sigue sin sonido.
+- Archivos: src/barrios/compartido/fachadasCasaV205.js (nuevo), src/fachadasDibujadas/calles/v205_fotos_nuevas.js (nuevo), fachadasCasa.js (los junta al final de ACERAS).
+- Rotulos leidos, sin poner (hay que confirmarlos): "Cocinas modulan..." (Residencial Playa Honda, puede estar cortado). "KIROLBET" es un cartel de apuestas de un bar de Calle Mayor, no el nombre del bar.
+- Las fotos usadas (918 PNG) se borran para siempre al acabar, como pidio Jose Manuel. No probado esta vez en modo movil. Compila bien.
+
+Version 206 - Lo nuevo de la cola de capturas en Altavista despues de la 205: 73 tramos (119 casas, 15 solares) con su fachada dibujada (01/12/2026)
+- Fotos nuevas: las de altavista capturadas el 01/12/2026 entre las 11:44:55 y las 14:40:17 (284 pasos, 852 fotos): Enrique Suarez Lubary, Leon y Castillo, Los Caletones, Jacinto Benavente, Muelle Chico, Virgilio Cabrera, Guipuzcoa, La Joaquina, Ibiza, Alava, Mina, Rioja, Garcia Lorca, Palma de Mallorca, Tinguaton, Ruiz de Alarcon, Guacimeta, Vitoria, San Sebastian y Donante de Sangre. Centro no se ha tocado (se estaba capturando).
+- 85 tramos sobre bloques genericos; ninguno pisa casas ya puestas.
+- Cada casa se describio mirando su foto. Quedan fuera 12 tramos: la foto mira a un parque, una plaza, un cruce o la carretera, fotos que no casan entre si, o pisa otro tramo del mismo bloque.
+- En el juego: 1375 aceras de casas (1302 + 73) y 99 casas dibujadas nuevas en pie (el resto se quedan genericas o son solares). Sin errores en la consola. El juego sigue sin sonido.
+- Archivos: src/barrios/compartido/fachadasCasaV206.js (nuevo), src/fachadasDibujadas/calles/v206_fotos_nuevas.js (nuevo), fachadasCasa.js (los junta al final de ACERAS).
+- Rotulos leidos, sin poner (hay que confirmarlos): "Novia Flor" (floristas / atelier) y "Sunfrica". Un "PRO" en el mural de un taller (dudoso). "Suelos y Saunas Lanzarote" ya estaba en el juego.
+- Las fotos usadas (852 PNG de altavista) se borran para siempre al acabar. No probado esta vez en modo movil. Compila bien.
+
+Version 207 - Calles de Altavista que no tenian fachadas dibujadas: 1 tramo generico nuevo (Avenida Temisa) y dibujo sobre 22 casas hechas a mano de Muyay, Temisa, Marques de Santillana, Malaga y Garcia Lorca (01/12/2026)
+- Calles pedidas: Avenida Temisa, Garcia Lorca, Guagaro, Guillermo Tophan, La Geria, Marques de Santillana, Muyay, Malaga, Vitoria y los cinco muelles (Chico, Grande, Palo, de la Pescaderia, de las Cebollas). Los PNG ya estaban borrados: se ha trabajado con las hojas de altavista\_hojas (cada foto recortada de su hoja; las celdas casan una a una con las filas del CSV) y el CSV para saber donde se hizo cada foto.
+- Cruce con el mapa (179 pasos, 358 fotos): casi todas las casas de esas calles no eran bloques genericos sino casas hechas a mano (los kits de aceras de src/barrios/altavista, titerroy y maneje: color y altura de las vistas de Google, pero ventanas genericas). Se les pone fachada dibujada por encima, con las mismas a, b y anchos de su acera, sin tocar los kits.
+- Se quitan las fotos de 35 pasos con la camara dentro de un edificio del mapa (Look Around se fue a otra calle: Muyay 4-12, Temisa, Santillana, Garcia Lorca, La Geria): no se sabe a que casa miran.
+- Sin casas que dibujar: Guagaro (bulevar con descampado), Guillermo Tophan (jardin), La Geria (solares y nave), Muelle Chico (calle con descampado), Malaga en su parte final (aparcamiento de tierra). Los muelles Grande, Palo, Pescaderia y Cebollas: en las fotos hay casas blancas de una o dos plantas a un lado y solar al otro, pero en el mapa esas calles no tienen casas que den a ellas (las de la esquina con Temisa ya estan dibujadas); la tercera foto de cada muelle sale en otro sitio (autovia, descampado). Vitoria: lo que se ve ya estaba dibujado.
+- Cada casa se describio mirando su foto: 26 casas descritas, 54 se quedan como estaban porque ninguna foto las ensena clara. En el juego se ven 23 (3 no casan con su casa del mapa porque el kit las recorto y se quedan como estaban). Sin errores en la consola. El juego sigue sin sonido.
+- Archivos: src/barrios/compartido/fachadasCasaV207.js (nuevo), src/fachadasDibujadas/calles/v207_fotos_nuevas.js (nuevo), src/fachadasDibujadas/calles/v207_casas_a_mano.js (nuevo), fachadasCasa.js (los junta al final de ACERAS).
+- Rotulos: ninguno leido entero. No se ha borrado nada. No probado en modo movil. Compila bien.
+
+Version 208 - Fachadas dibujadas del centro de Arrecife, de las capturas de Look Around de centro: 216 tramos (355 casas, 12 solares) en 79 calles, y dibujo sobre 57 casas hechas a mano de 31 aceras (03/12/2026)
+- Capturas: centro entero (157 calles pedidas, 2.059 pasos, 6.177 fotos, del 01/12 al 02/12/2026). Metodo de las Versiones 205 a 207 (tools/fachadas_nuevas.md): pasos, cruce con el mapa (4.118 fotos de lado: 1.815 dan a un bloque generico, 576 a casas hechas a mano, el resto a plazas, mar o calles anchas), hojas de fotos y cada casa descrita mirando su foto (las fotos solo se miran).
+- OJO, lo que se queda fuera y por que: en 743 de los 2.059 pasos la posicion que guardo la captura NO esta en una calle del mapa (cae dentro de un edificio del mapa, casi siempre a 6 m o mas del eje de cualquier calle; no es un desfase fijo, se probo desplazando). Con esas fotos no se sabe a que casa mira la camara y las casas nuevas se levantaban hacia la calzada. Por eso se quitan 244 tramos enteros (todos los que tienen alguna foto asi) y 4 mas en los que la casa nueva caia sobre la camara. Quedan sin fachada dibujada, entre otras, casi todas las casas de Quevedo, El Greco, Igualdad, Cienfuegos y parte de Jose Ortega y Gasset, Luis Fajardo Ferrer, Argentina, Molino y Portugal. Estan descritas (res/*.json) por si se arregla la posicion de esos pasos.
+- Tambien fuera: 5 tramos que pisaban a otro tramo del mismo bloque, 6 tramos menos esos donde la foto no ensena casas (bocacalles, plazas, descampados, la camara mirando calle abajo) y 4 que pisaban una acera ya puesta.
+- Casas hechas a mano (kits de aceras del centro): 31 aceras con 57 casas descritas, con las mismas a, b y anchos de su acera, sin tocar los kits ni lo hecho a medida (Casino Club Nautico, mollito, Parque Islas Canarias, Gran Hotel, Charco de San Gines, Recova). En el juego casan 35; el resto no casa con su casa del mapa (el kit las recorto) y se queda como estaba.
+- Alturas: el centro tiene bloques de cinco a siete plantas; tools/fachadas_montar.py admite ahora 14,8, 17,6 y 20,4 m ademas de las de siempre.
+- Calles con fachadas nuevas (79): Avenida Cesar Manrique, Avenida Doctor Rafael Gonzalez Hernandez, Avenida Fred Olsen, Avenida La Marina, Avenida Mancomunidad, Avenida de Fred Olsen, Blas Cabrera Felipe, Calle Agrupacion Folklorica Arrecife, Calle Alegranza, Calle Alfarera Dorotea Armas, Calle Amigos de Portonao, Calle Aniagua, Calle Antonio Armas Curbelo, Calle Aquilino Fernandez, Calle Argentina, Calle Augusto Lorenzo, Calle Azorin, Calle Brasilia, Calle Cabo Juby, Calle Caldera de Taburiente, Calle Chile, Calle Cienfuegos, Calle Coronel Bens, Calle Cuba, Calle Doctor Fleming, Calle Doctor Ruperto Gonzalez Negrin, Calle Dolores Perez, Calle El Daute, Calle El Ecuador, Calle El Greco, Calle El Rubicon, Calle El Sara, Calle El Triburcio, Calle Eugenio d'Ors, Calle Fajardo, Calle Fenauso, Calle Figueroa, Calle Francos, Calle Garajonay, Calle Gran Canaria, Calle Guenia, Calle Gongora, Calle Ildefonsol Valls de la Torre, Calle Jose Molina, Calle Jose Viera y Clavijo, Calle Jose Ortega y Gasset, Calle Juan Rejon, Calle La Gaviota, Calle La Ines, Calle La Porra, Calle Laguna, Calle Luis Fajardo Ferrer, Calle Manolo Millares, Calle Molino, Calle Nicaragua, Calle Nicolas Martin Cabrera, Calle Nuestra Senora de Los Volcanes, Calle Otilia Diaz, Calle Paraguay, Calle Pedro Alcantara, Calle Peru, Calle Penas del Chache, Calle Portugal, Calle Pio Baroja, Calle Quevedo, Calle Ramon Manchon, Calle Rio Grande, Calle Roque Bentayga, Calle Rio de Oro, Calle Sol, Calle Tagoror, Calle Tamaragua, Calle Tofio, Calle Tomas Lubary, Calle Trinidad, Calle Usaje, Calle Yuco, Plaza Pedro Alcantara, Recova.
+- Calles con dibujo sobre casas hechas a mano (17): Calle Alegranza, Calle Almirante Boado Endeiza, Calle Augusto Lorenzo, Calle Cabo Juby, Calle Carlos Saenz Infante, Calle Doctor Fleming, Calle El Greco, Calle Eugenio d'Ors, Calle Gongora, Calle Igualdad, Calle Nicaragua, Calle Paraguay, Calle Peru, Calle Portugal, Calle Tomas Lubary, Calle Trinidad, Calle Uruguay.
+- Rotulos leidos enteros, SIN poner en el juego (hay que confirmarlos con Jose Manuel): Viajes Insular; Plata Castillo Clinica Dental; Allianz; La Rustica; CaixaBank; Blue Marina Suites; Correos; PRIMOR; hormicasa; RE/MAX; BROOKLYN FITBOXING; BAR RESTAURANTE LA RUSTICA; Ibersys; El Cafetito; Loterias y Apuestas del Estado; BellPan; MAPFRE; Plata & Reguera; ZURICH; LISTAS DE BODA; cajamar; Celeste peluqueros; 7 camicie; Lolita; I.E.S. AGUSTIN ESPINOSA; ALIVE; Ponte Bonita; PELUQUERIA SITO (LA UNICA); TOKO BRAVO; MERCADO ARRECIFE; Cabrera Medina; TABLA; LA FABRICA DEL CARTUCHO; Cash Fruta; Arty Belleza; El Rincon de Fajardo; VITALDENT; Cabildo de Lanzarote Area de Empleo; Noodle Zone; curbelo gestion inmobiliaria; dorsia; GENERALI; PASTELERIA ARTESANAL; VIDEO SEGURIDAD; TELECOMUNICACIONES; TIENDA DE ANIMALES; TELEINSTAL S.L.; Fancy Cuts Barber Shop; yoigo; HOME; FARMACIA La Destila; BESTIAL PRINT; LAS ISLAS; ¡Chao!; IOC clinica dental; CENTRO; CONSULTING; Atlantis Servicio Juridico; Radiologia Dental Canaria; FERRER ... (y 16 mas). Lista completa con su tramo y paso: _trabajo_fachadas/v208/rotulos_leidos.json y rotulos_leidos_mano.json. Los que salian cortados no se apuntaron.
+- Comprobado: compila; tres cargas sin errores del juego en la consola (el unico aviso es el del servidor de pruebas sin recarga); 328 casas genericas y 35 hechas a mano con su dibujo en el juego; ninguna camara de los tramos puestos cae dentro de una casa nueva; fotos de dia y de noche de ocho calles (Caldera de Taburiente, La Porra, Coronel Bens, Trinidad, Garajonay, Agrupacion Folklorica Arrecife, Argentina, Francos) y una en tamano movil; las tandas anteriores siguen igual (1.138 aceras dibujadas antes, las mismas despues, mas 215 nuevas). El juego sigue sin sonido.
+- Sin comprobar: casa a casa contra su foto (se han mirado ocho calles); 27 casas genericas descritas no salen con dibujo (sin descripcion clara o recortadas por el kit).
+- Archivos: src/barrios/compartido/fachadasCasaV208.js (nuevo), src/fachadasDibujadas/calles/v208_fotos_nuevas.js (nuevo), src/fachadasDibujadas/calles/v208_casas_a_mano.js (nuevo), tools/fachadas_montar_mano.py (nuevo: lo de las casas a mano, que en la 207 se hizo a mano), fachadasCasa.js (los junta al final de ACERAS), tools/fachadas_montar.py (alturas), tools/fachadas_nuevas.md.
+- Fotos: el 03/12/2026, con el permiso de Jose Manuel, se borraron para siempre los 3.948 PNG de centro ya aprovechados (6,74 GB: los de los pasos bien situados). Los otros 2.229 PNG, los de los 743 pasos con la posicion dentro de un edificio del mapa, que no se han podido usar, se borraron tambien para siempre ese mismo dia porque Jose Manuel dijo que no sirven (3,74 GB): ya no queda ningun PNG en centro. Quedan centro.csv, las hojas y las descripciones. Listas en _trabajo_fachadas/v208 (borrar_lista.txt y se_quedan_lista.txt).
+
+Version 209 - Puerto del Carmen (primera tanda): el pueblo con Los Pocillos y Matagorda, la LZ-40, el aeropuerto de verdad y la LZ-2 hasta Playa Honda, con relieve real y seis cruces a distinto nivel (02/12/2026)
+- Que hay: 805 calles (105 km), 3.351 edificios, 375 rotulos de negocios, 23 rotondas, 5 playas, 1.270 piscinas y 63 aparcamientos, de OpenStreetMap (bajado el 02/12/2026). Tias, Macher y Puerto Calero se quedan fuera. Nuevo sitio de salida "Puerto del Carmen" (?start=pdc), en la Avenida de las Playas.
+- El mapa de Arrecife no se toca: lo nuevo va en public/map/puerto-del-carmen.json y se junta al cargar (src/mapaOeste.js). Si falta el archivo, el juego sigue como antes.
+- Relieve: MDT05 del IGN (CC BY 4.0) en public/map/terreno-oeste.json, cosido al de siempre (terrain.js). Dentro de los limites viejos del mapa el relieve queda igual. Al oeste de Matagorda las cuestas van SIN exagerar (en Arrecife se exageran 2,35 veces porque es llano; alli la ladera es de verdad), con paso suave por el aeropuerto.
+- Suelo: color de la ortofoto del PNOA (IGN, CC BY 4.0) a 4 m por punto, en public/pdc/, con el grano de tierra de siempre encima.
+- Carreteras: la LZ-2 y sus ramales como autovia (sin aceras, rayas de carriles); la LZ-40 y los caminos sin casas, sin acera (r.sinAcera, nuevo).
+- Cruces a distinto nivel (trinchera.js, de 13 a 19): aeropuerto (LZ-2), ramal de la LZ-2 a la LZ-40, LZ-40 en Matagorda y LZ-40 con la LZ-505: la carretera pequena pasa hundida por debajo. LZ-40 en Los Pocillos y en la calle Cesar Manrique: la LZ-40 sube en terraplen y la calle pasa por el tunel.
+- Aeropuerto: la pista 03/21, las calles de rodaje, las plataformas y las terminales en su sitio (aeropuertoReal.js). Se deja de dibujar el aeropuerto aproximado de antes (aeropuerto.js), que caia encima de las carreteras de verdad.
+- Comprobado: compila; carga sin errores en la consola en Arrecife centro, en Puerto del Carmen (calidad alta y media) y en modo movil; la revision automatica de puentes da bien con los 19 cruces; fotos de dia de los seis cruces nuevos (por debajo; dos tambien por arriba), del pueblo desde arriba y a pie de calle, del aeropuerto y de la LZ-40; una de noche y una en tamano movil; Arrecife centro y la salida de Playa Honda se ven igual que en la Version 207. El juego sigue sin sonido.
+- Sin comprobar: la fluidez (el navegador de pruebas iba a saltos). El juego tiene un 21 % mas de triangulos (18,3 millones frente a 15,2) y tardo 4 s mas en cargar (37 frente a 33). No se ha conducido de punta a punta ni se han mirado los cruces de noche.
+- Pendiente: ver src/barrios/puerto-del-carmen/LEEME.md (fachadas dibujadas, alturas del Catastro, el rotulo "ARRECIFE - LANZAROTE" de la pantalla, las guaguas, los paseos peatonales).
+- Archivos nuevos: src/mapaOeste.js, src/puertoDelCarmenSuelo.js, src/puertoDelCarmenDetalle.js, src/aeropuertoReal.js, src/desniveles/puerto-del-carmen.js, src/barrios/puerto-del-carmen/, tools/puerto_del_carmen_*.py y .mjs, public/map/puerto-del-carmen.json, public/map/terreno-oeste.json, public/pdc/. Tocados: terrain.js, world.js, trinchera.js, aceras.js, peds.js, startPlaces.js, sueloSinFoto.js, barrios/index.js, barrios/compartido/index.js. No se ha tocado main.js ni index.html.
+
+Version 210 - Rotulos de los negocios del centro de Arrecife leidos en las fotos de la Version 208: 71 rotulos nuevos sobre su fachada (03/12/2026)
+- Jose Manuel dijo el 03/12/2026 que se pusieran todos los rotulos leidos enteros en las fotos de Look Around del centro y que, si hay que quitar alguno, se quita mas adelante. NO estan confirmados uno a uno: son el texto tal como se lee en la foto.
+- De los 81 leidos (76 textos distintos): 3 eran el mismo rotulo visto dos veces; 2 no se ponen (ALIVE, que estaba en la acera de enfrente y no hay pared donde ponerlo, y CENTRO, palabra suelta que ademas tapaba a CENTRO ASISTENCIAL); 5 ya los traia el mapa cerca y no se repiten (CaixaBank, La Rustica, Telepizza, Lolita, Vitaldent). Quedan 71 nuevos.
+- Sitio: el punto de fachada del paso donde se ve (aproximado a lo largo de la calle). 7 se recolocaron en el juego: Arty Belleza, VIDEO SEGURIDAD, TELECOMUNICACIONES y yoigo (su tramo no casaba con la foto: puestos con un rayo desde la camara del paso) y MAPFRE, CIN PINTURAS CIN CANARIAS y ulises (corridos para no pisar un rotulo que el mapa ya traia).
+- Los nombres largos salen enteros: el corte de world.js pasa de 26 a 36 letras (la letra ya se encogia hasta caber). Vale para todos los rotulos del juego.
+- Rotulos puestos (71): Viajes Insular, Plata Castillo Clinica Dental, Allianz, La Rustica, Blue Marina Suites, Correos, PRIMOR, hormicasa, RE/MAX, BROOKLYN FITBOXING, Ibersys, CaixaBank, El Cafetito, Loterias y Apuestas del Estado, BellPan, MAPFRE, Plata & Reguera, ZURICH, Lua logopedia, LISTAS DE BODA, cajamar, Celeste peluqueros, 7 camicie, SEGUROS BILBAO, ESCUELA de DANZA, I.E.S. AGUSTIN ESPINOSA, Ponte Bonita, PELUQUERIA SITO (LA UNICA), CIN PINTURAS CIN CANARIAS, AUTOESCUELA, VOX Isla de Lanzarote, TOKO BRAVO, MERCADO ARRECIFE, Cabrera Medina, TABLA, LA FABRICA DEL CARTUCHO, MAXCOOP, Cash Fruta, Arty Belleza, El Rincon de Fajardo, Cabildo de Lanzarote Area de Empleo, Noodle Zone, curbelo gestion inmobiliaria, dorsia, GENERALI, PASTELERIA ARTESANAL, VIDEO SEGURIDAD, TELECOMUNICACIONES, TIENDA DE ANIMALES, TELEINSTAL S.L., Fancy Cuts Barber Shop, yoigo, HOME, FARMACIA La Destila, BESTIAL PRINT, LAS ISLAS, Chao!, IOC clinica dental, hormicasa, CONSULTING, ulises, Atlantis Servicio Juridico, Radiologia Dental Canaria, FERRER, Gestoria Administrativa, FREMAP, CENTRO ASISTENCIAL, Kodak express, Islacolor, Mercedes-Benz, CLINICA DENTAL.
+- Para repasar con Jose Manuel: hay palabras genericas (HOME, TABLA, FERRER, CONSULTING, LISTAS DE BODA, AUTOESCUELA, CLINICA DENTAL, TIENDA DE ANIMALES, PASTELERIA ARTESANAL, Gestoria Administrativa, ESCUELA de DANZA), marcas (Mercedes-Benz, Kodak express) y la sede de un partido (VOX Isla de Lanzarote). Para quitar uno: borrar su linea en src/barrios/compartido/rotulosV208.js.
+- Comprobado: compila; carga sin errores en la consola; en el juego los 71 tienen una casa detras, ninguna delante y no pisan a otro rotulo; fotos de dia de Avenida La Marina (La Rustica, Allianz), Calle Fenauso (Cabildo de Lanzarote Area de Empleo, entero) y Calle Gongora (Video Seguridad, Telecomunicaciones). El juego sigue sin sonido.
+- Sin comprobar: uno a uno contra su foto (los PNG del centro ya estan borrados; quedan las hojas pequenas); de noche; en modo movil.
+- Archivos: src/barrios/compartido/rotulosV208.js (nuevo), src/barrios/compartido/fachadasCasa.js (los junta al final de ROTULOS), src/world.js (el corte de los nombres). El calculo esta en _trabajo_fachadas/v208/v208_rotulos.py y rotulos_ajustes.json.
+
+Version 211 - Puerto del Carmen: guaguas interurbanas, taxis de Tias con sus paradas, y rayas y aceras de las carreteras segun los datos de cada calle (03/12/2026)
+- Pedido por Jose Manuel el 03/12/2026: «que le ponga las guaguas de Puerto del Carmen, taxis tambien, y que analice las carreteras para que le pongas las lineas, las aceras, todo bien como es debido».
+- Guaguas: en las calles de Puerto del Carmen ya no salen las azules de Arrecife sino las interurbanas (src/guaguasInterurbanas.js, nuevo): blancas, frente negro, letrero de luces «INTERCITYBUS LANZAROTE» y rotulo «INTERCITY BUS» verde y azul. Sale de una foto de La Voz de Lanzarote (mayo de 2026, de frente); los costados y la trasera no se ven en la foto y van blancos con el mismo rotulo. De 12 m (las de verdad, 13). En Arrecife siguen las azules.
+- Las guaguas pasan ahora por toda calle del pueblo que tiene alguna parada de OpenStreetMap (139 tramos: Avenida de las Playas, Juan Carlos I, Reina Sofia, Rambla Islas Canarias, Marte, Mato, Noruega y el aeropuerto). Antes no entraban en la Avenida de las Playas (es estrecha y de un sentido) y no aparecia ninguna en el centro. Aparecen en cualquier punto de la calle, no solo en su principio.
+- Taxis de Tias (modelo taxiTias en src/carModels.js): blancos con el techo beige y, en las puertas, escudo y «TIAS L.M. numero», como manda el articulo 20 del Reglamento Municipal de Taxi de Tias. El escudo es un dibujo sencillo, no el de verdad, y los numeros de licencia son cualesquiera. En el trafico de Puerto del Carmen los taxis son estos y, ademas, tres coches se vuelven taxi al aparecer alli; fuera vuelven a ser lo de siempre.
+- Paradas de taxi (src/taxisPuertoDelCarmen.js, nuevo): las 6 que OpenStreetMap tiene dentro de la zona (Avenida de las Playas x2 y las calles Roque Nubio, Lanzarote, Marte y Tomillo, con el nombre que traen en el mapa), con tres plazas pintadas de amarillo, el poste con la placa TAXI y los taxis aparcados. El numero de plazas no viene en el mapa: son tres en todas.
+- Aceras: mandan los datos de la calle en OpenStreetMap (sidewalk). 186 tramos sin acera, 22 con acera a un solo lado, y vuelven a tener acera los que OpenStreetMap dice que la tienen aunque no haya casas.
+- Rayas: raya blanca de borde en las 208 carreteras sin acera en algun lado (antes solo las principales), con arcen por fuera cuando la calzada es mas ancha que sus carriles (LZ-40: carriles de 3,5 m); sin raya central en los 58 tramos que OpenStreetMap marca sin rayas ni en los de un solo carril; raya de carriles en las de un sentido con dos carriles (el trafico va por el de la derecha).
+- Comprobado en el juego (calidad alta, de dia): compila; carga sin errores en la consola; fotos de la parada de taxi de la Avenida de las Playas (plazas, poste, tres taxis con techo beige y escudo), de una guagua interurbana por delante y por detras en la Avenida de las Playas, del Camino Lomo Gordo (raya de borde y acera a un lado) y de la LZ-40 (arcen). En Puerto del Carmen: 3 guaguas interurbanas y de 6 a 8 taxis de Tias de 44 coches; al volver a Arrecife: 3 guaguas azules y ningun taxi de Tias. El juego sigue sin sonido.
+- Sin comprobar: de noche; en modo movil; la fluidez; las otras cinco paradas de taxi una a una; las guaguas parando en sus paradas. En el panel de pruebas el juego va a camara lenta y hubo que forzar la aparicion de la guagua para la foto.
+- Pendiente (no hecho): el carril bici y los paseos de la Avenida de las Playas (876 tramos bajados, sin meter); el numero de linea en el letrero de la guagua; el rotulo de arriba sigue diciendo «ARRECIFE · LANZAROTE» (hay que tocar main.js o index.html, con aviso); fachadas dibujadas (faltan las capturas de Look Around).
+- Archivos: src/guaguasInterurbanas.js y src/taxisPuertoDelCarmen.js (nuevos); src/traffic.js (vestir, r.guagua, carril derecho), src/carModels.js (taxiTias), src/parked.js (map.taxiSpots), src/world.js (rayas y acera a un lado), src/barrios/puerto-del-carmen/index.js, src/mapaOeste.js, tools/puerto_del_carmen_bajar.py (consulta de paradas de taxi), tools/puerto_del_carmen_meter.mjs (lm y taxis) y public/map/puerto-del-carmen.json (rehecho: solo cambian esos dos datos). Copia de antes: _copia_antes_v211.
+
+Version 213 - La sede de VOX de la Calle Doctor Fleming con su fachada, el cartel luminoso verde y el hombre de la puerta; repaso de los rotulos dudosos del centro (04/12/2026)
+- Pedido por Jose Manuel el 04/12/2026: «haz la sede de VOX super guapa y el resto de rotulos ponlo bien. Pero la sede de VOX lo mas realista. Y pon a un tio en la puerta con una pulsera de la bandera de Espana y el cartel que este iluminado en verde».
+- La sede (src/sedeVox.js, nuevo), como en la foto de la calle (Look Around, paso 15 de Doctor Fleming; la foto solo se mira): pared crema, ventanal de carpinteria verde con montante de cuatro cristales y el vinilo blanco con «VOX» en verde e «Isla de Lanzarote» junto a la barrita de la bandera; a su derecha la puerta verde de dos hojas, con dos escalones y la bandera de Espana detras del cristal; a la izquierda, los contadores con sus cables y el portal gris de al lado.
+- El cartel luminoso verde (un cajon de luz encima del ventanal y de la puerta) NO esta en la foto: lo pidio Jose Manuel. De dia se ve verde; de noche sube de brillo y alumbra de verde la pared y la acera.
+- El hombre de la puerta (se le saluda con T): polo azul marino, pantalon beis y la pulsera con la bandera en la muneca derecha. No es nadie de verdad y solo saluda.
+- Las medidas salen de la foto y son aproximadas; el ventanal va algo mas bajo que el de verdad para que quepa el cartel en los 4 m de la casa.
+- El rotulo de cajon «VOX Isla de Lanzarote» de la Version 210 se quita (ahora esta la fachada entera) y la casa dibujada de detras queda con la pared lisa (v208_casas_a_mano.js).
+- Rotulos repasados contra su foto (hojas de la Version 208). Son el cartel de verdad, tal cual, y se quedan: HOME, TABLA, FERRER, CONSULTING, LISTAS DE BODA, TIENDA DE ANIMALES, ESCUELA de DANZA, Gestoria Administrativa, Mercedes-Benz. Corregidos: «AUTOESCUELA» pasa a «AUTOESCUELA BIT» (el mural lleva «BIT» y hay una Autoescuela Bit SL en Arrecife); «CLINICA DENTAL» pasa a «CLINICA DENTAL ROCH»; «Kodak express» e «Islacolor» eran un solo cartel y van juntos; TABLA es un bar y FERRER una tienda de ropa (cambia su color). «PASTELERIA ARTESANAL» se queda asi: el nombre del logotipo no se lee seguro.
+- Comprobado en el juego (calidad alta): compila; carga sin errores en la consola; foto de dia de la fachada entera; foto de cerca de la pulsera; foto de noche con el cartel encendido y el resplandor verde en la pared y la acera. El juego sigue sin sonido.
+- Sin comprobar: en modo movil; hablar con el hombre (T); los rotulos corregidos uno a uno dentro del juego.
+- Quedan 74 rotulos en rotulosV208.js. Copia de antes: _copia_antes_v213.
+
+Version 214 (04/12/2026): fachadas que faltaban en el centro de Arrecife, con las fotos de la cola «lo que falta».
+- El juego cuenta cuanto sigue con bloque generico: 224 km de fachada dan a una calle, 108 km hechos y 116 km sin hacer
+  (pruebas/fachadasFaltan.js, guia tools/fachadas_faltan.md). La cola fotografia solo esos puntos, de frente al lado que falta.
+- Primera tanda del centro: 289 tramos de calles (Manolo Millares, Canalejas, Ajey, Isaac Peral y otras) con sus casas
+  descritas mirando cada foto. Va en fachadasCasaV214.js y v214_fotos_nuevas.js. 14 trozos; 13 descritos (el trozo c11 queda por describir).
+- Los rotulos que se leen en esas fotos (Multiopticas, Generali, El Super Barato...) NO van al juego todavia: hay que confirmarlos.
+- Comprobado: compila; carga sin errores en la consola; 17.833 edificios (antes 17.013); fotos de dia de las primeras casas.
+- Sin comprobar: el resto de la tanda dentro del juego; movil; fluidez.
+- Copia de antes: _copia_antes_v214.
+
+Version 214 (Titerroy): 35 tramos mas de fachadas de Titerroy descritos con las fotos de lo que falta (309 en total en la Version 214). Los rotulos leidos estan apuntados en _trabajo_fachadas/v214/rotulos_leidos.json, sin meter hasta confirmarlos.
+Version 214 (Titerroy, tanda 3): 304 tramos mas de Titerroy y el trozo del centro que faltaba (632 tramos en total en la Version 214).
+Version 214 (Altavista, tanda 4): 39 tramos de Altavista (671 tramos en total en la Version 214).
+Version 214 (rotulos): 222 rotulos leidos en las fotos de lo que faltaba, puestos todos por orden de José Manuel (04/12/2026); si hay que quitar alguno, se quita de src/barrios/compartido/rotulosV214.js. Los que el mapa ya traia no se repiten.
+Version 214 (tanda 5): 423 tramos mas (Titerroy, Altavista y El Lomo; 1073 en total en la Version 214) y 335 rotulos leidos puestos todos (4/12/2026).
+Version 214 (tanda final): 776 tramos mas de Centro, El Charco, Valterra, Altavista, Argana Alta y Argana Baja (1849 tramos en total en la Version 214) y 460 rotulos leidos puestos (5/12/2026).
+Version 214 (Playa Honda, tanda 15): 207 tramos de Playa Honda (2056 en total), 503 rotulos; quitado el dibujo a 5 casas que no salian en ninguna foto; 3 rotulos que miraban hacia dentro, girados.
+Version 214 (tandas 16 y 17): 56 tramos mas de Playa Honda y los primeros 47 de Puerto del Carmen (2159 en total), 511 rotulos.
+Version 214 (tandas 18 y 19): 66 tramos de Playa Honda y 59 de Puerto del Carmen (Avenida de las Playas y alrededores; 2284 en total), 568 rotulos.
+Version 214 (tandas 20 y 21): 42 tramos de Playa Honda y 28 de Puerto del Carmen.
+Version 214 (tandas 22 y 23): 5 tramos de Playa Honda y 19 de Puerto del Carmen.
+Version 214 (tandas 24 y 25): 268 tramos mas de Playa Honda y 481 de Puerto del Carmen (con las fotos sacadas antes del corte de las 12:42).
+Version 214 (rotulos): los rotulos se reparten en varias texturas de 4096 como mucho (antes una de 2048x25344 que la grafica encogia y salian borrosos; en el movil, una de 4096 con casillas de 256x36). Y salen 30 cm de la pared: ya no los tapa la fachada dibujada.
+Version 214 (tandas 26 y 27): 118 tramos mas de Playa Honda (centro comercial incluido) y 132 de Puerto del Carmen.
+Version 214 (casas que no salian): las aceras de la V214 llevan ajustar: una casa cuyo sitio pisa otra casa ya puesta (esquinas, versiones anteriores, piezas hechas a mano) se recorta al trozo libre o no se pone, sin dejar hueco en el bloque; no se dibuja una casa con otro edificio pegado delante (interior de manzana); el Ayuntamiento ya no lleva casas dentro. Unas 230 casas mas se levantan; 75 tapadas se quedan sin dibujo.
+Version 214 (tandas 28 y 29): 98 tramos mas de Playa Honda y 125 de Puerto del Carmen.
+Version 214 (tandas 30 y 31): 6 tramos de Playa Honda (concesionarios) y 53 de Puerto del Carmen.
+Version 214 (tandas 32 y 33): 50 tramos mas de Playa Honda y 73 de Puerto del Carmen.
+Version 214 (tandas 34 y 35): los ultimos 54 tramos de Playa Honda y 176 de Puerto del Carmen.
+Version 214 (tanda 36): 188 tramos mas de Puerto del Carmen.
+Version 214 (tanda 37, la ultima): 622 tramos de Puerto del Carmen. Con esto todas las fotos de lo que faltaba (Arrecife, Playa Honda y Puerto del Carmen) estan descritas y montadas.
+Version 212 - Las Caletas y Costa Teguise: el mapa crece hacia el este, con su relieve, su costa, sus calles y el barco hundido (03/12/2026)
+- Pedido por Jose Manuel el 03/12/2026: «quiero que empieces a hacer las caletas... direccion Costa Teguise... puedes hacer el barco hundido que esta en la costa... las caletas y Costa Teguise ya tambien en el terreno, el relieve, las calles y todo el rollo». Es el EMPIEZO: mismo metodo que Puerto del Carmen (Version 209), todo de datos oficiales, nada hecho a mano salvo el barco.
+- El mapa de siempre se acababa justo pasada la rotonda de Los Marmoles (x = 3374). Ahora sigue hasta Los Ancones (x = 7545) y sube hasta z = -7300: 559 calles nuevas (79,5 km), 2.272 edificios, 193 rotulos de negocios, 7 playas, 9 rotondas, 240 piscinas, 107 aparcamientos, 574 arboles y 22 paradas de guagua (OpenStreetMap, en public/map/costa-teguise.json; las piezas llevan «este»). Tahiche, Nazaret y Teguise pueblo no estan.
+- La Avenida Las Palmeras (LZ-18) empalma con la de siempre en el borde viejo: una de sus calzadas quedaba a 17 m y se alargo hasta la punta de la vieja (el conversor lo hace solo).
+- Relieve: el MDT05 del IGN (public/map/terreno-este.json, 700 x 764 celdas de 10 m) cosido al de siempre por el este y por el norte, sin escalon en la union. Va exagerado como en Arrecife (no real, como en Puerto del Carmen). En las zonas con casas las cuestas se dejan al 15 % como mucho.
+- La orilla: el mar se cortaba en Las Caletas y cerraba en diagonal; ahora sigue la linea de costa de verdad 13,8 km (empalma a 0,0 m de la de siempre).
+- Suelo con el color de la foto aerea oficial (PNOA, public/este/suelo.jpg), los 8 diques y espigones de las playas de Costa Teguise (src/muellesEste.js) y las guaguas interurbanas blancas tambien por aqui.
+- El Telamon (src/telamon.js), el barco hundido de Las Caletas, en su sitio (x 2656, z -1442, de OpenStreetMap): la mitad de popa oxidada, escorada y medio hundida, con lo que queda del puente, la chimenea, dos pares de postes de carga y las bocas de las bodegas. Datos de su ficha (139,5 m de eslora, 17,9 de manga, varado el 31/10/1981, partido en dos); la forma esta hecha sin foto delante y es aproximada.
+- Dos sitios nuevos para empezar: «Las Caletas» (?start=caletas, junto a la bahia mirando al barco) y «Costa Teguise» (?start=costateguise, Avenida Islas Canarias).
+- Lo que Puerto del Carmen hacia con sus calles (autovia, aceras, rayas de borde, calles de guagua) pasa a un archivo comun (src/barrios/compartido/callesOsm.js) y lo usan los dos; sus numeros no cambian (34, 186, 22, 208, 139).
+- Comprobado en el juego (calidad alta, de dia): compila; carga sin errores en la consola (4.153 calles y 19.243 edificios); relieve continuo en la union con Arrecife; fotos de la bahia con el Telamon, de la Avenida Los Corales, de la Avenida Islas Canarias, de la playa con sus espigones, de Costa Teguise desde el aire y del empalme de la Avenida Las Palmeras con su rotonda.
+- Sin comprobar: de noche; en modo movil; la fluidez con el mapa mas grande; conducir de verdad de Arrecife a Costa Teguise (solo fotos fijas y el enlace de las calles); el resto de Arrecife uno a uno.
+- Pendiente (no hecho): el muelle de Las Caletas (no viene en OpenStreetMap: a mano, con fotos); repasar el Telamon con fotos; 7 puentes que hoy van a ras de suelo; campo de golf, parque acuatico y paradas de taxi; «Excavaciones Tiagua» y los negocios de la carretera (no vienen con nombre); fachadas dibujadas (faltan las capturas de Look Around); paseos y carril bici. Ficha: src/barrios/costa-teguise/LEEME.md.
+- Sin tocar main.js ni index.html. Archivos nuevos: src/mapaEste.js, src/costaTeguiseSuelo.js, src/muellesEste.js, src/telamon.js, src/desniveles/costa-teguise.js, src/barrios/costa-teguise/, src/barrios/compartido/callesOsm.js, tools/costa_teguise_*.py y .mjs, public/map/costa-teguise.json, public/map/terreno-este.json y public/este/. Cambiados: src/terrain.js (relieveEste), src/world.js (carga y rayas), src/mapaOeste.js (limites), src/traffic.js, src/startPlaces.js, src/barrios/index.js, src/barrios/puerto-del-carmen/index.js, src/puertoDelCarmenDetalle.js.
+- Rama costa-teguise (copia _lava_este), cortada de nado-parque con la Version 211. Sin unir a nado-parque y sin subir.
+
+Version 216 - Las Caletas: la explanada y la rampa de la bahia, el Telamon repasado con fotos, el rotulo de Grupo Tiagua, el campo de golf, las paradas de taxi y los pretiles de los puentes (04/12/2026)
+- Pedido por Jose Manuel el 03/12/2026: «quiero que empieces tambien a crear las caletas. Esto es direccion Costa Teguise. El muelle que hay alli, las caletas. Justo donde esta Excavaciones Tiagua, de frente que esta la rotonda, pues sigues para alla. Puedes hacer el barco hundido que esta en la costa. Habra miles de fotos en internet.» Es lo que quedo pendiente de la Version 212.
+- El muelle de Las Caletas (src/muelleCaletas.js, nuevo). No existe ningun muelle con ese nombre en OpenStreetMap ni en las busquedas, y en el pueblo de Las Caletas la foto aerea no ensena ninguno (costa de roca). Lo que hay de obra en la bahia del Telamon, calcado de la foto aerea PNOA del IGN a 12 cm por punto: la explanada ganada al mar que queda a la derecha nada mas pasar la rotonda, con su murete de hormigon claro (unos 320 m) y escollera de piedra negra por fuera (unas 1.500 piedras), la losa gris de la punta y, en la esquina del sur, la rampa de varada de 18,8 m de ancho que se mete en el agua (OpenStreetMap: leisure = slipway). La rampa sigue el suelo del juego: se pisa y se baja con el coche hasta el agua; su parte hundida es una mancha oscura sobre el mar. El murete choca. No se ponen norays ni barquillas: en las fotos no se ven.
+- El Telamon (src/telamon.js, rehecho). Estaba 35 m fuera de su sitio (el punto de OpenStreetMap cae en el corte, no en el centro), con otro rumbo y medio hundido. Ahora va como en la foto aerea y en las fotos de Wikimedia Commons del 8 de febrero de 2026: la popa mira a tierra (17 grados al este del norte) y el corte queda mar adentro; 77 m a la vista; derecho y casi entero fuera del agua, cabeceado hacia el corte; casco de oxido con la franja naranja y verde a ras de agua, timon a la vista bajo la popa, caseta de popa con barandilla, dos bodegas abiertas con agua dentro, el palo con su cruceta (24 m) y dos plumas, el puente de tres pisos blanco roto con el frente redondeado, la chimenea azul con la boca negra, los pescantes y un resto de la proa que asoma mas alla del corte (este ultimo, en sitio aproximado). Choca: se rodea a nado, no se atraviesa. Las fotos solo se han mirado: no hay ninguna en el juego.
+- Excavaciones Tiagua: la rotonda que dice Jose Manuel es la del final de la circunvalacion (x 2385, z -1668), donde empieza la Avenida Los Corales. La parcela de su esquina viene en OpenStreetMap como «Grupo Tiagua» (Carretera los Marmoles 3) y Transportes y Excavaciones Tiagua es la empresa de ese grupo (misma direccion en el Registro Mercantil). Rotulo «Grupo Tiagua» en la fachada de sus oficinas (src/rotulosCaletas.js, nuevo). El letrero de verdad no se ha leido en ninguna foto: lleva el nombre de OpenStreetMap.
+- El campo de golf de Costa Teguise (src/golfCostaTeguise.js y golfCostaTeguiseDatos.js, nuevos; tools/costa_teguise_golf.py): en la foto aerea no es un prado, son calles de cesped entre lava negra, asi que el suelo se deja y encima van las 23 calles, los 3 greens y las 37 salidas que trae OpenStreetMap, con bandera en los greens. Esas mismas piezas ya salian, pero como planchas lisas verde azulado (el juego las tomaba por pistas de deporte): se han apartado. Sin bunkeres ni los otros 15 greens (no vienen en OpenStreetMap) y sin arboles.
+- Las dos paradas de taxi de Costa Teguise (src/taxisCostaTeguise.js, nuevo), las dos en la Avenida Islas Canarias: tres plazas amarillas, poste con placa y taxis aparcados, con lo mismo que las de Puerto del Carmen. Los taxis son los de siempre del juego (blancos): no se ha encontrado como van rotulados los de Teguise. En Puerto del Carmen siguen las 6 paradas con los de Tias.
+- Los 7 puentes de OpenStreetMap (src/puentesEste.js, nuevo): seis salvan un barranco, un camino o el carril bici que el juego no tiene; siguen a ras (el suelo ya hace ahi una vaguada de 1 a 2 m) y llevan pretil de hormigon a cada lado, que choca. El septimo, la Avenida Las Palmeras (LZ-18) sobre la Avenida El Jablillo, es un cruce de dos carreteras a distinto nivel: sigue a ras, sin hacer (hace falta un cruce como los de la circunvalacion, trinchera.js).
+- Comprobado en el juego (calidad alta, sin sonido, camara fija): compila; carga sin errores en la consola; fotos de dia y de noche del muelle, del Telamon (desde la playa, desde la rampa, desde el este y desde arriba, comparadas con las fotos de verdad), del rotulo, del golf, de las dos paradas con sus taxis y de cuatro de los seis puentes. Mirado con numeros: el murete, el casco y los pretiles chocan; la parte de arriba de la rampa es tierra y la de abajo, mar; Puerto del Carmen sigue con sus 6 paradas.
+- Sin comprobar: conducir o andar de verdad por la rampa y por los puentes (solo fotos fijas y comprobaciones con numeros); nadar alrededor del barco; los puentes de la Calle de la Laguna y de la Travesia del Huron uno a uno; en modo movil; la fluidez.
+- Dudas para Jose Manuel: si «el muelle que hay alli» es esta explanada con su rampa (es lo unico que hay) o se referia a otra cosa; si el rotulo debe decir «Excavaciones Tiagua» en vez de «Grupo Tiagua»; como son los taxis de Teguise.
+- Sin tocar main.js ni index.html. Cambios pequenos en archivos compartidos: src/parked.js (la plaza de taxi puede decir su modelo) y src/taxisPuertoDelCarmen.js (sirve tambien para otro pueblo; Puerto del Carmen no cambia). Capturas en _trabajo_caletas/fotos. Copia de antes: _copia_antes_v216. Rama costa-teguise, sin unir y sin subir.
+Version 215 - La subida de Arrecife a Tahiche por la LZ-1, con sus dos gasolineras, y el pueblo de Tahiche (04/12/2026)
+- Pedido por Jose Manuel el 04/12/2026: «la estructura de la subida de Arrecife para Tahiche, todo lo que hay, las gasolineras... y el pueblo de Tahiche tambien». Mismo metodo que Puerto del Carmen (209) y Costa Teguise (212): todo en archivos propios; ni arrecife.json ni costa-teguise.json se tocan.
+- Zona: x -1000...1900, z -7300...-3000. Empieza donde se acababan las calles del norte de Arrecife (z = -3003, pasadas las gasolineras) y llega hasta pasado Tahiche; por el este toca Costa Teguise (x = 1900). Nazaret y Teguise pueblo no estan.
+- 521 calles (53,3 km; 8,1 km son de la LZ-1, que viene con sus dos calzadas), 1.305 edificios, 20 rotulos, 6 rotondas, 17 zonas (canchas, parques), 10 aparcamientos, 48 arboles, 11 paradas de guagua y 58 pasos de peatones (OpenStreetMap, en public/map/tahiche.json; las piezas llevan «tahiche», porque «norte» ya lo usan las calles del norte de Arrecife).
+- Las gasolineras de la carretera: las dos Moeve del km 2, una a cada lado (x 595 z -2806 y x 700 z -2868). Caen donde las calles ya estaban y no habia nada: ahora llevan la marquesina, los surtidores y el totem del juego con los colores de la marca, colocados sobre su marquesina de OpenStreetMap, y los edificios de la tienda.
+- Empalmes: las dos calzadas de la LZ-1 y sus ramales acaban justo en la punta de las de siempre; las cuatro calles que cruzan x = 1900 (entre ellas la LZ-1 hacia Guatiza) acaban en la punta de las del este. Las calles se parten en los cruces para que el trafico entre y salga de las rotondas (el juego solo enlaza las calles por sus puntas); las calzadas de la LZ-1, solo en las rotondas.
+- Relieve: el MDT05 del IGN (public/map/terreno-tahiche.json, 480 x 405 celdas de 10 m) puesto en el hueco que quedaba al norte de lo de siempre y al oeste del bloque del este; coincide al centimetro con el del este (es el mismo MDT05) y se funde en 50 m con el de siempre. Va exagerado como en Arrecife: la rotonda de arriba del pueblo queda a unos 300 m (133 de verdad) y la Montana de Tahiche a 700. En las zonas con casas las cuestas se dejan al 15 % como mucho (siete cajas, sin coger la montana: el suelo no se mueve mas de 10 m).
+- Suelo con el color de la foto aerea oficial (PNOA, public/tahiche/suelo.jpg), con una capa de fondo debajo para que no se vea el cielo por las juntas de las losas.
+- Sitios con nombre de OpenStreetMap: el Centro Penitenciario y el Centro de Insercion Social con su muro alrededor (por el contorno del mapa); la Fundacion Cesar Manrique (sus edificios y un cartel junto a la carretera); carteles encalados para el polideportivo, el consultorio, la Cafeteria Aloe y el Tahiche Garden Centre; y el Juguete del Viento (Fobos) de Manrique en el centro de su rotonda, girando (la forma es aproximada, hecha sin foto).
+- Las guaguas interurbanas blancas tambien por aqui. Tres sitios nuevos para empezar: «Tahiche» (?start=tahiche, en la calle de la plaza), «Fundacion Cesar Manrique» (?start=fundacion) y «Gasolineras de Tahiche» (?start=gasolineras).
+- De paso: el suelo del este entre x = 1700 y 1900 pone finas las losas donde hay algo de Tahiche (el centro penitenciario caia en una losa gruesa y quedaba volando); se le apunta desde el barrio de Tahiche, sin tocar sus archivos.
+- Comprobado en el juego (calidad alta, servidor de pruebas): compila; carga sin errores del juego en la consola (4.674 calles y 20.548 edificios); el relieve no hace escalon en la union con Arrecife ni con el este (entre dos puntos a 10 m a caballo de la costura hay como mucho 3,4 y 5,3 m, menos que en una linea cualquiera de dentro, 8,7); ninguna punta de calle suelta en los bordes; fotos de dia del empalme con la LZ-1 de siempre, de las dos gasolineras, de la subida, de las rotondas (la de la Fundacion con el Juguete del Viento), del centro penitenciario, del pueblo desde el aire y desde la calle de la plaza, y del empalme con el este; fotos de noche de una gasolinera, de la carretera y de la plaza. Se vieron pasar guaguas interurbanas por la LZ-1 y por la rotonda de Tahiche. Por la red del trafico se llega de la punta de la LZ-1 de siempre a la del este (x 1900, z -6925) y a la plaza del pueblo, y se vuelve por la otra calzada; en una prueba, 21 de los 44 coches y dos de las tres guaguas iban por calles de Tahiche. Los cinco carteles, cada uno con su foto. Las 40 fotos estan en ../_trabajo_tahiche/fotos (se rehacen con pruebas/tahiche.js).
+- Sin comprobar: en modo movil; la fluidez con el mapa mas grande; conducir de verdad de Arrecife a Tahiche (solo fotos fijas y el enlace de las calles por sus puntas); el resto de Arrecife uno a uno.
+- Pendiente (no hecho): «todo cercado nuevo» (no se sabe que es: en OpenStreetMap solo sale el paraje «Cercado Carnero», junto a la Avenida Las Palmeras, ya en la zona del este); la casa de la Fundacion Cesar Manrique a mano con fotos; repasar el Juguete del Viento con una foto; farolas en la LZ-1 (el juego reparte 900 por todo el mapa y no llegan); la Avenida El Golf pasa por una ladera y el suelo le tapa un borde; entradas y vias de servicio (la del penitenciario, la de la Fundacion); paseos y carril bici (76 tramos guardados, sin pintar); fachadas dibujadas (faltan las capturas de Look Around); Nazaret. OpenStreetMap no marca ningun cruce a distinto nivel en esta zona. Ficha: src/barrios/tahiche/LEEME.md.
+- Alturas de los edificios (mejora posterior, mismo dia): las plantas del Catastro (servicio INSPIRE, tools/tahiche_plantas.py; 3.942 partes de edificio). 1.226 de los 1.305 edificios llevan su altura de verdad (789 de una planta, 434 de dos y 3 de tres); 926 cambian respecto a la estimada, que los ponia mas altos. Los 79 sin dato se quedan con la estimada. La altura va dentro de tahiche.json (el plantas.json del juego solo cubre Arrecife). Visto en el juego (05/12/2026): fotos de dia del pueblo desde el aire, de la calle de la plaza y del centro penitenciario, con casas de una y de dos plantas; compila.
+- Mirado y no hecho: el carril bici de la LZ-1 (2,6 km en OpenStreetMap) cae casi entero dentro de la calzada del juego, que va de 13 m como en el este; para pintarlo hay que estrechar antes las calzadas. Cruces a distinto nivel: no hay ninguno que hacer (OpenStreetMap no marca puentes ni tuneles en la zona).
+- Sin tocar main.js ni index.html. Archivos nuevos: src/mapaTahiche.js, src/tahicheSuelo.js, src/tahicheSitios.js, src/desniveles/tahiche.js, src/barrios/tahiche/, tools/tahiche_*.py y .mjs (bajar, relieve, foto, plantas y meter), pruebas/tahiche.js, public/map/tahiche.json, public/map/terreno-tahiche.json y public/tahiche/. Cambiados: src/terrain.js (relieveTahiche), src/world.js (carga y rayas), src/traffic.js, src/startPlaces.js, src/barrios/index.js.
+- Rama tahiche (copia _lava_tahiche), cortada de costa-teguise con la Version 212. Sin unir a nado-parque y sin subir.
+Version 215 (farolas de la subida, 05/12/2026) - Farolas en la LZ-1 de Arrecife a Tahiche, en sus rotondas y en las dos carreteras del pueblo (LZ-10 y LZ-34)
+- El juego reparte como mucho 900 farolas por las carreteras de todo el mapa y se le acababan en Arrecife (la mas al norte quedaba en z -2719, y lejos de la LZ-1): toda la subida iba a oscuras. Ahora hay 418 mas (src/tahicheFarolas.js): desde el cruce con la circunvalacion (pasando por las dos gasolineras) hasta pasado el pueblo. Son la misma farola de siempre y se encienden y se apagan con las demas.
+- Como van: una cada 28 m; en la autovia, las rotondas y las vias de servicio, siempre por fuera (a la derecha del que conduce, nunca en la mediana); en las carreteras de dos sentidos, alternando los lados. Ninguna en la calzada de otra calle, dentro de una casa, junto a una gasolinera ni pegada a otra farola (92 descartadas por eso).
+- De noche, las mas cercanas al coche alumbran de verdad como en Arrecife (se suman a la lista de focos del juego: una linea en world.js, lampPos).
+- OpenStreetMap no dice si la carretera de verdad esta iluminada (no trae ese dato): se ha seguido la norma del juego (farolas en las carreteras). Si Jose Manuel dice que algun tramo no tiene farolas, se quitan de ese tramo.
+- Visto en el juego: de dia, la LZ-1 a media subida (farolas a los dos lados, por fuera), la rotonda de la Fundacion y las gasolineras desde el aire y la LZ-10 en el pueblo; de noche, la LZ-1 con las farolas encendidas, su charco de luz y la luz de verdad junto al coche. Compila. Sin errores nuevos en la consola.
+- Sin comprobar: en el movil y la fluidez (son 418 farolas mas, agrupadas en 7 franjas para que no se dibujen las que quedan fuera de la vista).
+- Archivo nuevo: src/tahicheFarolas.js. Cambiados: src/barrios/tahiche/index.js (la llamada) y src/world.js (una linea). Sin tocar main.js ni index.html.
+Version 215 (Avenida El Golf, 05/12/2026) - La Avenida El Golf ya no va tumbada por la ladera ni el suelo le tapa un borde
+- La avenida (del pueblo hacia Costa Teguise, x 1213...1900) va por la falda de la Montana de Tahiche: con el relieve exagerado el suelo sube mucho de un borde al otro; la calzada salia inclinada de lado (el coche tambien) y la ladera le tapaba la raya del borde de arriba.
+- Ahora la calle tiene su explanada, como una carretera de verdad a media ladera (src/desniveles/ladera.js): a lo ancho el suelo queda a la altura del eje de la calle (12 m a cada lado) y de ahi vuelve al de siempre en 26 m (desmonte por arriba, terraplen por abajo); a lo largo conserva su cuesta, algo alisada. En las dos puntas (el cruce del pueblo y el empalme con el este, en x 1900) la explanada se deshace poco a poco. Se retoca la misma malla de alturas que leen el dibujo y el coche: 551 celdas, como mucho 2,4 m reales arriba o abajo.
+- Visto en el juego (de dia): antes, la raya izquierda desaparecia bajo la ladera y el coche iba inclinado; despues, la calzada entera con sus dos rayas de borde y el coche a nivel, en el tramo peor (x 1300...1400), en el empalme con el este y desde el aire. Medido despues: de un borde al otro de la calzada (12 m) el suelo cambia menos de 0,2 m, salvo en las puntas (0,9 m junto al pueblo y 2,6 m en el empalme con el este). Compila. Sin errores nuevos en la consola.
+- Sin tocar: el trozo de la misma avenida que ya es del este (x > 1900), que sigue con algo de inclinacion (un 20 % en el empalme).
+- Archivo nuevo: src/desniveles/ladera.js. Cambiado: src/barrios/tahiche/index.js (la lista de calles a media ladera: A_MEDIA_LADERA).
+Version 215 (entradas y vias de servicio, 05/12/2026) - La entrada del centro penitenciario, las de la Fundacion Cesar Manrique y otros accesos cortos
+- OpenStreetMap trae como «via de servicio» las entradas y accesos que no son calles: la del centro penitenciario (342 m, entra entre los dos recintos y rodea los edificios), las de la Fundacion Cesar Manrique (de la carretera al aparcamiento y a la casa), accesos a aparcamientos y naves y dos trozos con nombre de calle (Calle Rafael Alberti y Calle Salvador Allende). Ahora salen pintadas: 43 vias, 3,4 km, como una franja de asfalto de 4,5 m (3,5 las entradas de casa, 5 las de aparcamiento); las dos que OpenStreetMap marca sin asfaltar, de color tierra.
+- No son calles del juego: no llevan trafico, aceras, pasos de peatones ni nombre en el mapa, y no chocan. Van en una lista aparte de tahiche.json (`servicio`, la hace tools/tahiche_meter.mjs) y las pinta src/tahicheServicio.js. Donde tocan la calzada de una calle se cortan en el borde (en la primera prueba, en una cuesta, la franja asomaba por encima del asfalto de la Avenida El Golf).
+- Solo han entrado las seguras: las de dentro de un sitio con nombre, las que traen de que es el firme, las que tienen nombre y las cortas (hasta 150 m) que salen de una calle. Fuera se quedan 21 (3,6 km): las largas del campo sin dato del firme (no se sabe si son de asfalto o de tierra) y las que no salen de ninguna calle. Tampoco se han metido los caminos de tierra (track) ni los paseos.
+- El muro del centro penitenciario ya dejaba hueco donde lo cruza una calle; ahora tambien donde entra una via de servicio (dos tramos mas abiertos, en la esquina de la entrada). El suelo va fino debajo de estas vias, como debajo de las calles.
+- Visto en el juego (de dia): la entrada del centro penitenciario desde el aire y a pie de calle (la franja sale del borde de la calle y entra por el hueco del muro); las de la Fundacion desde arriba (llegan a la casa y cruzan el aparcamiento) y su empalme con la carretera; la Calle Rafael Alberti desde el aire; la de tierra junto a la Avenida El Golf, antes y despues de cortarla en el borde. Compila. Sin errores nuevos en la consola.
+- Sin comprobar: las otras 35 una a una; conducir por ellas; en el movil. No se ha hecho puerta, garita ni barrera en ninguna entrada.
+- Archivo nuevo: src/tahicheServicio.js. Cambiados: tools/tahiche_meter.mjs, public/map/tahiche.json, src/mapaTahiche.js (pasa la lista), src/tahicheSuelo.js (suelo fino debajo), src/tahicheSitios.js (hueco del muro) y src/barrios/tahiche/index.js (la llamada). Sin tocar main.js ni index.html.
+
+Version 215 (Cercado Nuevo, 05/12/2026) - Cercado Nuevo: las casas y calles que faltaban en la urbanizacion de la izquierda de las gasolineras, subiendo a Tahiche
+- Lo que Jose Manuel llama Cercado Nuevo («subiendo desde Arrecife a Tahiche, las casas que estan a la izquierda de la gasolinera») es la urbanizacion al oeste de la LZ-1 a la altura de las dos gasolineras Moeve del km 2: calles Garcilaso de la Vega, Emiliano Zapata, Horacio Quiroga, Pedro de Cornelius, Cardenal Cisneros, Angel de Estrada y Miguel Caminos (y, mas arriba, Dante, Caravaggio, Velazquez...). Es del termino de Teguise (codigo postal 35507, Tahiche). Ninguna fuente le pone ese nombre: el callejero oficial (CartoCiudad) tiene una via «Cercado Nuevo» de Tahiche, pero cae sobre la Calle Mario Andrade, 1,7 km mas arriba; en el juego se pone el nombre que dice Jose.
+- La mitad de abajo del barrio (por debajo de donde empezaba Tahiche) solo tenia las dos calles largas, dos transversales y las casas de la punta de abajo: el resto era suelo liso. Ahora entran 4 trozos de calle de OpenStreetMap (295 m: Pedro de Cornelius, Horacio Quiroga, Cardenal Cisneros) y 64 casas del Catastro con su contorno y su altura por plantas (52 de una planta y 12 de dos), solo las que no estaban (134 ya estaban y no se repiten).
+- Al entrar en el barrio sale el aviso «Cercado Nuevo» (antes ahi salia «Maneje»). Nuevo sitio para empezar: ?start=cercadonuevo (calle Garcilaso de la Vega).
+- El suelo ya llevaba la ortofoto PNOA (la de Tahiche y la de la franja del norte); se pone fino solo donde hay casas nuevas.
+- Visto en el juego: el barrio desde el aire y desde arriba del todo (las calles y casas como en la ortofoto), la calle Pedro de Cornelius y la Horacio Quiroga a pie de calle de dia, y la Horacio Quiroga de noche (ventanas encendidas). Ninguna casa nueva pisa una calle (medido). Compila. En la consola solo los avisos de siempre.
+- Sin comprobar: el trafico en las calles nuevas (tocan las de siempre a mitad de tramo y los coches no doblan de unas a otras), conducir por ellas, el movil. Las casas son bloques blancos sin fachada dibujada; en estas calles no hay farolas.
+- Archivos nuevos: tools/cercado_catastro.py y tools/cercado_nuevo.mjs. Cambiados: tools/tahiche_meter.mjs (la llamada), public/map/tahiche.json, src/startPlaces.js y src/arrecifeExtras.js (una caja de nombre). Sin tocar main.js ni index.html.
+
+Version 217 (06/12/2026) - El letrero de arriba dice el pueblo donde estas, y los coches entran en las calles nuevas de Cercado Nuevo
+- Antes, en Puerto del Carmen, Tahiche o Costa Teguise el letrero de encima del nombre de la calle y el del reloj decian siempre «Arrecife». Ahora dicen el pueblo: Arrecife, Playa Honda, Puerto del Carmen (tambien Los Pocillos y Matagorda), Tahiche, Las Caletas o Costa Teguise; fuera de los pueblos (la carretera, el aeropuerto, Cercado Nuevo, que es de Teguise) solo «Lanzarote». Los avisos de zona nuevos: «Aeropuerto de Lanzarote», «Los Pocillos y Matagorda», «Puerto del Carmen», «Tahiche», «Las Caletas» y «Costa Teguise».
+- Cercado Nuevo: las calles nuevas de la Version 215 acababan a mitad de Emiliano Zapata y de Garcilaso de la Vega y ningun coche doblaba de unas a otras. Ahora el trafico parte esas dos calles en la esquina (solo para los coches, el dibujo no cambia) y los coches entran y salen de Pedro de Cornelius.
+- Visto en el juego: el pueblo correcto en nueve sitios (Cercado Nuevo, Puerto del Carmen, Tahiche, Costa Teguise, Las Caletas, Playa Honda, el centro, el aeropuerto y el campo) y coches circulando por Pedro de Cornelius. Compila.
+- Sin comprobar: el movil; conducir uno mismo por la esquina nueva. Las farolas: en todo el juego solo las llevan las carreteras grandes, asi que en Cercado Nuevo tampoco hay (igual que en el resto de calles de barrio).
+- Archivo nuevo: src/trafficCruces.js. Cambiados: src/traffic.js (una linea), src/arrecifeExtras.js (las cajas de pueblo) y src/main.js (AVISO: dos lineas, la del letrero de la calle y la del reloj).
+
+Version 218 (06/12/2026) - Cercado Nuevo con sus fachadas dibujadas
+- Las casas de Cercado Nuevo eran bloques blancos sin fachada. Ahora 158 tramos de acera (236 casas, 10 de ellas solares o tapias) llevan su fachada dibujada a partir de las fotos de Look Around: muros de jardin con su porton, puertas en arco, balcones, zocalos de piedra, contraventanas y numeros de portal donde se leen. Calles: Garcilaso de la Vega, Cardenal Cisneros, Emiliano Zapata, Eloy Escobar, Copernico, Cesar Falcon, Horacio Quiroga, Caravaggio, Dante, Angel de Estrada, Miguel Caminos, Fernando Alegria, Juan de Encina, Pedro de Cornelius y alguna sin nombre.
+- Como se hizo: el juego dijo que faltaban unos 2,7 km de fachada en la caja de Cercado Nuevo; 204 puntos nuevos en la cola (ids 12283-12486, _trabajo_fachadas/v214/v214_cola_cercado.py), fotos con dos ventanas (freebuff-lava-mapas/capturar_faltan_cercado.sh; 199 con foto, 5 sin vista de calle de Apple), tanda 38 y montaje con tools/fachadas_montar.py. El plano del juego que usan los scripts (_trabajo_fachadas/v214/mapa_juego.json) se volvio a sacar del juego (era del 04/12, sin Tahiche ni Cercado Nuevo); el de antes esta en _copia_antes_cercado_fachadas.
+- Las fotos y las hojas usadas (460 archivos, 100 MB) se borraron para siempre, sin Papelera.
+- OJO: con el plano nuevo, v214_rotulos.py gira al reves unos pocos rotulos de Puerto del Carmen (Avenida de las Playas, Chalana, Rociega). En Cercado Nuevo no hay rotulos, asi que rotulosV214.js se dejo como estaba. Revisarlo antes de volver a pasar los rotulos.
+- Visto en el juego: Garcilaso de la Vega a pie de calle de dia (la casa del 38 con su puerta en arco y su balcon, como en la foto). Compila. Consola sin errores.
+- Sin comprobar: el movil.
+- Cambiados: src/barrios/compartido/fachadasCasaV214.js y src/fachadasDibujadas/calles/v214_fotos_nuevas.js. Sin tocar main.js ni index.html.
+
+Version 219 (07/12/2026) - Rotulos de Puerto del Carmen bien de cara
+- Se miro por que v214_rotulos.py giraba 6 rotulos de Puerto del Carmen. Comparado con las casas y calles del plano y visto en el juego:
+  - adidas y SONI (Avenida de las Playas) y PELUQUERIA (Calle Rociega) ya estaban bien: se quedan como estaban.
+  - TRUCO'S PELUQUEROS, good smoke y THE DIAMOND SHOP (Calle Chalana) miraban hacia dentro de la casa: ahora dan a la calle, encima de las persianas de las tiendas.
+- Los 6 quedan fijados en _trabajo_fachadas/v214/rotulos_ajustes.json, para que el script no los vuelva a girar. La copia de antes esta en _copia_antes_cercado_fachadas (rotulos_ajustes.json y rotulosV214_HEAD.js).
+- Visto en el juego: Calle Chalana de dia, los tres rotulos se leen desde la calle. Compila. Consola sin errores.
+- Sin comprobar: el movil.
+- Cambiado: src/barrios/compartido/rotulosV214.js. Sin tocar main.js ni index.html.
+
+Version 220 (07/12/2026) - Los tramos del centro de Arrecife que se quedaron fuera en la 208
+- En la Version 208 se apartaron 244 tramos del centro porque la camara de sus fotos caia dentro de un edificio del mapa, y entonces las casas nuevas se levantaban hacia la calzada. Estaban descritos casa a casa (_trabajo_fachadas/v208/res).
+- Ahora las aceras con `ajustar` (las de la 214) miran en el plano hacia que lado entra la casa y solo ocupan el trozo de bloque generico libre, asi que se pueden meter.
+- De los 244: 16 sin casas en la foto; 86 ya tenian fachada de la 214 (fotos nuevas con la posicion buena) y se quedan con esa; 9 pisaban a otro del mismo bloque; 2 se quitaron porque sus casas se metian en la calle (Calle Francos y Calle Quevedo). Quedan 131 tramos en fachadasCasaV220.js. En el juego levantan casas 76 de ellos (135 casas con su fachada dibujada); los otros 55 caen donde ya hay casas hechas a mano o de otra tanda y el juego los deja como estaban.
+- Trabajo en _trabajo_fachadas/v220 (tramos_id.json, res/centro_camara.json, quitados_en_calle.json). Copia de antes en _copia_antes_centro_v220.
+- Los 36 rotulos leidos en esos tramos NO se han puesto (_trabajo_fachadas/v220/rotulos_leidos.json).
+- OJO: como la camara de esas fotos estaba mal situada, alguna casa puede llevar la fachada de otra cercana o en orden al reves. Se ha mirado en el juego la Avenida Mancomunidad (bloque de siete plantas con tiendas y toldos) y otra calle del centro.
+- Comprobado: ninguna casa nueva pisa una calle. Compila. Consola sin errores.
+- Sin comprobar: el movil; casa a casa contra su foto.
+- Cambiados: src/barrios/compartido/fachadasCasa.js (importa la 220), fachadasCasaV220.js y src/fachadasDibujadas/calles/v220_fotos_nuevas.js (nuevos). Sin tocar main.js ni index.html.
+
+Version 221 (07/12/2026) - Los rotulos de los tramos del centro de la 220
+- Jose Manuel dijo el 07/12/2026 «dale a los 36 rotulos». Son los nombres leidos enteros en las fotos del centro (Version 208) de los tramos que entraron en la 220; las fotos solo se miran y no se ha inventado ninguno.
+- De los 36: uno estaba vacio («base:») y se quita. Quedan 35 en src/barrios/compartido/rotulosV220.js; 7 no salen porque el juego ya tiene ese nombre al lado (BIT, 2030, CaixaBank, Orisa Optica Ortopedia, auditax, visanta, ZONA FIT). En el juego hay 28 nuevos.
+- La camara de esas fotos estaba mal situada, asi que la cara de cada rotulo sale de las casas del mapa (v220_rotulos.py). 8 caian dentro de una casa y se han llevado a la fachada mas cercana que da a su calle (_trabajo_fachadas/v220/rotulos_ajustes.json): Mini Mercado Asiatico, Atlantink, Sanitas y Autos Roso a menos de 10 m; Direccion Insular de la Administracion General del Estado, EDIFICIO EL GRECO, General Optica e IGLESIA CRISTIANA EVANGELICA a 20-28 m, su sitio es aproximado.
+- Comprobado en el juego: ninguno de los 28 mira contra una casa; Calle Caldera de Taburiente de dia (SUPERMERCADO LOS VECINOS, LOCUTORIO y Bar El Majuelo sobre sus tiendas). Compila. Consola sin errores.
+- Sin comprobar: el movil; uno a uno contra su foto.
+- Cambiados: src/barrios/compartido/rotulosV220.js (nuevo) y fachadasCasa.js (lo importa). Sin tocar main.js ni index.html.
+
+Version 222 (07/12/2026) - Los tramos del centro de la 220 puestos en su acera de verdad
+- Jose Manuel pidio el 07/12/2026 terminar el centro de Arrecife: meter los tramos que faltaban de los 244, repasar las casas de la 220 contra sus fotos y los rotulos que faltaban.
+- Fallo encontrado: en esos 244 tramos la camara de la foto caia dentro de un edificio, y el rayo de la foto chocaba con ese mismo edificio. Por eso 151 de los 244 estaban en la ACERA DE ENFRENTE de la que sale en la foto (72 de ellos ya estaban en el juego desde la 220 con la fachada de la otra acera). Comprobado con el rumbo de cada foto (en los tramos normales da bien 226 de 231) y con los rotulos que ya estaban en la 214 (ZURICH pasa de 10 m a 0,6 m de su sitio, BUGANVILLAS de 26 m a 2 m).
+- Arreglo: cada foto se lleva a su calle (el punto mas cercano de la calle con su nombre, en un trozo que cruce la foto), desde ahi se lanza el rayo con el rumbo de la foto y la fachada queda donde choca. El orden de las casas sale del sentido de la foto; las fotos repetidas o que no cuadran con las demas se quitan. Cada acera lleva `dentro` (hacia donde entra la casa, del rumbo de la foto): kitCalles.js lo usa en vez de adivinarlo por las casas del mapa.
+- De los 244: 201 se recolocan y 3 se quedan donde estaban (estaban bien); 40 no se pueden situar con seguridad (la calle de la foto no tiene casas en el mapa o sus fotos no cuadran) y no se ponen. De los situados, 120 caen en fachadas que ya tienen su dibujo de la 214 (fotos mas nuevas y bien situadas) y se quedan con ese; 4 repetidos; 5 sin casas en la foto; las puntas que se metian en una calle que cruza se recortan y 9 tramos se quitan (todo en la calle o en un patio interior sin calle delante).
+- Quedan 66 tramos en fachadasCasaV220.js (rehecho). En el juego levantan casas 47 de ellos: 74 casas, 72 con su fachada dibujada. Antes eran 135 casas, muchas en la acera equivocada.
+- Rotulos (rotulosV220.js rehecho): 53 leidos en los tramos situados; el juego pone 30 nuevos (los demas ya estaban cerca). Ninguno mira contra una casa. Salen del juego 5 de la 221 que no tienen sitio seguro: Autos Roso, CLINICA DEL PIE PODOLOGO, Direccion Insular de la Administracion General del Estado, LA LUPE y Sanitas. Tampoco se ponen GAME, CLINICA VETERINARIA, PELUQUERIA QUINTERO y Bimbola (_trabajo_fachadas/v222/rotulos_sin_sitio.json). Los "8 que faltaban" de la 221 eran 7 que el juego ya tenia (BIT, 2030, CaixaBank, Orisa, auditax, visanta, ZONA FIT) y uno vacio: no faltaba ninguno.
+- Comprobado en el juego, de dia y a pie de calle: Calle Pedro Alcantara (casa crema con zocalo de bloque gris y casa blanca con cables, como en la foto), Calle Figueroa (cellulem block BELLEZZA sobre su tienda), Avenida Mancomunidad (MANHATTAN con su terraza). Ninguna casa nueva pisa una calle y todas dan a una calle. Compila. Consola sin errores.
+- Sin comprobar: el movil; todas las casas una a una contra su foto (se miraron tres calles).
+- OJO servidor de pruebas: un archivo nuevo en src/fachadasDibujadas/calles/ no lo ve el vite que ya estaba arrancado; hay que reiniciarlo (la compilacion si lo coge).
+- Trabajo en _trabajo_fachadas/v222 (tramos_id.json, res/centro_recolocado.json, tramos_rotulos.json, v222_rotulos.py). Copia de antes en _copia_antes_centro_v222.
+- Cambiados: src/barrios/altavista/kitCalles.js (`dentro`), tools/fachadas_montar.py (escribe `dentro`), src/barrios/compartido/fachadasCasaV220.js, src/fachadasDibujadas/calles/v220_fotos_nuevas.js y src/barrios/compartido/rotulosV220.js (rehechos). Sin tocar main.js ni index.html.
+
+Version 223 (07/12/2026) - Fachada «de Arrecife» para los bloques genericos sin fotos
+- Jose Manuel dijo que si a la propuesta: las paredes lisas que dan a la calle y no tienen fotos llevan ahora una fachada dibujada inventada pero creible, sin casas ni negocios de verdad.
+- Medido en el juego antes del cambio (pruebas/fachadasFaltan.js): 66 km de fachada lisa en tramos de 8 m o mas (38 km en Arrecife, 17,4 km en Tahiche, 8,4 km en Playa Honda, 2,5 km en Cercado Nuevo, Las Caletas y sueltos). Lista calle a calle en _trabajo_fachadas/v222/FACHADA_LISA_V222.md.
+- Como va: src/fachadasDibujadas/genericas.js busca, desde la calle y cada 4 m, la primera casa a cada lado (lo mismo que cuenta fachadasFaltan.js); si es un bloque generico, a ese trozo de pared le inventa casas (una pared larga son varias casas de 6 a 11 m) y las pinta con el mismo dibujante que las de las fotos (pintor.js). Colores de Arrecife: blanco, crema, beis, tostado y algun mostaza; zocalo de piedra negra en casi la mitad (algunos lisos, de granito o de piedra clara); contraventanas y puertas de madera verde, marron o azul (algunas blancas o de aluminio); cables, contadores, cornisas y esquinas en unas si y en otras no; bajo de tienda (persiana o escaparate, a veces con toldo) en casi la mitad de las casas de avenidas y calles anchas y en pocas de las demas. Nunca lleva nombres ni rotulos.
+- Sale siempre igual en el mismo sitio (el azar parte de las coordenadas de la pared). No toca las casas hechas con fotos ni a mano, ni el Charco, ni la Calle Real, ni naves, ni iglesias, ni Puerto del Carmen ni el este (Costa Teguise).
+- Fluidez: el mapa se reparte en trozos de 60 m que se preparan y se pintan solo al acercarse (a 160 m; en el movil a 100 m y con menos pixeles por metro) y se sueltan al alejarse. Cada trozo tarda de 1 a 26 ms en el modo movil del ordenador (lo mismo que las fachadas de fotos); window.__fachadasDibujadas.tiempos y .genericas() lo dicen dentro del juego.
+- Comprobado en el juego: Calle Canalejas (antes todo bloque liso, ahora casas de colores con zocalos, balcones y una tienda con toldo), Calle Rafael Alberti en Tahiche (la fachada sigue la cuesta) y Avenida Playa Honda; modo movil en horizontal. Compila. Consola sin errores.
+- Sin comprobar: en un movil de verdad; de noche (las ventanas dibujadas no se encienden, igual que en las casas de fotos).
+- Nuevos: src/fachadasDibujadas/genericas.js. Cambiado: src/fachadasDibujadas/index.js (monta los trozos genericos, tiempos). Copia de antes en _copia_antes_genericas_v223. Sin tocar main.js ni index.html.
+
+Version 224 (07/12/2026) - Los 40 tramos del centro que faltaban y los rotulos sin sitio
+- Jose Manuel pidio volver a buscar donde van los 40 tramos que la 222 no pudo situar y meter los rotulos de Autos Roso, Sanitas, GAME y los demas, sin poner ninguno donde no se encuentre el sitio.
+- Pistas: se volvieron a mirar las hojas de fotos de cada tramo (numeros de portal, rotulos, esquinas) y se cruzaron con los portales oficiales de cada calle (CartoCiudad) y con las direcciones publicas de los negocios (Apple Maps, sus webs, la oficial). Los numeros leidos (Argentina 53, Coronel Bens 18, Figueroa 9, Francos 30, Ortega y Gasset 42 y 20) fijan el sitio a lo largo de la calle; la acera sale del rumbo de la foto y la fachada de donde estan las casas del mapa. Si un tramo caia encima de un cruce se corre lo justo por su calle.
+- De los 41 con casas descritas: 12 entran nuevos (17 casas) en fachadasCasaV224.js; 17 ya tenian su fachada dibujada de la 214 o la 222 en ese sitio y se quedan con esa; 10 no tienen casa que poner (solares, aparcamientos de tierra, tapias, una plaza con aparatos de gimnasia); 2 no se pueden situar (Calle Sol: 13 fotos de casas distintas con una sola casa descrita; uno sin nombre de calle ni numero). El del Centro Comercial Buganvillas tampoco: la camara de esas fotos se quedo parada y el centro no sale en ningun directorio.
+- Rotulos (rotulosV224.js, 8): Direccion Insular de la Administracion General del Estado (Blas Cabrera Felipe 6), LA LUPE (Coronel Bens 9, esquina de La Porra), Sanitas (esquina Doctor Gomez Ulla / La Catalina), Autos Roso (Manolo Millares 103), GAME y CLINICA VETERINARIA (Coronel Ildefonso Valls de la Torre, en el orden de la foto: veterinaria, optica Apex, GAME), PELUQUERIA QUINTERO (por la foto y su calle, Jose Ortega y Gasset) y PODODENT (Calle Laguna 9). Cada uno pegado a la fachada que hay en el juego y separado de los rotulos que ya estaban (IN-MAX, OPTICA APEX, EDIFICIO RUBICON II).
+- No se ponen: Bimbola y CLINICA DEL PIE PODOLOGO (Calle Rio de Oro): no salen en ningun directorio con esa calle y, por la foto, en el juego caian en la casa de enfrente. Caritas ya estaba desde la 214.
+- Comprobado en el juego de dia y a pie de calle: Autos Roso en el bajo de concesionario de Manolo Millares, la fila veterinaria / optica / GAME, Sanitas en el edificio beis y salmon con cristaleras, LA LUPE en la esquina de piedra negra, la casa verde pistacho con zocalo de basalto de Coronel Bens, Calle Francos. Compila.
+- Trabajo en _trabajo_fachadas/v224 (situar.py, spec224.json, portales.json, pistas_A/B.md, rot224.py). Copia de antes en _copia_antes_v224. Cambiados: src/barrios/compartido/fachadasCasa.js (importa los dos archivos nuevos); nuevos fachadasCasaV224.js, rotulosV224.js y src/fachadasDibujadas/calles/v224_fotos_nuevas.js. Sin tocar main.js ni index.html.
+- Tambien en esta version: el bolsillo de la sudadera de Jose va en la tripa, justo encima del borde de abajo (antes colgaba por debajo). Cambiado: src/humanModel.js.
+
+Version 225 (08/12/2026) - Fotos otra vez de las calles de Arrecife que seguian sin foto
+- Jose Manuel pidio sacar otra vez todas las fotos de lo que seguia con fachada inventada (la 223) y volver a hacer los tramos.
+- La lista sale del juego tal como esta (pruebas/fachadasFaltan.js): 3.017 puntos de Arrecife (sin Tahiche ni Playa Honda), uno cada ~10 m del eje de la calle. Fotos con el script de Apple Maps en dos ventanas (freebuff-lava-mapas/capturar_faltan_v225.sh): 2.521 fotos; unos 670 puntos no tienen vista de calle de Apple cerca y siguen con la fachada inventada.
+- Tramos: 749 salieron del cruce con el mapa; 299 caian encima de aceras ya puestas y se quitaron; 450 se describieron casa a casa mirando las fotos. Entran 433 tramos con 901 casas y 112 solares (fachadasCasaV225.js y v225_fotos_nuevas.js); 17 se dejan fuera (pared lisa, una guagua o un coche tapando, marquesina de guaguas) y 2 por pisar a otro del mismo bloque.
+- Rotulos: se leyeron 83 nombres en las fotos (en _trabajo_fachadas/v225/rotulos_leidos.json). No van al juego hasta que Jose los confirme.
+- Comprobado en el juego de dia: Calle Manolo Millares (la casa blanca de puerta y ventana verdes con zocalo de bloque gris, igual que la foto) y Calle Victor Hugo. Compila. Consola sin errores.
+- Trabajo en _trabajo_fachadas/v225 (v225_tanda.py, BRIEF.md, cola_arrecife.json, res/). Copia de antes en _copia_antes_v225. Cambiado: src/barrios/compartido/fachadasCasa.js (importa fachadasCasaV225.js). Sin tocar main.js ni index.html.
+
+Version 226 (08/12/2026) - Fotos de la 225 bien colocadas, Calle La Ines, parque del IKEA y Las Caletas
+- Jose Manuel pidio seguir con Las Caletas, la zona del IKEA, la Calle La Ines (media calle sin sus casas) y repasar todo el centro, con agentes que escriben y otros que revisan.
+- Las fotos de la 225 que no habian entrado se cruzan otra vez con la medida del juego (_trabajo_fachadas/v226/v226_cruce.py: cada trozo de fachada generica con las fotos que lo miran de verdad). Calle La Ines: entran los dos lados que faltaban.
+- Fotos nuevas con el script de Apple Maps: Las Caletas (293 puntos) y lo que seguia sin foto en Arrecife (471 puntos). Playa Honda, Tahiche y Costa Teguise (4.424 puntos) siguen sacandose con cuatro ventanas (capturar_v226_resto.sh).
+- Cada tramo lo describe un agente mirando las fotos y otro lo revisa contra las fotos. Regla nueva: lo que ninguna foto ensena va como «sin_ver» y se queda como estaba (kitCalles.js lo salta), en vez de inventar casas o solares.
+- Entran 730 tramos (fachadasCasaV226.js y v226_fotos_nuevas.js): unas 1.100 casas, entre ellas 80 tramos de Las Caletas. 58 tramos de la segunda tanda de Arrecife se quitan por pisar a otros del mismo bloque.
+- Parque comercial del IKEA: la mayoria no tiene vista de calle de Apple. Los bloques genericos sin foto pasan a naves grises bajas (parqueComercialPuerto.js, navesParqueSinFoto) en vez de tiendas con estanterias.
+- Rotulos: los agentes leyeron unos 80 nombres (en _trabajo_fachadas/v226/res). No van al juego hasta que Jose los confirme.
+- Comprobado en el juego de dia: Calle La Ines (los dos lados), Calle Las Piteras en Las Caletas (pareados en espejo) y las naves del parque. Consola sin errores.
+- Cambiado: src/barrios/compartido/fachadasCasa.js (importa fachadasCasaV226.js), src/barrios/altavista/kitCalles.js (sin_ver), src/parqueComercialPuerto.js y src/barrios/compartido/index.js (naves), tools/fachadas_montar.py (sin_ver y solapes solo entre tramos paralelos). Copia de antes en _copia_antes_v226. Sin tocar main.js ni index.html.

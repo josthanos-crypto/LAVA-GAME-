@@ -29,7 +29,7 @@ const R_BORDE = R_EJE + ANCHO / 2;       // 36,94: borde exterior de la calzada
 const R_ACERA = 39.8;                    // borde exterior de la acera de la rotonda
 const Y_CALZADA = 0.185;                 // 2,5 cm por encima de las calzadas del mundo (0,16)
 const Y_PINTURA = 0.196;
-const Y_ACERA = 0.268;                   // 8 mm por encima de las aceras del mundo (0,26)
+const Y_ACERA = 0.285;                   // (Version 193) 2,5 cm por encima de las aceras del mundo (0,26): con 8 mm se pisaban y salían cuadros
 const TAU = Math.PI * 2;
 
 /** redondeces: la máscara circular que borra lo viejo dentro del anillo */

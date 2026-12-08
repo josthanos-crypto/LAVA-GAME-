@@ -1,8 +1,7 @@
 import { store } from './save.js';
 /**
  * Todo el sonido del juego sale por aquí: un solo AudioContext con el volumen
- * general y el botón de silencio (el navegador recuerda la elección; si no se
- * toca, hay sonido). El móvil solo deja arrancar el audio con un toque: se
+ * general y el botón de silencio (siempre arranca en silencio). El móvil solo deja arrancar el audio con un toque: se
  * enciende al pulsar Conducir y, si el sistema lo corta (una llamada, salir de la
  * app), vuelve con el siguiente toque. En el iPhone se pide sesión de
  * reproducción para que suene aunque el móvil esté en silencio.
@@ -12,8 +11,10 @@ const KEY = 'atg-sonido';
 const VOLUME = 0.9;
 const IOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 
+// (Version 195) José Manuel: el juego siempre se abre sin sonido; se pone con el botón del altavoz o la tecla V.
+// No se recuerda la elección de la vez anterior.
 function readMuted() {
-  return store.get(KEY) === 'no';
+  return true;
 }
 
 /** medio segundo de silencio en WAV: el <audio> mudo que en el iPhone abre la sesión de reproducción */

@@ -108,17 +108,23 @@ function restar(poly, lados) {
 const r2 = q => [+q[0].toFixed(2), +q[1].toFixed(2)];
 const cerrar = p => [...p.map(r2), r2(p[0])];
 
-/** el marco de una acera: u a lo largo de a→b, n hacia dentro de la manzana */
-function marcoAcera(map, a, b) {
+/** el marco de una acera: u a lo largo de a→b, n hacia dentro de la manzana
+ * (Version 222) `dentro` [x, z]: hacia dónde entra la casa, sacado del rumbo de la foto (si no, lo dicen las casas del mapa) */
+function marcoAcera(map, a, b, dentro) {
   const L = Math.hypot(b[0] - a[0], b[1] - a[1]);
   const u = [(b[0] - a[0]) / L, (b[1] - a[1]) / L];
   let n = [-u[1], u[0]];
   const m = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
   const lleno = s => map.buildings.some(q => Array.isArray(q.p) && dentroDe(q.p, m[0] + n[0] * s, m[1] + n[1] * s));
-  if (!lleno(3) && lleno(-3)) n = [-n[0], -n[1]];
+  if (dentro) { if (n[0] * dentro[0] + n[1] * dentro[1] < 0) n = [-n[0], -n[1]]; }
+  else if (!lleno(3) && lleno(-3)) n = [-n[0], -n[1]];
   const P = (s, t) => [a[0] + u[0] * s + n[0] * t, a[1] + u[1] * s + n[1] * t];
   return { L, u, n, P };
 }
+
+// (Version 214) de qué bloque del mapa sale cada trozo recortado (para saber si lo de delante es el mismo bloque)
+const ORIGEN = new WeakMap();
+const origen = q => ORIGEN.get(q) || q;
 
 /** quita del bloque genérico el trozo que ocupan las casas nuevas (deja el resto del bloque como estaba) */
 function recortarGenericos(map, a, M, fondo, s0 = 0, s1 = M.L) {
@@ -137,13 +143,19 @@ function recortarGenericos(map, a, M, fondo, s0 = 0, s1 = M.L) {
       && Math.min(...ls.map(q => q[1])) < fondo && Math.max(...ls.map(q => q[1])) > -2;
     if (!toca) { nuevos.push(b); continue; }
     const abierto = b.p.slice(0, b.p.length - (b.p.length > 1 && b.p[0][0] === b.p.at(-1)[0] && b.p[0][1] === b.p.at(-1)[1] ? 1 : 0));
-    for (const t of restar(abierto, lados)) nuevos.push({ ...b, p: cerrar(t), recortadoAltavista: true });
+    for (const t of restar(abierto, lados)) {
+      const trozo = { ...b, p: cerrar(t), recortadoAltavista: true };
+      ORIGEN.set(trozo, ORIGEN.get(b) || b);
+      nuevos.push(trozo);
+    }
   }
   map.buildings = nuevos;
 }
 
 /** levanta una acera de casas */
-export function acera(map, { a, b, fondo = 9, casas }) {
+export function acera(map, def) {
+  if (def?.ajustar) return aceraAjustada(map, def);
+  const { a, b, fondo = 9, casas } = def;
   if (!Array.isArray(map?.buildings) || !casas?.length) return;
   const M = marcoAcera(map, a, b);
   const total = casas.reduce((s, c) => s + c[0], 0);
@@ -160,28 +172,126 @@ export function acera(map, { a, b, fondo = 9, casas }) {
     const s0 = s, s1 = s + ancho * k;
     s = s1;
     if (alto <= 0) {
-      // (Version 187) el solar se apunta para darle detalle luego (src/solares.js): tapia, tierra, matos o coches.
-      // Dos solares seguidos de la misma acera cuentan como uno
-      const f = extra.fondo || fondo, clave = a.join() + '|' + b.join();
-      const ult = (map.solares ||= []).at(-1);
-      if (ult && ult.clave === clave && Math.abs(ult.s1 - s0) < 0.01 && ult.fondo === f && !extra.solar && !ult.tipo) {
-        ult.b = M.P(s1, 0);
-        ult.s1 = s1;
-      } else map.solares.push({ a: M.P(s0, 0), b: M.P(s1, 0), n: M.n, fondo: f, tipo: extra.solar || null, clave, s1 });
+      apuntarSolar(map, a, b, M, s0, s1, extra, fondo);
       continue;
     }
     const f = extra.fondo || fondo;
-    const p = cerrar([M.P(s0, 0), M.P(s1, 0), M.P(s1, f), M.P(s0, f)]);
     // en las esquinas, si la casa ya la puso la otra calle (o una pieza hecha a mano), no se repite
     const [cx, cz] = M.P((s0 + s1) / 2, f / 2);
     if (map.buildings.some(q => q.edificioReal && Array.isArray(q.p) && dentroDe(q.p, cx, cz))) continue;
-    const tienda = !!(extra.tienda || extra.letrero);
-    map.buildings.push({ p, h: alto, k: 'gen', s: tienda ? 1 : 0, f: hexRgb(color), c: [204, 200, 192], edificioReal: true, altavistaCalle: true });
-    if (extra.letrero) {
-      const [x, z] = M.P((s0 + s1) / 2, 0);
-      (map.signs ||= []).push({ x: +x.toFixed(2), z: +z.toFixed(2), nx: -M.n[0], nz: -M.n[1], name: extra.letrero, k: extra.k || 'gen' });
-    }
+    ponerCasa(map, M, s0, s1, f, alto, color, extra);
   }
+}
+
+// (Version 187) el solar se apunta para darle detalle luego (src/solares.js): tapia, tierra, matos o coches.
+// Dos solares seguidos de la misma acera cuentan como uno
+function apuntarSolar(map, a, b, M, s0, s1, extra, fondo) {
+  const f = extra.fondo || fondo, clave = a.join() + '|' + b.join();
+  const ult = (map.solares ||= []).at(-1);
+  if (ult && ult.clave === clave && Math.abs(ult.s1 - s0) < 0.01 && ult.fondo === f && !extra.solar && !ult.tipo) {
+    ult.b = M.P(s1, 0);
+    ult.s1 = s1;
+  } else map.solares.push({ a: M.P(s0, 0), b: M.P(s1, 0), n: M.n, fondo: f, tipo: extra.solar || null, clave, s1 });
+}
+
+function ponerCasa(map, M, s0, s1, f, alto, color, extra, marca) {
+  const p = cerrar([M.P(s0, 0), M.P(s1, 0), M.P(s1, f), M.P(s0, f)]);
+  const tienda = !!(extra.tienda || extra.letrero);
+  map.buildings.push({ p, h: alto, k: 'gen', s: tienda ? 1 : 0, f: hexRgb(color), c: [204, 200, 192], edificioReal: true, altavistaCalle: true, ...marca });
+  if (extra.letrero) {
+    const [x, z] = M.P((s0 + s1) / 2, 0);
+    (map.signs ||= []).push({ x: +x.toFixed(2), z: +z.toFixed(2), nx: -M.n[0], nz: -M.n[1], name: extra.letrero, k: extra.k || 'gen' });
+  }
+}
+
+// (Version 214) lo que no se toca al levantar casas: lo ya levantado (edificioReal) y lo hecho a mano (skip, ownFront,
+// ownRoof y ownFacade: el Ayuntamiento, la comisaría... que llevan su fachada encima del bloque del mapa)
+const fijo = q => Array.isArray(q.p) && (q.edificioReal || q.skip || q.ownFront || q.ownRoof || q.ownFacade);
+const PASO = 0.25;           // m entre muestras a lo largo de la fachada
+const MIN_CASA = 3;          // m: una casa recortada más estrecha no se pone
+const MIN_FONDO = 2;         // m: ni más plana
+const DELANTE = [0.3, 0.8, 1.4];  // m por delante de la fachada: si ahí hay otro edificio, la casa da al interior
+
+/**
+ * (Version 214) Las aceras de las fotos de «lo que falta» (`ajustar: true`). Como acera(), pero cada casa mira antes
+ * qué hay en su sitio:
+ * - si delante de la fachada (a menos de 1,5 m) hay otra casa ya levantada, una pieza hecha a mano u otro bloque, la
+ *   casa no da a la calle (interior de manzana): no se pone y el bloque se queda como estaba;
+ * - si su centro cae en algo que no se toca (una casa de otra acera, de la esquina o de otra versión, o una pieza
+ *   hecha a mano), se queda con el trozo libre más largo de la fachada y con el fondo libre detrás (si cabe una casa
+ *   de MIN_CASA × MIN_FONDO); si no cabe, no se pone y el bloque se queda como estaba (sin el hueco que dejaba);
+ * - solo se recorta lo genérico donde de verdad se pone una casa o un solar.
+ * Cada casa lleva `aceraClave` y `aceraCasa` (su número) para que las fachadas dibujadas la encuentren aunque se haya recortado.
+ */
+function aceraAjustada(map, { a, b, fondo = 9, casas, dentro }) {
+  if (!Array.isArray(map?.buildings) || !casas?.length) return;
+  const M = marcoAcera(map, a, b, dentro);
+  const total = casas.reduce((s, c) => s + c[0], 0);
+  const k = M.L / total;
+  const clave = a.join() + '|' + b.join();
+  const fijos = map.buildings.filter(q => fijo(q) && cercaDeAcera(q, a, M, fondo));
+  const genericos = map.buildings.filter(q => tocable(q) && cercaDeAcera(q, a, M, fondo));
+  const hay = (lista, s, t) => { const [x, z] = M.P(s, t); return lista.some(q => dentroDe(q.p, x, z)); };
+  const cual = (lista, s, t) => { const [x, z] = M.P(s, t); return lista.find(q => dentroDe(q.p, x, z)); };
+  const planes = [];
+  let s = 0;
+  casas.forEach(([ancho, alto, color, extra = {}], i) => {
+    const s0 = s, s1 = s + ancho * k;
+    s = s1;
+    const f = extra.fondo || fondo;
+    // (Version 226) trozo que ninguna foto enseña: no se toca (el bloque se queda como estaba)
+    if (alto <= 0 && extra.solar === 'sin_ver') return;
+    if (alto <= 0) { planes.push({ i, s0, s1, f, solar: true, extra }); return; }
+    // ¿da al interior? Otra casa, una pieza hecha a mano u otro bloque genérico pegado delante (el bloque de detrás
+    // puede asomar por delante si su fachada no es recta: ese no cuenta, lo recorta la acera)
+    const detras = new Set([0.25, 0.5, 0.75].map(r => cual(genericos, s0 + (s1 - s0) * r, 0.5)).filter(Boolean).map(origen));
+    const delante = (sr, t) => hay(fijos, sr, -t) || (q => q && !detras.has(origen(q)))(cual(genericos, sr, -t));
+    const tapada = DELANTE.some(t => [0.25, 0.5, 0.75].filter(r => delante(s0 + (s1 - s0) * r, t)).length >= 2);
+    if (tapada) return;
+    if (!hay(fijos, (s0 + s1) / 2, f / 2)) { planes.push({ i, s0, s1, f, alto, color, extra }); return; }
+    // recortada: el trozo libre más largo junto a la fachada y lo que entra libre detrás
+    let mejor = null, ini = null;
+    const n = Math.max(2, Math.ceil((s1 - s0) / PASO));
+    for (let j = 0; j <= n; j++) {
+      const sj = s0 + (s1 - s0) * j / n;
+      const libre = !hay(fijos, sj, 0.3) && !hay(fijos, sj, 1.0);
+      if (libre && ini === null) ini = sj;
+      if ((!libre || j === n) && ini !== null) {
+        const fin = libre ? sj : s0 + (s1 - s0) * (j - 1) / n;
+        if (!mejor || fin - ini > mejor[1] - mejor[0]) mejor = [ini, fin];
+        ini = null;
+      }
+    }
+    if (!mejor || mejor[1] - mejor[0] < MIN_CASA) return;
+    const [r0, r1] = [mejor[0] + 0.05, mejor[1] - 0.05];
+    let fl = f;
+    for (let t = 0.5; t <= f; t += PASO) {
+      if ([0, 0.25, 0.5, 0.75, 1].some(r => hay(fijos, r0 + (r1 - r0) * r, t))) { fl = t - PASO; break; }
+    }
+    if (fl < MIN_FONDO || r1 - r0 < MIN_CASA) return;
+    planes.push({ i, s0: r0, s1: r1, f: +fl.toFixed(2), alto, color, extra, recortada: true });
+  });
+  // lo genérico, solo donde va algo: las casas enteras seguidas de una vez, las recortadas cada una con lo suyo
+  let tira = null;
+  const cortarTira = () => { if (tira) recortarGenericos(map, a, M, fondo, tira[0], tira[1]); tira = null; };
+  for (const p of planes) {
+    if (p.recortada) { cortarTira(); recortarGenericos(map, a, M, p.f, p.s0, p.s1); continue; }
+    if (tira && Math.abs(tira[1] - p.s0) < 0.01) tira[1] = p.s1;
+    else { cortarTira(); tira = [p.s0, p.s1]; }
+    if (p.f > fondo) recortarGenericos(map, a, M, p.f, p.s0, p.s1);
+  }
+  cortarTira();
+  for (const p of planes) {
+    if (p.solar) apuntarSolar(map, a, b, M, p.s0, p.s1, p.extra, fondo);
+    else ponerCasa(map, M, p.s0, p.s1, p.f, p.alto, p.color, p.extra, { aceraClave: clave, aceraCasa: p.i });
+  }
+}
+
+/** ¿el polígono queda cerca del rectángulo de la acera (de 2 m por delante a `fondo` por detrás)? */
+function cercaDeAcera(q, a, M, fondo) {
+  const c = circulo(q.p), { u, n, L } = M;
+  const cu = (c[0] - a[0]) * u[0] + (c[1] - a[1]) * u[1], cn = (c[0] - a[0]) * n[0] + (c[1] - a[1]) * n[1];
+  return !(cu - c[2] >= L + 1 || cu + c[2] <= -1 || cn - c[2] >= fondo + 1 || cn + c[2] <= -3);
 }
 
 /** varias aceras seguidas */

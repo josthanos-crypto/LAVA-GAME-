@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { pintarCasa, altoDibujo } from './pintor.js';
+import { trozosGenericos } from './genericas.js';
 // todas las calles de la carpeta calles/ (cada archivo: { nombre, aceras: [{ a, b, anchos, casas }] })
 const MODULOS = import.meta.glob('./calles/*.js', { eager: true });
 
@@ -24,8 +25,54 @@ const PEGADO_CORNISA = 0.15; // las de dos plantas: por delante de la cornisa de
 
 const tactil = () => typeof document !== 'undefined' && document.body?.classList.contains('touch');
 
+// (Version 214) rejilla de los edificios del mapa, para mirar deprisa qué hay delante de cada casa
+const CELDA = 24;
+function rejilla(map) {
+  const r = new Map();
+  for (const q of map.buildings || []) {
+    if (!Array.isArray(q.p) || q.p.length < 3) continue;
+    let x0 = Infinity, x1 = -Infinity, z0 = Infinity, z1 = -Infinity;
+    for (const [x, z] of q.p) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); z0 = Math.min(z0, z); z1 = Math.max(z1, z); }
+    const e = { q, x0, x1, z0, z1 };
+    for (let i = Math.floor(x0 / CELDA); i <= Math.floor(x1 / CELDA); i++) {
+      for (let j = Math.floor(z0 / CELDA); j <= Math.floor(z1 / CELDA); j++) {
+        const k = i + ',' + j;
+        if (!r.has(k)) r.set(k, []);
+        r.get(k).push(e);
+      }
+    }
+  }
+  return r;
+}
+
+function dentro(p, x, z) {
+  let c = false;
+  for (let i = 0, j = p.length - 1; i < p.length; j = i++) {
+    const [xi, zi] = p[i], [xj, zj] = p[j];
+    if ((zi > z) !== (zj > z) && x < ((xj - xi) * (z - zi)) / (zj - zi) + xi) c = !c;
+  }
+  return c;
+}
+
+// m por delante de la fachada. 2,1: lo que queda de un bloque que el kit recortó hasta 2 m por delante de las casas
+const DELANTE = [0.3, 0.8, 1.4, 2.1];
+
+/** (Version 214) ¿hay otro edificio pegado delante? Entonces la casa da al interior de la manzana */
+function tapada(R, casa, p0, p1, fuera) {
+  const hay = (x, z) => (R.get(Math.floor(x / CELDA) + ',' + Math.floor(z / CELDA)) || [])
+    .find(e => e.q !== casa && x >= e.x0 && x <= e.x1 && z >= e.z0 && z <= e.z1 && dentro(e.q.p, x, z))?.q;
+  for (const t of DELANTE) {
+    const qs = [0.25, 0.5, 0.75].map(r => hay(p0[0] + (p1[0] - p0[0]) * r + fuera[0] * t, p0[1] + (p1[1] - p0[1]) * r + fuera[1] * t)).filter(Boolean);
+    if (qs.length >= 2) return { t, q: qs[0] };
+  }
+  return null;
+}
+
+const tipo = q => q.aceraClave ? 'v214' : q.altavistaCalle ? 'acera' : q.edificioReal ? 'real'
+  : (q.skip || q.ownFront || q.ownRoof || q.ownFacade) ? 'mano' : 'generico';
+
 /** busca las casas de cada acera en el mapa (las levantó el kit de aceras: su primer lado es la fachada) */
-function casasDeCalle(map, calle) {
+function casasDeCalle(map, calle, R, tapadas) {
   const out = [];
   let semilla = 1;
   for (const ac of calle.aceras) {
@@ -35,6 +82,8 @@ function casasDeCalle(map, calle) {
     const L = Math.hypot(b[0] - a[0], b[1] - a[1]);
     const u = [(b[0] - a[0]) / L, (b[1] - a[1]) / L];
     const k = L / ac.anchos.reduce((s, w) => s + w, 0);
+    // (Version 214) las casas que el kit recortó (esquinas, piezas hechas a mano) llevan su acera y su número
+    const clave = a.join() + '|' + b.join();
     let s = 0;
     ac.anchos.forEach((w, i) => {
       const s0 = s, s1 = s + w * k;
@@ -42,12 +91,19 @@ function casasDeCalle(map, calle) {
       const desc = ac.casas[i];
       if (!desc) return;
       const p0 = [a[0] + u[0] * s0, a[1] + u[1] * s0], p1 = [a[0] + u[0] * s1, a[1] + u[1] * s1];
+      const enSuSitio = q => Math.hypot(q.p[0][0] - p0[0], q.p[0][1] - p0[1]) < 0.06 && Math.hypot(q.p[1][0] - p1[0], q.p[1][1] - p1[1]) < 0.06;
       const casa = map.buildings.find(q => q.edificioReal && Array.isArray(q.p) && q.p.length >= 4
-        && Math.hypot(q.p[0][0] - p0[0], q.p[0][1] - p0[1]) < 0.06 && Math.hypot(q.p[1][0] - p1[0], q.p[1][1] - p1[1]) < 0.06);
+        && (enSuSitio(q) || (q.aceraClave === clave && q.aceraCasa === i)));
       if (!casa || !(casa.h > 0)) return;
       const n = [casa.p[2][0] - casa.p[1][0], casa.p[2][1] - casa.p[1][1]];
       const nl = Math.hypot(n[0], n[1]) || 1;
-      out.push({ p0: casa.p[0], p1: casa.p[1], fuera: [-n[0] / nl, -n[1] / nl], ancho: w * k, alto: casa.h, desc, semilla: semilla++ * 7919 });
+      const fuera = [-n[0] / nl, -n[1] / nl];
+      // (Version 214) una casa con otro edificio pegado delante no se ve desde la calle: no se dibuja. Solo se mira en
+      // las aceras de la V214 (`ajustar`, sus casas llevan aceraClave) y en las de antes que una de esas tapa ahora
+      const tapa = tapada(R, casa, casa.p[0], casa.p[1], fuera);
+      if (tapa && (casa.aceraClave || tapa.q.aceraClave)) { tapadas.push({ casa: `${ac.id || calle.nombre}#${i}`, a: casa.p[0], t: tapa.t, por: tipo(tapa.q) }); return; }
+      const ancho = enSuSitio(casa) ? w * k : Math.hypot(casa.p[1][0] - casa.p[0][0], casa.p[1][1] - casa.p[0][1]);
+      out.push({ p0: casa.p[0], p1: casa.p[1], fuera, ancho, alto: casa.h, desc, semilla: semilla++ * 7919 });
     });
   }
   return out;
@@ -139,14 +195,23 @@ function montar(g) {
   const movil = tactil();
   const S = movil ? 26 : 44;
   const cerca = movil ? 130 : CERCA, lejos = movil ? 200 : LEJOS, porVuelta = movil ? 1 : POR_VUELTA;
+  // (Version 223) las inventadas de los bloques genéricos (genericas.js): menos nitidez y algo más cerca
+  const SG = movil ? 18 : 30, cercaG = movil ? 100 : 160, lejosG = movil ? 150 : 230;
+  const R = rejilla(g.map), tapadas = [];
   const calles = CALLES.map(calle => {
-    const casas = casasDeCalle(g.map, calle);
+    const casas = casasDeCalle(g.map, calle, R, tapadas);
     const cx = casas.reduce((s, c) => s + (c.p0[0] + c.p1[0]) / 2, 0) / (casas.length || 1);
     const cz = casas.reduce((s, c) => s + (c.p0[1] + c.p1[1]) / 2, 0) / (casas.length || 1);
     const r = casas.reduce((m, c) => Math.max(m, Math.hypot(c.p0[0] - cx, c.p0[1] - cz)), 0);
     return { nombre: calle.nombre, casas, cx, cz, r, grupo: null };
   }).filter(c => c.casas.length);
-  window.__fachadasDibujadas = { calles: calles.map(c => ({ nombre: c.nombre, casas: c.casas.length })) };
+  let genericas = [];
+  try { genericas = trozosGenericos(g.map, R); } catch (e) { console.warn('Fachadas genéricas:', e); }
+  const tiempos = [];   // (Version 223) [tipo, casas, ms buscando, ms pintando] de las últimas aceras montadas
+  window.__fachadasDibujadas = { calles: calles.map(c => ({ nombre: c.nombre, casas: c.casas.length })), tapadas, tiempos,
+    genericas: () => ({ trozos: genericas.length, preparados: genericas.filter(c => c.casas).length,
+      pintados: genericas.filter(c => c.grupo).length, casas: genericas.reduce((s, c) => s + (c.casas?.length || 0), 0) }) };
+  calles.push(...genericas);
   const mirar = () => {
     const p = g.camera?.position;
     if (!p) return;
@@ -154,14 +219,22 @@ function montar(g) {
     const pendientes = [];
     for (const c of calles) {
       const d = Math.hypot(p.x - c.cx, p.z - c.cz) - c.r;
-      if (!c.grupo && d < cerca && c.casas.length) pendientes.push([d, c]);
-      else if (c.grupo && d > lejos) {
+      if (!c.grupo && d < (c.generica ? cercaG : cerca) && (!c.casas || c.casas.length)) pendientes.push([d, c]);
+      else if (c.grupo && d > (c.generica ? lejosG : lejos)) {
         soltar(g, c.grupo);
         c.grupo = null;
       }
     }
     pendientes.sort((x, y) => x[0] - y[0]).slice(0, porVuelta).forEach(([, c]) => {
-      try { c.grupo = montarCalle(g, c.casas, S); } catch (e) { console.warn('Fachadas dibujadas:', c.nombre, e); c.casas = []; }
+      try {
+        const t0 = performance.now();
+        if (!c.casas) c.casas = c.preparar();
+        const t1 = performance.now();
+        if (c.casas.length) c.grupo = montarCalle(g, c.casas, c.generica ? SG : S);
+        tiempos.push([c.generica ? 'g' : 'f', c.casas.length, Math.round(t1 - t0), Math.round(performance.now() - t1)]);
+        if (tiempos.length > 40) tiempos.shift();
+        if (c.generica && c.grupo) c.grupo.name = 'fachadasGenericas';
+      } catch (e) { console.warn('Fachadas dibujadas:', c.nombre, e); c.casas = []; }
     });
   };
   mirar();

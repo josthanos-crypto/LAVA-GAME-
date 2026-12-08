@@ -70,6 +70,44 @@ export function startPlaces(map, locales) {
     // Playa Honda (barrios/playa-honda): en la Avenida Mamerto Cabrera, mirando a la entrada de Conforama
     { id: 'honda', label: 'Playa Honda', keys: ['playa honda', 'honda', 'conforama', 'mamerto cabrera'], at: [-3790, 552], look: [-3822, 548] },
   ];
+  // (Version 209) Puerto del Carmen (barrios/puerto-del-carmen): en la Avenida de las Playas, a mitad del paseo
+  const playas = map.roads.filter(r => r.pdc && r.name === 'Avenida de las Playas').sort((a, b) => b.p.length - a.p.length)[0];
+  if (playas) {
+    const k = Math.floor(playas.p.length / 2);
+    list.push({ id: 'pdc', label: 'Puerto del Carmen', keys: ['puerto del carmen', 'pdc', 'carmen', 'avenida de las playas', 'playa grande', 'tias'],
+      at: playas.p[k], look: playas.p[Math.min(playas.p.length - 1, k + 1)] });
+  }
+  // (Version 212) Las Caletas y Costa Teguise (barrios/costa-teguise)
+  const este = map.roads.filter(r => r.este && !r.ped && !r.autovia);
+  if (este.length) {
+    // Las Caletas: en la calle más cercana al barco hundido (el Telamón, telamon.js), mirando hacia él
+    const TELAMON = [2665, -1472];
+    let cerca = null, dc = 900;
+    for (const r of este) r.p.forEach((q, i) => { const d = Math.hypot(q[0] - TELAMON[0], q[1] - TELAMON[1]); if (d < dc) { dc = d; cerca = q; } });
+    if (cerca) list.push({ id: 'caletas', label: 'Las Caletas', keys: ['las caletas', 'caletas', 'telamon', 'barco hundido', 'barco'], at: cerca, look: TELAMON });
+    // Costa Teguise: en la Avenida Islas Canarias, a mitad
+    const av = este.filter(r => /islas canarias/i.test(r.name || '')).sort((a, b) => b.p.length - a.p.length)[0];
+    if (av) {
+      const k = Math.floor(av.p.length / 2);
+      list.push({ id: 'costateguise', label: 'Costa Teguise', keys: ['costa teguise', 'teguise', 'cucharas', 'jablillo', 'islas canarias'],
+        at: av.p[k], look: av.p[Math.min(av.p.length - 1, k + 1)] });
+    }
+  }
+  // (Version 215) la subida a Tahíche y el pueblo (barrios/tahiche)
+  if (map.tahiche) {
+    // Tahíche: en la calle de la plaza (el Teleclub y el Centro Sociocultural, de OpenStreetMap), mirando a ella
+    list.push({ id: 'tahiche', label: 'Tahíche', keys: ['tahiche', 'tahíche', 'tahiti', 'teleclub', 'pueblo de tahiche'], at: [800, -5912], look: [770, -5865],
+      on: (r) => r.tahiche && !r.ped && !r.autovia });
+    // la Fundación César Manrique: en la carretera que sale de la rotonda del Juguete del Viento, mirando a él
+    list.push({ id: 'fundacion', label: 'Fundación César Manrique', keys: ['fundacion', 'cesar manrique', 'manrique', 'juguete del viento', 'taro de tahiche'], at: [430, -4372], look: [523, -4356],
+      on: (r) => r.tahiche && !r.ped && !r.autovia && !r.rb });
+    // las gasolineras de la carretera de Tahíche (las dos Moeve): en la vía de servicio, mirando a la del lado del pueblo
+    list.push({ id: 'gasolineras', label: 'Gasolineras de Tahíche', keys: ['gasolinera', 'gasolineras', 'moeve', 'cepsa', 'lz-1', 'lz1', 'carretera de tahiche'], at: [661, -2905], look: [700, -2868] });
+    // Cercado Nuevo: la urbanización de la izquierda de las gasolineras, subiendo (tools/cercado_nuevo.mjs); en la calle
+    // Garcilaso de la Vega, en medio del barrio, mirando hacia arriba
+    list.push({ id: 'cercadonuevo', label: 'Cercado Nuevo', keys: ['cercado nuevo', 'cercadonuevo', 'cercado', 'garcilaso de la vega', 'emiliano zapata', 'horacio quiroga'],
+      at: [236, -2885], look: [250, -2940], on: (r) => !r.ped && !r.autovia });
+  }
   for (const d of locales.defs) {
     const s = d.spot || d.door;
     list.push({
