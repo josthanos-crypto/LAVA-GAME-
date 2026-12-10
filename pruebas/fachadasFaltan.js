@@ -94,7 +94,7 @@ export async function faltan({ soloArrecife = true } = {}) {
           const f = Math.max(0, Math.min(1, ((hx - x1) * ex + (hz - z1) * ez) / E));
           return Math.hypot(x1 + ex * f - hx, z1 + ez * f - hz) < 2.5;
         });
-        return { q, c: generico(B[mejor.k]) && !aMano ? 'falta' : 'hecho', t: mejor.t, n };
+        return { q, c: generico(B[mejor.k]) && !aMano ? 'falta' : 'hecho', t: mejor.t, n, k: mejor.k, h: B[mejor.k].h };
       });
       for (const m of marcas) {
         if (m.t) puntos.push([Math.round(m.q.x + m.n[0] * m.t), Math.round(m.q.z + m.n[1] * m.t), m.c === 'falta' ? 0 : 1]);
@@ -108,7 +108,10 @@ export async function faltan({ soloArrecife = true } = {}) {
         if (cur && cur.pts.length * PASO >= 8) {
           tramos.push({ calle: nombre, road: ri, lado, ped: r.ped ? 1 : 0, w: r.w || 6.5, L: cur.pts.length * PASO,
             d: +(cur.dsum / cur.pts.length).toFixed(1),
-            pts: cur.pts.map(m => [+m.q.x.toFixed(1), +m.q.z.toFixed(1), +(Math.atan2(m.q.u[0], -m.q.u[1]) * 180 / Math.PI).toFixed(0)]) });
+            este: r.este ? 1 : 0, pdc: r.pdc ? 1 : 0,
+            // (Version 229) cada mirada lleva ademas el punto de fachada que toca, el edificio (k) y su alto: lo usa el cruce con las fotos
+            pts: cur.pts.map(m => [+m.q.x.toFixed(1), +m.q.z.toFixed(1), +(Math.atan2(m.q.u[0], -m.q.u[1]) * 180 / Math.PI).toFixed(0),
+              +(m.q.x + m.n[0] * m.t).toFixed(2), +(m.q.z + m.n[1] * m.t).toFixed(2), m.k, m.h || 0]) });
         }
         cur = null;
       };

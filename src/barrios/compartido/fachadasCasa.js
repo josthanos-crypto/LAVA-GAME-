@@ -11,6 +11,9 @@ import ACERAS_V220 from './fachadasCasaV220.js';
 import ACERAS_V224 from './fachadasCasaV224.js';
 import ACERAS_V225 from './fachadasCasaV225.js';
 import ACERAS_V226 from './fachadasCasaV226.js';
+import ACERAS_V228 from './fachadasV228/index.js';
+import ACERAS_V229 from './fachadasV229/index.js';
+import ACERAS_V230 from './fachadasV230/index.js';
 import ROTULOS_V208 from './rotulosV208.js';
 import ROTULOS_V214 from './rotulosV214.js';
 import ROTULOS_V220 from './rotulosV220.js';
@@ -2751,6 +2754,12 @@ const ACERAS = [
   ...ACERAS_V225,
   // (Version 226) las fotos de la 225 que no habian entrado, colocadas con la medida del juego, y Las Caletas (fachadasCasaV226.js)
   ...ACERAS_V226,
+  // (Version 228) Playa Honda, Tahiche y Costa Teguise con las fotos de lo que faltaba (carpeta fachadasV228, partida por zonas: ver su INDICE.md)
+  ...ACERAS_V228,
+  // (Version 229) Arrecife con fotos de Apple y de Street View (carpeta fachadasV229, partida por zonas: ver su INDICE.md)
+  ...ACERAS_V229,
+  // (Version 230) Puerto del Carmen (carpeta fachadasV230, partida por zonas: ver su INDICE.md)
+  ...ACERAS_V230,
 ];
 
 // (Version 186) naves y bloques que son un solo edificio (Naos, el polígono, Crispín Corujo): se pinta entero, sin

@@ -3587,3 +3587,41 @@ Version 226 (08/12/2026) - Fotos de la 225 bien colocadas, Calle La Ines, parque
 - Rotulos: los agentes leyeron unos 80 nombres (en _trabajo_fachadas/v226/res). No van al juego hasta que Jose los confirme.
 - Comprobado en el juego de dia: Calle La Ines (los dos lados), Calle Las Piteras en Las Caletas (pareados en espejo) y las naves del parque. Consola sin errores.
 - Cambiado: src/barrios/compartido/fachadasCasa.js (importa fachadasCasaV226.js), src/barrios/altavista/kitCalles.js (sin_ver), src/parqueComercialPuerto.js y src/barrios/compartido/index.js (naves), tools/fachadas_montar.py (sin_ver y solapes solo entre tramos paralelos). Copia de antes en _copia_antes_v226. Sin tocar main.js ni index.html.
+
+Version 227 (08/12/2026) - Las casas de la 225 repasadas contra sus fotos
+- Jose Manuel pidio seguir y meter a todos los agentes. Las descripciones de la 225 las habia escrito un agente por trozo sin que nadie las revisara: ahora 21 revisores han mirado los 450 tramos, cada uno contra sus fotos, con la regla de la 226 (lo que ninguna foto ensena va como «sin_ver» y se queda como estaba).
+- Corregidos 270 tramos de 450. Lo mas repetido: el orden de las casas al reves en las fotos que miran de b hacia a, casas inventadas para rellenar el tramo donde las fotos no llegan, alturas que la foto no ensena y huecos (puertas, portones, ventanas) fuera de su sitio.
+- Quedan 435 tramos con 977 casas (antes 433 y 901): las casas salen mas partidas, como en la foto. 79 tramos llevan algun trozo «sin_ver» (unos 650 m que antes eran casas o solares inventados y ahora se quedan con lo que habia). Tres tramos se quitan porque la 226 ya los cubre en el mismo sitio.
+- Calle La Bella Lucia: la nave blanca salia con ventanas y puertas inventadas en la pared lisa; ahora es pared lisa con sus portones azules, como en la foto.
+- Rotulos leidos: quedan 80 (se quitan AXA, auditax, KIA, Biblioteca Municipal y Escuela de Arte Pancho Lasso por estar cortados o ser de otra acera; se anaden Merca 99 y Calor y Cafe). Siguen sin ir al juego hasta que Jose los confirme.
+- Comprobado en el juego de dia: Calle La Bella Lucia (igual que la foto), Avenida de Naos (la ferreteria blanca de puertas azules) y Calle Caldera de Taburiente. Compila. Consola sin errores.
+- Cambiado: src/barrios/compartido/fachadasCasaV225.js y src/fachadasDibujadas/calles/v225_fotos_nuevas.js (vueltos a montar con tools/fachadas_montar.py). Copia de antes en _copia_antes_v227; las descripciones de antes en _trabajo_fachadas/v225/res_antes_revision. Sin tocar main.js ni index.html.
+
+Version 228 (09/12/2026) - Playa Honda, Tahiche y Costa Teguise con sus fotos
+- Despues de Arrecife (226), las fotos de lo que faltaba en Playa Honda, Tahiche y Costa Teguise: 4.424 puntos sacados con el script de Apple Maps en cuatro ventanas (freebuff-lava-mapas/capturar_v226_resto.sh) y cruzados con la medida del juego (_trabajo_fachadas/v226/v226_cruce.py, zonas playa_honda, tahiche y costa_teguise).
+- 1.901 tramos (Playa Honda 198, Tahiche 1.100, Costa Teguise 603), en 87 trozos de 22. Cada trozo lo describe un agente mirando las fotos y otro lo revisa contra las fotos, con la regla de la 226: lo que ninguna foto ensena va como «sin_ver» y se queda como estaba.
+- Entran 1.868 tramos con 3.599 casas. Se quedan fuera 16 tramos que las fotos no ensenan (una guagua o una autocaravana tapando, fotos que miran a lo largo de la calle o al cielo) y 17 por pisar a otro del mismo bloque. Unos 4,2 km quedan «sin_ver».
+- Lo mas corregido por los revisores: trozos «sin_ver» mal medidos (puestos donde la foto si llega o al reves), casas tras muro con una planta de mas, huecos de la casa vecina que caen fuera del tramo y el orden al reves en fotos que miran de b hacia a. Los adosados nuevos de Calle El Timple detras de valla de obra van como casas terminadas.
+- Las casas que solo ensenan un muro liso llevan la planta baja lisa (antes el montaje les ponia una puerta).
+- Rotulos: los agentes leyeron 111 nombres (en _trabajo_fachadas/v228/rotulos_leidos.json). No van al juego hasta que Jose los confirme.
+- Comprobado en el juego de dia: Calle Fragata (Playa Honda), Calle Carlos Arniches (Tahiche), Calle El Timple y Avenida del Mar (Costa Teguise). Compila. Consola sin errores.
+- Partido en trozos para no tener que leerlo entero: 42 trozos por zona (Playa Honda 5, Tahiche 24, Costa Teguise 13), de unos 45 tramos y cortados al cambiar de calle. Cada trozo son dos archivos con el mismo nombre: las aceras en src/barrios/compartido/fachadasV228/<trozo>.js y el dibujo en src/fachadasDibujadas/calles/v228_<trozo>.js. El indice de que calle va en que trozo esta en src/barrios/compartido/fachadasV228/INDICE.md. Lo hace tools/fachadas_partir.py (despues de fachadas_montar.py). Los dos archivos grandes quedan fuera del juego, en _trabajo_fachadas/v228/montado. Comprobado que los trozos juntos dan exactamente lo mismo que los grandes.
+- Trabajo en _trabajo_fachadas/v228 (copia de los res de t04 a t06). Cambiado: src/barrios/compartido/fachadasCasa.js (importa fachadasV228/index.js). Copia de antes en _copia_antes_v228. Sin tocar main.js ni index.html.
+
+Version 229 (10-12-2026) - Arrecife: 728 tramos de calle con su fachada dibujada (unos 11,8 km de los 19,7 que seguian genericos)
+- Fuente nueva: ademas de Apple Look Around, fotos de Google Street View donde Apple no tiene nada o la camara queda lejos (463 tramos solo con Street View, 274 solo Apple, 7 mezclados). Las fotos solo se miran, no se pegan en el juego.
+- Apple cada 4 m en vez de cada 10 m, para que no queden huecos entre fotos. pruebas/fachadasFaltan.js ahora guarda con cada marca de que foto viene y su altura.
+- 34 trozos descritos por agentes y repasados por otro agente cada uno (1.170 casas, 451 solares, 16 tramos sin foto aprovechable que se dejan como estaban).
+- Rotulos: 105 nombres leidos (en _trabajo_fachadas/v229/rotulos_leidos.json). No van al juego hasta que Jose los confirme.
+- Comprobado en el juego de dia: Calle Alfonso XII. Compila. 10.240 tramos con fachada (antes 9.512).
+- Partido en trozos: 16 de Arrecife y uno por cada barrio pequeno (src/barrios/compartido/fachadasV229/, indice en INDICE.md; dibujo en src/fachadasDibujadas/calles/v229_<trozo>.js). Los dos archivos grandes quedan fuera, en _trabajo_fachadas/v229/montado.
+- Aun por hacer en Arrecife: unos 8 km sin foto util (segunda pasada con Street View a medias). Puerto del Carmen: fotos de Apple hechas, falta escribirlas.
+- Cambiado: src/barrios/compartido/fachadasCasa.js (importa fachadasV229/index.js). Sin tocar main.js ni index.html.
+
+Version 230 (10-12-2026) - Puerto del Carmen: 665 tramos de calle con su fachada dibujada (unos 12 km)
+- Fotos de Apple Look Around (cada 10 m) mas unas pocas de Street View. Solo se miran, no se pegan en el juego.
+- 32 trozos descritos por agentes y repasados por otro agente cada uno (1.335 casas, 791 solares, 20 tramos sin foto aprovechable que se dejan como estaban).
+- Rotulos: 118 nombres leidos (en _trabajo_fachadas/v230/rotulos_leidos.json). No van al juego hasta que Jose los confirme.
+- Compila y carga sin errores en consola: 10.905 tramos con fachada (antes 10.240). No se ha mirado todavia una calle de Puerto del Carmen a pie.
+- Partido en 15 trozos (src/barrios/compartido/fachadasV230/, indice en INDICE.md; dibujo en src/fachadasDibujadas/calles/v230_<trozo>.js). Los dos archivos grandes quedan fuera, en _trabajo_fachadas/v230/montado.
+- Cambiado: src/barrios/compartido/fachadasCasa.js (importa fachadasV230/index.js). Sin tocar main.js ni index.html.
