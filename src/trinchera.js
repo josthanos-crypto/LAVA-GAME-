@@ -5,6 +5,7 @@ import { paveMesh, polyTris } from './suelos.js';
 import { montarLucesPuentes } from './puentesLuz.js';
 import { buildPuenteRayas } from './puenteRayas.js';
 import { terrainY, extrasTerreno } from './terrain.js';
+import { montajePendiente, ESPERA_JUEGO } from './montajes.js';
 
 /**
  * Los cruces a distinto nivel de la circunvalación (LZ-3), pedidos por José Manuel el 09/11/2026 («los puentes de
@@ -697,11 +698,14 @@ export function buildTrincheras(scene, colliders) {
 
 /** para las dos versiones (el juego de casa y la web): espera a que esté el juego, engancha la franja y la monta */
 export function montarTrincheras(scene, colliders) {
+  // (Version 234) main.js espera a esto antes del primer fotograma (montajes.js)
+  const montado = montajePendiente();
   return new Promise((ok) => {
     const t = setInterval(() => {
       const g = window.__game;
       if (!g?.scene || !g.terrainUniforms) return;
       clearInterval(t);
+      try {
       instalarTrinchera(g);
       const hecho = buildTrincheras(scene || g.scene, colliders || g.colliders);
       // (Version 183) los barrotes finos (k.shell: valla alta y barandillas) y las pantallas de cristal, fuera de la
@@ -726,6 +730,7 @@ export function montarTrincheras(scene, colliders) {
         hecho.rayas = buildPuenteRayas(scene || g.scene, g.map, TRINCHERAS.map(t => t.nombre).filter(n => !yaPuestos.includes(n)));
       } catch (e) { console.warn('Rayas de los puentes:', e); }
       ok(hecho);
-    }, 300);
+      } finally { montado(); }
+    }, ESPERA_JUEGO);
   });
 }

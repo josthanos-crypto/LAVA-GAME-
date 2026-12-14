@@ -463,8 +463,69 @@ function nearestRoadPoint(map, x, z) {
   return best;
 }
 
+/**
+ * (Version 234) Lo mismo que nearestRoadPoint, sin recorrer todas las calles en cada pregunta (se hacen miles para
+ * colocar las gasolineras: más de un segundo de la carga). Los tramos van repartidos en casillas y se mira por anillos
+ * alrededor del punto hasta que lo encontrado está más cerca que lo que queda sin mirar. Da el mismo tramo que antes:
+ * entre dos igual de cerca, el primero del mapa.
+ */
+const CELDA_CALLES = 64;
+function indiceCalles(map) {
+  const tramos = [], celdas = new Map();
+  let i0 = Infinity, i1 = -Infinity, j0 = Infinity, j1 = -Infinity, raro = false;
+  for (const r of map.roads) {
+    if (r.path || r.ped || r.dirt || r.w < 6) continue;
+    for (let i = 0; i < r.p.length - 1; i++) {
+      const [ax, az] = r.p[i], [bx, bz] = r.p[i + 1], dx = bx - ax, dz = bz - az, l2 = dx * dx + dz * dz;
+      if (l2 < 1) continue;
+      if (![ax, az, bx, bz].every(Number.isFinite)) { raro = true; continue; }
+      const n = tramos.length;
+      tramos.push([ax, az, dx, dz, l2, r.w]);
+      const a0 = Math.floor(Math.min(ax, bx) / CELDA_CALLES), a1 = Math.floor(Math.max(ax, bx) / CELDA_CALLES);
+      const b0 = Math.floor(Math.min(az, bz) / CELDA_CALLES), b1 = Math.floor(Math.max(az, bz) / CELDA_CALLES);
+      for (let a = a0; a <= a1; a++) {
+        for (let b = b0; b <= b1; b++) {
+          const k = a + ',' + b;
+          if (!celdas.has(k)) celdas.set(k, []);
+          celdas.get(k).push(n);
+        }
+      }
+      i0 = Math.min(i0, a0); i1 = Math.max(i1, a1); j0 = Math.min(j0, b0); j1 = Math.max(j1, b1);
+    }
+  }
+  const visto = new Int32Array(tramos.length).fill(-1);
+  let consulta = 0;
+  return (x, z) => {
+    // con algún punto sin número en el mapa, como antes (no debería pasar)
+    if (raro || !Number.isFinite(x) || !Number.isFinite(z)) return nearestRoadPoint(map, x, z);
+    const ci = Math.floor(x / CELDA_CALLES), cj = Math.floor(z / CELDA_CALLES);
+    const tope = Math.max(ci - i0, i1 - ci, cj - j0, j1 - cj);
+    let best = null, mejor = -1;
+    consulta++;
+    for (let k = 0; k <= tope; k++) {
+      for (let a = ci - k; a <= ci + k; a++) {
+        const borde = a === ci - k || a === ci + k;
+        for (let b = cj - k; b <= cj + k; b += borde ? 1 : 2 * k || 1) {
+          for (const n of celdas.get(a + ',' + b) || []) {
+            if (visto[n] === consulta) continue;
+            visto[n] = consulta;
+            const [ax, az, dx, dz, l2, w] = tramos[n];
+            const t = Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / l2));
+            const px = ax + dx * t, pz = az + dz * t, d = Math.hypot(x - px, z - pz);
+            if (!best || d < best.d || (d === best.d && n < mejor)) { best = { px, pz, d, w }; mejor = n; }
+          }
+        }
+      }
+      // lo que queda sin mirar está a más de k casillas
+      if (best && best.d <= k * CELDA_CALLES) break;
+    }
+    return best;
+  };
+}
+
 function buildFuelStations(scene, map, colliders) {
   if (!map.fuel?.length) return;
+  const calleCerca = indiceCalles(map);
   const group = new THREE.Group();
   const POST = new THREE.MeshStandardMaterial({ color: 0xd8d8d8, metalness: 0.6, roughness: 0.35 });
   const DARKM = new THREE.MeshStandardMaterial({ color: 0x15181c, roughness: 0.15, metalness: 0.2 });
@@ -496,7 +557,7 @@ function buildFuelStations(scene, map, colliders) {
       for (let r = 6; r <= 48 && !best; r += 3) {
         for (let k = 0; k < 24 && !best; k++) {
           const t = k / 24 * Math.PI * 2, x = f.x + Math.cos(t) * r, z = f.z + Math.sin(t) * r;
-          const n = nearestRoadPoint(map, x, z);
+          const n = calleCerca(x, z);
           if (!n || n.d < n.w / 2 + 8.5 || n.d > n.w / 2 + 16) continue;
           const a = Math.atan2(n.px - x, n.pz - z);
           if (fitsAt(x, z, a) && !placed.some(([ox, oz]) => Math.hypot(ox - x, oz - z) < 16)) best = [x, z, a];

@@ -3702,3 +3702,38 @@ Version 233 (14-12-2026) - El aeropuerto de noche
   velocidad: el avion se levanta a los 340 m (9,7 s) y el caza a los 100 m (2,8 s), los dos sin chocar con nada.
 - Sin probar: la fluidez en un movil de verdad.
 - Cambiado: solo src/aeropuertoExtras.js. Copia de antes en _copia_antes_v233.
+
+Version 234 (14-12-2026) - El juego abre mucho mas rapido
+- Jose Manuel: «tarda un monton en abrirse». Medido en el PC de casa (grafica RTX 4060), con la version compilada: la barra de carga
+  pasa de unos 50 s a 28-29 s, y «Preparando la ciudad...» (lo que sale al pulsar Conducir) de 41-65 s a unos 12 s. En total, de
+  minuto y medio largo a unos 40 s. Los 50 s de antes son una cuenta (lo medido ahora mas lo que quita cada arreglo de la barra);
+  lo demas esta medido (los 41-65 s de antes, con la version de trabajo). El mundo sale igual que antes: no se ha quitado ni cambiado nada de lo que se ve.
+- Lo que mas pesaba, por orden:
+  1. Aceras (src/barrios/altavista/kitCalles.js): por cada acera se repasaban los 42.000 edificios del mapa varias veces. Ahora
+     van repartidos en casillas de 32 m y solo se miran los de al lado. Unos 17 s menos de barra.
+  2. Fachadas dibujadas (src/fachadasDibujadas/index.js): al pulsar Conducir se buscaba la casa de cada fachada (18.700) entre los
+     42.000 edificios, con el juego parado. Ahora con un indice. 16 s menos.
+  3. Programas de la tarjeta grafica: el juego los preparaba todos (unos 290, a 0,2 s cada uno, de uno en uno), y justo despues se
+     montaban los puentes de la circunvalacion, que cambian los materiales y anaden dos focos, y habia que prepararlos todos otra vez.
+     Ahora los puentes, los anadidos de Arrecife y las fachadas se montan antes del primer fotograma (src/montajes.js) y los programas
+     se piden todos a la vez para que el ordenador los prepare con todos sus nucleos (compilarProgramas, en src/calentarVista.js).
+     Quedan 190 programas en vez de 290 y la barra avanza mientras se preparan. Entre 15 y 35 s menos.
+  4. Cosas mas pequenas de la barra: las esquinas de las calles contra las zanjas (src/rotondasCalzada.js), el sitio de las
+     gasolineras (src/world.js), la rejilla de la naturaleza (src/naturaleza.js) y el suavizado de las cuestas
+     (src/desniveles/comun.js, solo repasa las celdas que aun se mueven). Unos 3-5 s menos entre todas.
+- Comprobado que sale lo mismo: huella del mapa preparado (pruebas/huella.html: edificios, rotulos, solares y calles identicos a la
+  233), el terreno identico celda a celda, las gasolineras en el mismo sitio, las 20.565 busquedas de casas con el mismo resultado que
+  antes, 400.000 puntos al azar contra las zanjas con el mismo resultado, y la escena entera pieza a pieza (solo cambia lo que ya salia
+  al azar: coches, gente, hojas de los parques).
+- Probado con la version compilada y con la de trabajo, en calidad alta: carga, arranca y la consola no da errores; de dia y de noche;
+  revisado el recorrido de puentes (pruebas/puentes.js: «bien») y mirados una zanja, un tunel y una pasarela. Tambien el arranque
+  directo (?auto).
+- Sin probar: un movil de verdad y otros ordenadores (los segundos cambiaran segun el equipo). En el movil no hay «Preparando la
+  ciudad...», pero los cambios 1, 2 y 4 y el montaje de los puentes antes del primer fotograma tambien le valen.
+- Lo que queda por mejorar (no hecho): la barra sigue en 28 s (construir el mundo y los barrios, mucha pieza pequena) y el juego
+  ocupa mas de 2 GB de memoria en el ordenador (1,2 GB son las formas, que se guardan dos veces: en la memoria y en la tarjeta grafica).
+- Tocado src/main.js (unas 20 lineas: esperar a los montajes y pedir los programas antes de calentar la vista). index.html sin tocar.
+- Cambiado: src/main.js, src/calentarVista.js, src/montajes.js (nuevo), src/trinchera.js, src/arrecifeExtras.js,
+  src/fachadasDibujadas/index.js, src/barrios/altavista/kitCalles.js, src/rotondasCalzada.js, src/world.js, src/naturaleza.js,
+  src/desniveles/comun.js y, para comprobar, pruebas/huella.html y pruebas/huellaMapa.js (nuevos). Copia de antes en
+  _copia_antes_arranque_rapido.

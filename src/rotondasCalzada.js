@@ -28,6 +28,11 @@ export function cruzaZanja(x, z, dx, dz) {
 export function aCaballoZanja(x, z, r) {
   // (Version 196) también los terraplenes
   for (const t of TRINCHERAS) {
+    // (Version 234) si el disco entero cae fuera de la franja, no hay nada que mirar (se pregunta por cada esquina de
+    // cada calle con las 19 franjas: era más de un segundo de la carga)
+    const qx = x - t.o[0], qz = z - t.o[1], holgura = r * Math.hypot(t.u[0], t.u[1]) + 1e-6;
+    if (Math.abs(qx * t.u[0] + qz * t.u[1]) - holgura > t.llano + t.rampa
+      || Math.abs(-qx * t.u[1] + qz * t.u[0]) - holgura > t.ancho + t.talud) continue;
     let dentro = 0, fuera = 0;
     for (let k = 0; k <= 8; k++) {
       const a = (k / 8) * Math.PI * 2, q = k === 8 ? [x, z] : [x + Math.cos(a) * r, z + Math.sin(a) * r];

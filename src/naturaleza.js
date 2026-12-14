@@ -24,6 +24,8 @@ export function buildNaturaleza(scene, map, { count = 200 } = {}) {
   const b = map.meta?.bounds;
   if (!b) return;
   // la calzada y las aceras, en una rejilla gruesa
+  // (Version 234) cada casilla con un número y no con un texto: son millones de apuntes y era casi un segundo de carga
+  const casilla = (i, j) => (i + 32768) * 65536 + (j + 32768);
   const roadGrid = new Set();
   for (const r of map.roads || []) {
     if (r.p.length < 2) continue;
@@ -35,7 +37,7 @@ export function buildNaturaleza(scene, map, { count = 200 } = {}) {
         const x = ax + (bx - ax) * (t / steps), z = az + (bz - az) * (t / steps);
         for (let dx = -half; dx <= half + 0.1; dx += 2) {
           for (let dz = -half; dz <= half + 0.1; dz += 2) {
-            roadGrid.add(Math.round((x + dx) / CGRID) + ',' + Math.round((z + dz) / CGRID));
+            roadGrid.add(casilla(Math.round((x + dx) / CGRID), Math.round((z + dz) / CGRID)));
           }
         }
       }
@@ -62,7 +64,7 @@ export function buildNaturaleza(scene, map, { count = 200 } = {}) {
     addBox(Math.min(...xs), Math.min(...zs), Math.max(...xs), Math.max(...zs));
   }
   const blocked = (x, z) => {
-    if (roadGrid.has(Math.round(x / CGRID) + ',' + Math.round(z / CGRID))) return true;
+    if (roadGrid.has(casilla(Math.round(x / CGRID), Math.round(z / CGRID)))) return true;
     for (const [x0, z0, x1, z1] of bldGrid.get(Math.floor(x / 20) + ',' + Math.floor(z / 20)) || []) {
       if (x >= x0 && x <= x1 && z >= z0 && z <= z1) return true;
     }

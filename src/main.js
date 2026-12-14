@@ -16,7 +16,8 @@ import { ParkedCars } from './parked.js';
 // (src/barrios/<barrio>/index.js). Ver BARRIOS.md para el índice.
 import { prepararBarrios, construirBarriosAlPrincipio, construirBarrios, construirBarriosConLocales } from './barrios/index.js';
 import { modelName, prewarmCars, makeCar } from './carModels.js';
-import { calentarVista } from './calentarVista.js';
+import { calentarVista, compilarProgramas } from './calentarVista.js';
+import { montajesHechos } from './montajes.js';
 import { swingDoor, closeDoorNow, updateDoors, addCockpit, addDoor, showCarCard, blinkTick, blinkPhase } from './carKit.js';
 import { buildWalkIndex, walkRise } from './aceras.js';
 import { Contramano } from './contramano.js';
@@ -1528,16 +1529,27 @@ async function init() {
   // antes de jugar, la ciudad se prepara mirando a los cuatro lados (calentarVista.js): sin esto, al bajar del
   // coche o dar la vuelta el juego se quedaba helado varios segundos. En el móvil no: subir la ciudad entera de
   // golpe puede dejarlo sin memoria
-  if (!autoStart && !touch) {
+  // (Version 234) antes de pintar nada, lo que se monta al existir el juego (puentes, añadidos, fachadas): si llega
+  // después, la tarjeta gráfica tiene que preparar todos sus programas dos veces (montajes.js)
+  const calentar = !autoStart && !touch;
+  if (calentar) {
+    $('start-pick').classList.remove('on');
+    $('start-btn').style.display = 'none';
+    $('loader').classList.remove('hidden');
+    setProgress('Preparando la ciudad…', 0);
+  }
+  await montajesHechos();
+  if (calentar) {
     try {
-      $('start-pick').classList.remove('on');
-      $('start-btn').style.display = 'none';
-      $('loader').classList.remove('hidden');
-      setProgress('Preparando la ciudad…', 0);
-      stepFrame(1 / 60);
+      // (Version 234) primero los programas de la tarjeta gráfica, todos a la vez (calentarVista.js)
+      const programas = await compilarProgramas({
+        renderer, scene, pintar: () => stepFrame(1 / 60),
+        onProgress: (i, n) => setProgress('Preparando la ciudad…', (60 * i) / n),
+      });
+      window.__arranque = { ...window.__arranque, programas };
       await calentarVista({
         camera, render: () => postfx.render(), extras: [onFoot.mesh],
-        onProgress: (i, n) => setProgress('Preparando la ciudad…', (100 * i) / n),
+        onProgress: (i, n) => setProgress('Preparando la ciudad…', 60 + (40 * i) / n),
       });
     } catch (err) {
       console.error(err);

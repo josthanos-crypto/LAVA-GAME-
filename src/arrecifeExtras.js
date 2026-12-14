@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { vestirLados } from './navesLados.js';
 import './fachadasDibujadas/index.js';
+import { montajePendiente, ESPERA_JUEGO } from './montajes.js';
 
 /**
  * Añadidos de Arrecife para Lava Game (vienen de la versión GTA Canarias):
@@ -1863,9 +1864,11 @@ function mount(g) {
   }, 400);
 }
 
+// (Version 234) main.js espera a esto antes del primer fotograma (montajes.js)
+const montado = montajePendiente();
 const wait = setInterval(() => {
   const g = window.__game;
   if (!g?.scene || !g.map) return;
   clearInterval(wait);
-  try { mount(g); } catch (e) { console.warn('Añadidos de Arrecife:', e); }
-}, 500);
+  try { mount(g); } catch (e) { console.warn('Añadidos de Arrecife:', e); } finally { montado(); }
+}, ESPERA_JUEGO);

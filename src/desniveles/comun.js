@@ -116,15 +116,24 @@ export function suavizarCuestas({ caja, margen = 40, maxPendiente = 0.12, fijoBa
   // «vivas»: las que se han movido en la vuelta anterior y las de su alrededor (lo demás ya cumple)
   const lim1 = maxPendiente * cell, lim2 = lim1 * Math.SQRT2;
   let viva = new Uint8Array(w * h).fill(1), sig = new Uint8Array(w * h);
-  const avisar = (k) => {
-    const i = k % w, j = (k - i) / w;
-    const ja = j > 0 ? -1 : 0, jb = j < h - 1 ? 1 : 0, ia = i > 0 ? -1 : 0, ib = i < w - 1 ? 1 : 0;
-    for (let dj = ja; dj <= jb; dj++) for (let di = ia; di <= ib; di++) sig[k + dj * w + di] = 1;
+  // (Version 234) de cada fila se apunta entre qué columnas quedan celdas vivas, para no repasar la ventana entera en
+  // cada vuelta (son cientos de vueltas y casi toda la ventana ya cumple): se recorren las mismas celdas y en el
+  // mismo orden que antes, así que el terreno sale igual. Eran unos 4 segundos de la carga
+  let desde = new Int32Array(h), hasta = new Int32Array(h).fill(w - 1);
+  let desdeSig = new Int32Array(h).fill(w), hastaSig = new Int32Array(h).fill(-1);
+  const avisar = (i, j) => {
+    const ia = i > 0 ? i - 1 : i, ib = i < w - 1 ? i + 1 : i;
+    for (let jj = j > 0 ? j - 1 : j, jb = j < h - 1 ? j + 1 : j; jj <= jb; jj++) {
+      const fila = jj * w;
+      for (let ii = ia; ii <= ib; ii++) sig[fila + ii] = 1;
+      if (ia < desdeSig[jj]) desdeSig[jj] = ia;
+      if (ib > hastaSig[jj]) hastaSig[jj] = ib;
+    }
   };
   let n = 0;
   for (; n < vueltas; n++) {
     let peor = 0;
-    for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) {
+    for (let j = 0; j < h; j++) for (let i = desde[j], fin = hasta[j]; i <= fin; i++) {
       const a = j * w + i;
       if (!viva[a]) continue;
       for (let q = 0; q < 4; q++) {
@@ -136,13 +145,16 @@ export function suavizarCuestas({ caja, margen = 40, maxPendiente = 0.12, fijoBa
         if (sobra <= 0) continue;
         if (sobra > peor) peor = sobra;
         const s = (dif < 0 ? -0.5 : 0.5) * sobra;
-        if (la && lb) { D[a] += s * 0.5; D[b] -= s * 0.5; avisar(a); avisar(b); }
-        else if (la) { D[a] += s; avisar(a); }
-        else { D[b] -= s; avisar(b); }
+        const bi = q === 0 || q === 2 ? i + 1 : q === 1 ? i : i - 1, bj = q === 0 ? j : j + 1;
+        if (la && lb) { D[a] += s * 0.5; D[b] -= s * 0.5; avisar(i, j); avisar(bi, bj); }
+        else if (la) { D[a] += s; avisar(i, j); }
+        else { D[b] -= s; avisar(bi, bj); }
       }
     }
     if (peor < 0.03) break;
     const t = viva; viva = sig; sig = t; sig.fill(0);
+    const d = desde; desde = desdeSig; desdeSig = d; desdeSig.fill(w);
+    const u = hasta; hasta = hastaSig; hastaSig = u; hastaSig.fill(-1);
   }
 
   // un repaso suave de lo que se ha movido, para que no queden aristas donde empieza la cuesta nueva

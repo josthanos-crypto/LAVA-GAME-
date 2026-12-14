@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { pintarCasa, altoDibujo } from './pintor.js';
 import { trozosGenericos } from './genericas.js';
+import { montajePendiente, ESPERA_JUEGO } from '../montajes.js';
 // todas las calles de la carpeta calles/ (cada archivo: { nombre, aceras: [{ a, b, anchos, casas }] })
 const MODULOS = import.meta.glob('./calles/*.js', { eager: true });
 
@@ -71,8 +72,41 @@ function tapada(R, casa, p0, p1, fuera) {
 const tipo = q => q.aceraClave ? 'v214' : q.altavistaCalle ? 'acera' : q.edificioReal ? 'real'
   : (q.skip || q.ownFront || q.ownRoof || q.ownFacade) ? 'mano' : 'generico';
 
+/**
+ * (Version 234) índice de las casas reales del mapa, para dar con la de cada fachada sin recorrer los 42.000 edificios
+ * cada vez: eran 18.700 búsquedas, unos 16 segundos con el juego parado nada más pulsar «Conducir». Por dónde empieza
+ * su fachada (casillas de 25 cm) y por su acera y su número. Guarda el puesto de cada casa en el mapa: si hay dos que
+ * valen, se queda la primera, como antes.
+ */
+const FINO = 0.25;
+function indiceCasas(map) {
+  const porSitio = new Map(), porAcera = new Map();
+  (map.buildings || []).forEach((q, n) => {
+    if (!q.edificioReal || !Array.isArray(q.p) || q.p.length < 4) return;
+    const k = Math.floor(q.p[0][0] / FINO) + ',' + Math.floor(q.p[0][1] / FINO);
+    if (!porSitio.has(k)) porSitio.set(k, []);
+    porSitio.get(k).push(n);
+    if (!porAcera.has(q.aceraClave)) porAcera.set(q.aceraClave, new Map());
+    const suya = porAcera.get(q.aceraClave);
+    if (!suya.has(q.aceraCasa)) suya.set(q.aceraCasa, n);
+  });
+  return { porSitio, porAcera };
+}
+
+/** la primera casa real del mapa que está en su sitio (`enSuSitio`) o es la número `i` de la acera `clave` */
+function casaDe(map, I, p0, enSuSitio, clave, i) {
+  let n = I.porAcera.get(clave)?.get(i) ?? Infinity;
+  const ci = Math.floor(p0[0] / FINO), cj = Math.floor(p0[1] / FINO);
+  for (let a = ci - 1; a <= ci + 1; a++) {
+    for (let b = cj - 1; b <= cj + 1; b++) {
+      for (const m of I.porSitio.get(a + ',' + b) || []) if (m < n && enSuSitio(map.buildings[m])) n = m;
+    }
+  }
+  return n === Infinity ? undefined : map.buildings[n];
+}
+
 /** busca las casas de cada acera en el mapa (las levantó el kit de aceras: su primer lado es la fachada) */
-function casasDeCalle(map, calle, R, tapadas) {
+function casasDeCalle(map, calle, R, tapadas, I) {
   const out = [];
   let semilla = 1;
   for (const ac of calle.aceras) {
@@ -92,8 +126,7 @@ function casasDeCalle(map, calle, R, tapadas) {
       if (!desc) return;
       const p0 = [a[0] + u[0] * s0, a[1] + u[1] * s0], p1 = [a[0] + u[0] * s1, a[1] + u[1] * s1];
       const enSuSitio = q => Math.hypot(q.p[0][0] - p0[0], q.p[0][1] - p0[1]) < 0.06 && Math.hypot(q.p[1][0] - p1[0], q.p[1][1] - p1[1]) < 0.06;
-      const casa = map.buildings.find(q => q.edificioReal && Array.isArray(q.p) && q.p.length >= 4
-        && (enSuSitio(q) || (q.aceraClave === clave && q.aceraCasa === i)));
+      const casa = casaDe(map, I, p0, enSuSitio, clave, i);
       if (!casa || !(casa.h > 0)) return;
       const n = [casa.p[2][0] - casa.p[1][0], casa.p[2][1] - casa.p[1][1]];
       const nl = Math.hypot(n[0], n[1]) || 1;
@@ -197,9 +230,9 @@ function montar(g) {
   const cerca = movil ? 130 : CERCA, lejos = movil ? 200 : LEJOS, porVuelta = movil ? 1 : POR_VUELTA;
   // (Version 223) las inventadas de los bloques genéricos (genericas.js): menos nitidez y algo más cerca
   const SG = movil ? 18 : 30, cercaG = movil ? 100 : 160, lejosG = movil ? 150 : 230;
-  const R = rejilla(g.map), tapadas = [];
+  const R = rejilla(g.map), tapadas = [], I = indiceCasas(g.map);
   const calles = CALLES.map(calle => {
-    const casas = casasDeCalle(g.map, calle, R, tapadas);
+    const casas = casasDeCalle(g.map, calle, R, tapadas, I);
     const cx = casas.reduce((s, c) => s + (c.p0[0] + c.p1[0]) / 2, 0) / (casas.length || 1);
     const cz = casas.reduce((s, c) => s + (c.p0[1] + c.p1[1]) / 2, 0) / (casas.length || 1);
     const r = casas.reduce((m, c) => Math.max(m, Math.hypot(c.p0[0] - cx, c.p0[1] - cz)), 0);
@@ -241,9 +274,11 @@ function montar(g) {
   setInterval(mirar, 400);
 }
 
+// (Version 234) main.js espera a esto antes del primer fotograma (montajes.js)
+const montado = montajePendiente();
 const espera = setInterval(() => {
   const g = window.__game;
   if (!g?.scene || !g.map || !g.camera) return;
   clearInterval(espera);
-  try { montar(g); } catch (e) { console.warn('Fachadas dibujadas:', e); }
-}, 500);
+  try { montar(g); } catch (e) { console.warn('Fachadas dibujadas:', e); } finally { montado(); }
+}, ESPERA_JUEGO);
