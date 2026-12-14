@@ -3688,3 +3688,17 @@ Version 232 (14-12-2026) - Aeropuerto completo, aeronaves aparcadas, centro come
   queda oscuro (los focos no alumbran el suelo).
 - Cambiado: src/main.js, src/startPlaces.js, src/aeropuertoReal.js, src/barrios/puerto-del-carmen/index.js, src/barrios/playa-honda/index.js
   y src/barrios/compartido/fachadasCasa.js. index.html sin tocar. Copia de antes en _copia_antes_v232.
+
+Version 233 (14-12-2026) - El aeropuerto de noche
+- Aeropuerto (src/aeropuertoExtras.js): de noche ya no queda a oscuras. Cada torre de focos deja su charco de luz en la plataforma
+  (los cinco de la T1 y uno nuevo junto al avion, el caza y el helicoptero), la pista lleva luces blancas por los dos bordes (ambar en
+  los ultimos 600 m) y una fila verde en cada umbral, y la cabina y la baliza roja de la torre de control se ven encendidas.
+  De dia los charcos no se dibujan y las luces quedan casi apagadas. Los charcos son planos pintados que se suman, como los de las
+  farolas: no anaden luces de verdad, asi que no cuestan nada en el movil.
+- Sin tocar src/main.js ni index.html: las luces miran ellas solas si es de noche cada vez que se pintan.
+- Probado con la version compilada, sin ventana, en tamano de ordenador y de movil: consola sin errores; de noche se ven los charcos,
+  las luces de la pista y la torre; de dia todo igual que en la 232.
+- Probado el despegue desde donde estan aparcados (quedo sin probar en la 232), con el acelerador a fondo y subiendo al llegar a la
+  velocidad: el avion se levanta a los 340 m (9,7 s) y el caza a los 100 m (2,8 s), los dos sin chocar con nada.
+- Sin probar: la fluidez en un movil de verdad.
+- Cambiado: solo src/aeropuertoExtras.js. Copia de antes en _copia_antes_v233.

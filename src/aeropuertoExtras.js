@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { Kit, canvasTex } from './interiorKit.js';
+import { Kit, canvasTex, glowMaterial } from './interiorKit.js';
 import { makeAeronave } from './aeronaves.js';
 
 /**
@@ -10,6 +10,8 @@ import { makeAeronave } from './aeronaves.js';
  *  - los focos de la plataforma y la manga de viento;
  *  - la pintura: guías amarillas de los puestos, las cabeceras de la pista con sus números (03 y 21), las marcas de
  *    toma de contacto y la H del helicóptero.
+ *  - (Version 233) de noche: los focos alumbran la plataforma, la pista lleva sus luces de borde y de umbral y la
+ *    cabina de la torre se ve encendida.
  * Es un modelo aproximado: la torre y los aviones no están copiados de fotos y no llevan nombre de ninguna compañía.
  */
 
@@ -36,6 +38,9 @@ const V_AVION = CARA + 22 + 17.2;         // el centro del avión, con el morro 
 // cola y franja de cada avión de adorno (colores sin compañía)
 const LIBREAS = [[0x1f4fa8, 0x1f4fa8], [0xd22630, 0x23305e], [0xf2c230, 0x2b2d31], [0x2e9b4f, 0x2e9b4f]];
 const BLANCO = 0xf1efe9, GRIS = 0xb9bbb7, OSCURO = 0x3a3d41, CRISTAL = 0x1f3a4a, PASARELA = 0xe6e8e5;
+// los mástiles de los focos: cinco delante de la T1 y uno junto a las aeronaves que se pilotan
+const FOCOS = [20, 80, 140, 200, 260].map(s => P(s, CARA + 13)).concat([P(-225, 84)]);
+const ALCANCE = 44, DELANTE = 24;        // radio del charco de luz de cada foco y cuánto cae por delante del mástil
 
 const parecido = (a, b) => Math.abs((a >> 16) - (b >> 16)) < 4 && Math.abs(((a >> 8) & 255) - ((b >> 8) & 255)) < 4 && Math.abs((a & 255) - (b & 255)) < 4;
 
@@ -51,11 +56,11 @@ function torre(k) {
   }
   k.cyl(x, 29.5, z, 6.4, 4.4, 2.2, BLANCO, { seg: 8 });           // la ménsula
   k.cyl(x, 31.7, z, 6.6, 6.6, 0.25, GRIS, { seg: 8 });            // la pasarela de fuera
-  k.cyl(x, 31.9, z, 6.7, 5.6, 3.1, CRISTAL, { seg: 8 });          // la cabina, de cristal y abierta hacia arriba
+  k.cyl(x, 31.9, z, 6.7, 5.6, 3.1, 0x3d5563, { seg: 8, list: k.glow });   // la cabina, de cristal y abierta hacia arriba (de noche, encendida)
   k.cyl(x, 35.0, z, 7.2, 7.2, 0.6, BLANCO, { seg: 8 });           // la cubierta
   k.cyl(x, 35.6, z, 1.6, 2.2, 1.3, GRIS, { seg: 8 });
   k.cyl(x, 36.9, z, 0.07, 0.1, 6.5, OSCURO, { seg: 6 });
-  k.ball(x, 43.4, z, 0.28, 0xd22630);
+  k.ball(x, 43.4, z, 0.34, 0xd22630, { list: k.glow });
   k.block(x + 2.8, z, 18.5, 11.2, 0);
 }
 
@@ -109,12 +114,61 @@ function carritos(k, s, i) {
 }
 
 function focos(k) {
-  for (const s of [20, 80, 140, 200, 260]) {
-    const [x, z] = P(s, CARA + 13);
+  for (const [x, z] of FOCOS) {
     k.cyl(x, -1, z, 0.2, 0.42, 26, GRIS, { seg: 8 });
     k.box(x, 24.6, z, 4.2, 0.8, 0.7, OSCURO, { ry: RY_U });
     const [lx, lz] = [x + N[0] * 0.4, z + N[1] * 0.4];
     k.box(lx, 24.7, lz, 3.8, 0.6, 0.1, 0xfff4e2, { ry: RY_U, list: k.glow });
+  }
+}
+
+/** el charco de luz de cada foco en el suelo (se suma por la noche, como el de las farolas) */
+function charcos() {
+  const tex = canvasTex(128, 128, (c, w, h) => {
+    const g = c.createRadialGradient(w / 2, h / 2, 0, w / 2, h / 2, w / 2);
+    g.addColorStop(0, 'rgba(255,255,255,1)');
+    g.addColorStop(0.5, 'rgba(255,255,255,0.5)');
+    g.addColorStop(1, 'rgba(255,255,255,0)');
+    c.fillStyle = g; c.fillRect(0, 0, w, h);
+  });
+  const mat = new THREE.MeshBasicMaterial({ color: 0xffe9c2, map: tex, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending,
+    polygonOffset: true, polygonOffsetFactor: -6, polygonOffsetUnits: -6 });
+  const grupo = new THREE.Group();
+  grupo.name = 'aeropuertoCharcos';
+  grupo.visible = false;
+  for (const [x, z] of FOCOS) {
+    const g = new THREE.PlaneGeometry(2 * ALCANCE, 2 * ALCANCE).rotateX(-Math.PI / 2).translate(x + N[0] * DELANTE, 0.16, z + N[1] * DELANTE);
+    grupo.add(new THREE.Mesh(g, mat));
+  }
+  return { grupo, mat };
+}
+
+/** las dos cabeceras de la pista: dónde empieza cada una y hacia dónde corre */
+function cabeceras(map) {
+  const pistas = map.oeste.aeropuerto.pistas || [];
+  if (!pistas.length) return [];
+  const p0 = pistas[0].p, norte = p0[0], sur = pistas.reduce((m, r) => [r.p[0], r.p[r.p.length - 1]].reduce((a, q) => (q[1] > a[1] ? q : a), m), p0[p0.length - 1]);
+  return [{ en: norte, hacia: U, texto: '21' }, { en: sur, hacia: [-U[0], -U[1]], texto: '03' }];
+}
+
+/** las luces de la pista: blancas por los dos bordes (ámbar en el último tramo) y verdes en cada umbral */
+function lucesPista(k, map) {
+  const [n, s] = cabeceras(map);
+  if (!n || !s) return;
+  const dx = s.en[0] - n.en[0], dz = s.en[1] - n.en[1], L = Math.hypot(dx, dz), d = [dx / L, dz / L], q = [-d[1], d[0]];
+  const pt = (a, t) => [n.en[0] + d[0] * a + q[0] * t, n.en[1] + d[1] * a + q[1] * t];
+  const medio = (map.oeste.aeropuerto.pistas[0].w || 45) / 2 + 1.2;
+  for (let a = 0; a <= L; a += 60) {
+    for (const lado of [-1, 1]) {
+      const [x, z] = pt(a, lado * medio);
+      k.box(x, 0.05, z, 0.9, 0.3, 0.9, a < 600 || a > L - 600 ? 0xffc766 : 0xfff6e0, { list: k.glow });
+    }
+  }
+  for (const a of [-2, L + 2]) {
+    for (let t = -medio + 1.5; t <= medio - 1.4; t += 3.2) {
+      const [x, z] = pt(a, t);
+      k.box(x, 0.05, z, 0.8, 0.3, 0.8, 0x3fe06f, { list: k.glow });
+    }
   }
 }
 
@@ -171,12 +225,7 @@ function pintura(map) {
   }
   cinta(amarilla, P(PUESTOS[0] - 25, 122), P(PUESTOS[PUESTOS.length - 1] + 25, 122), 0.35, 0.12);
   // las dos cabeceras de la pista: teclas de piano, número y marcas de toma de contacto
-  const pistas = map.oeste.aeropuerto.pistas || [];
-  const extremos = [];
-  if (pistas.length) {
-    const p0 = pistas[0].p, norte = p0[0], sur = pistas.reduce((m, r) => [r.p[0], r.p[r.p.length - 1]].reduce((a, q) => (q[1] > a[1] ? q : a), m), p0[p0.length - 1]);
-    extremos.push({ en: norte, hacia: U, texto: '21' }, { en: sur, hacia: [-U[0], -U[1]], texto: '03' });
-  }
+  const extremos = cabeceras(map);
   for (const e of extremos) {
     const d = e.hacia, q = [-d[1], d[0]];
     const pt = (a, t) => [e.en[0] + d[0] * a + q[0] * t, e.en[1] + d[1] * a + q[1] * t];
@@ -199,8 +248,23 @@ export function buildAeropuertoExtras(scene, map, colliders) {
   PUESTOS.forEach((s, i) => { avionAparcado(k, s, i); pasarela(k, s); carritos(k, s, i); });
   focos(k);
   manga(k);
-  const { group, segs } = k.build('aeropuertoExtras');
+  lucesPista(k, map);
+  // lo que brilla (focos, luces de pista, cabina y baliza de la torre) lleva su material: de día casi apagado, de noche encendido
+  const luz = glowMaterial(0.25);
+  const { group, segs } = k.build('aeropuertoExtras', { glow: luz });
   group.add(pintura(map));
+  const { grupo: suelo, mat: charcoMat } = charcos();
+  group.add(suelo);
+  // sin tocar main.js: la noche se lee cada vez que se pintan las luces (están repartidas por todo el aeropuerto)
+  const luces = group.children.find(m => m.material === luz);
+  if (luces) {
+    luces.onBeforeRender = () => {
+      const e = THREE.MathUtils.smoothstep(window.__game?.dayNight?.night || 0, 0.04, 0.3);
+      luz.emissiveIntensity = 0.25 + e * 2.1;
+      charcoMat.opacity = e * 0.5;
+      suelo.visible = e > 0.01;
+    };
+  }
   scene.add(group);
   if (colliders) for (const sg of segs) colliders.addSegment(...sg);
   return { group };
