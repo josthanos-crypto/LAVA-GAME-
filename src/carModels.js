@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { AERONAVES, makeAeronave } from './aeronaves.js';
 import { mergeGeometries, toCreasedNormals } from 'three/addons/utils/BufferGeometryUtils.js';
 import { DecalGeometry } from 'three/addons/geometries/DecalGeometry.js';
 import { contactShadowTexture, plateTexture } from './textures.js';
@@ -261,7 +262,7 @@ export function brandOf(type) { return (MODELS[type] || BIKES[type])?.brand || '
 /** la forma del coche (secciones, puertas, cristales): la usan las puertas, intermitentes y salpicadero (carKit.js) */
 export function carShape(type) { return buildModel(MODELS[type] ? type : 'sedan'); }
 /** cómo va cada coche (velocidad, aceleración, tamaño): lo usa car.js */
-export const DRIVE = Object.fromEntries(Object.entries({ ...MODELS, ...BIKES }).map(([k, m]) => [k, m.drive || {}]));
+export const DRIVE = Object.fromEntries(Object.entries({ ...MODELS, ...BIKES, ...AERONAVES }).map(([k, m]) => [k, m.drive || {}]));
 
 // ── utilidades ──
 const lerp = (a, b, t) => a + (b - a) * t;
@@ -1211,6 +1212,7 @@ const CALIPERS = new Map();
  * taillights, dims, model }: car.js gira body (balanceo) y wheels (rodadura/dirección).
  */
 export function makeCar(type = 'sedan', bodyColor, { brand = false, rider = false } = {}) {
+  if (AERONAVES[type]) return makeAeronave(type);
   if (BIKES[type]) return makeBike(type, bodyColor ?? BIKES[type].colors[0], { rider });
   const M = buildModel(MODELS[type] ? type : 'sedan');
   const s = M.s;

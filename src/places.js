@@ -73,6 +73,12 @@ export const SCHOOLS = [
   { n: 'Escuela Oficial de Idiomas', at: ll(28.9680195, -13.5542462) },
   { n: 'Conservatorio de Música', at: ll(28.96563, -13.55538) },
   { n: 'Escuela de Arte Pancho Lasso', at: ll(28.96642, -13.5556) },
+  // 10-12-2026: los que faltaban del listado de Arrecife (puntos de sus fichas de Micole, aproximados)
+  { n: 'CEIP Argana Alta', at: ll(28.97931, -13.57067) },
+  { n: 'Colegio La Destila', at: ll(28.95999, -13.55519) },
+  { n: 'Instituto de Altavista', at: ll(28.97782, -13.54617) },
+  { n: 'Instituto ICSE', at: ll(28.96256, -13.54422) },
+  { n: 'Escuela Infantil Novaschool', at: ll(28.96439, -13.56241) },
 ];
 
 /** instalaciones deportivas con nombre */

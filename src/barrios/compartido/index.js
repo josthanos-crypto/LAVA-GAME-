@@ -10,6 +10,7 @@
  */
 
 import { buildCoast } from '../../coast.js';
+import { tunePaseoCosta, buildPaseoCosta } from '../../paseoCosta.js';
 import { buildAeropuerto } from '../../aeropuerto.js';
 import { buildAeropuertoReal } from '../../aeropuertoReal.js';
 import { buildNaturaleza } from '../../naturaleza.js';
@@ -103,6 +104,8 @@ export function prepararMapa(map) {
   tuneAutoviaLZ2(map);
   // (Version 167) el palmeral de la isleta de la calle Gobernador José García Hernández
   tuneMedianaGobernador(map);
+  // (paseo de la costa, 10-12-2026) el paseo marítimo de la costa, del Cabildo a Playa Honda: sus palmeras
+  tunePaseoCosta(map);
   // (Version 167) el aparcamiento de varias plantas de Doctor Juan Negrín con Triana
   tuneParkingFajardo(map);
   // (Version 168) las palmeras de la acera norte de la Rambla Medular, a la altura del 34-36
@@ -124,7 +127,9 @@ export function prepararMapa(map) {
 export function construirPrimero({ scene, map, colliders, story }) {
   // la orilla cerrada (menos el muro de la misión, que es el que cede)
   const coast = buildCoast(scene, map, colliders, { skip: [story.site.wallLine] });
-  return { coast };
+  // (paseo de la costa, 10-12-2026) el paseo marítimo de la costa: losas, muro de piedra, farolas y bancos
+  const paseoCosta = buildPaseoCosta(scene, colliders);
+  return { coast, paseoCosta };
 }
 
 /** primera fase: antes de crear los locales */

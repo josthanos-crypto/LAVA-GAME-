@@ -518,7 +518,7 @@ async function init() {
   const doorSpot = (out) => {
     const door = swingDoor(player.mesh, out ? 0.45 : 0.3);
     const f = player.forward();
-    const side = (door?.side ?? 0.95) + (out ? 0.45 : 0.4), along = (door?.mid ?? 0.3) - 0.15;
+    const side = (door?.side ?? Math.max(0.95, (player.dims?.width || 0) / 2 + (player.FLY ? 1.6 : 0.2))) + (out ? 0.45 : 0.4), along = (door?.mid ?? 0.3) - 0.15;
     return { x: player.pos.x + f.y * side + f.x * along, z: player.pos.y - f.x * side + f.y * along };
   };
   // al subir: el personaje junto a la puerta abierta, mirando al coche, y al momento se mete dentro
@@ -836,6 +836,10 @@ async function init() {
     quad: { color: 0xe2661b, name: 'el quad', start: [[3.3, 5.6], [-3.3, 5.6], [0, 8.5]] },
     // el premio de las piedras de lava (tecla L): no se aparca al empezar
     lava: { color: 0x0b0b0d, name: 'el coche Lava', start: [] },
+    // aeronaves (aeronaves.js): H helicóptero de guerra, Y caza, 0 (cero) avión comercial
+    heli: { color: 0x4a5230, name: 'el helicóptero', start: [], sitio: [[7, 4], [-7, 4], [0, 12], [0, -12]], hueco: 4 },
+    caza: { color: 0x8b9299, name: 'el caza', start: [], sitio: [[9, 6], [-9, 6], [0, 16], [0, -16]], hueco: 6 },
+    avion: { color: 0xf2f3f1, name: 'el avión', start: [], sitio: [[24, 10], [-24, 10], [0, 30], [0, -30]], hueco: 16 },
   };
   // el coche Lava brilla en naranja por debajo y en los bajos de las puertas
   const lavaGlowTex = (() => {
@@ -878,22 +882,24 @@ async function init() {
     const h = me.heading, fx = Math.sin(h), fz = Math.cos(h);
     // al lado del coche (derecha o izquierda) o delante de ti si vas a pie; si no cabe, delante o detrás
     // (a pie, a menos de 3,8 m para que la F llegue)
-    const tries = start ? G.start : mode === 'car' ? [[3.3, 0], [-3.3, 0], [0, 7], [0, -7]] : [[0, 3.2], [2.8, 1.2], [-2.8, 1.2], [0, -3.2]];
-    const fits = (x, z) => [-1.4, 0, 1.4].every(o => !colliders.circleContacts(x + fx * o, z + fz * o, 1.05).length) &&
-      parkedCars.every(c => Math.hypot(c.x - x, c.z - z) > 2.6);
+    const tries = start ? G.start : G.sitio || (mode === 'car' ? [[3.3, 0], [-3.3, 0], [0, 7], [0, -7]] : [[0, 3.2], [2.8, 1.2], [-2.8, 1.2], [0, -3.2]]);
+    // las aeronaves necesitan más sitio libre alrededor (hueco, en metros)
+    const largo = G.hueco ? [-G.hueco, -G.hueco / 2, 0, G.hueco / 2, G.hueco] : [-1.4, 0, 1.4];
+    const fits = (x, z) => largo.every(o => !colliders.circleContacts(x + fx * o, z + fz * o, G.hueco ? 2.2 : 1.05).length) &&
+      parkedCars.every(c => Math.hypot(c.x - x, c.z - z) > (G.hueco || 0) + 2.6);
     let at = null;
     for (const [side, ahead] of tries) {
       const x = me.pos.x + fz * side + fx * ahead, z = me.pos.y - fx * side + fz * ahead;
       if (fits(x, z)) { at = [x, z]; break; }
     }
-    if (!at) { if (!quiet) toast('Aquí no cabe ' + G.name); return; }
+    if (!at) { if (!quiet) toast('Aquí no cabe ' + G.name + (G.hueco ? ': busca un sitio abierto' : '')); return; }
     const { group, body, wheels, dims } = makeCar(type, G.color);
     if (type === 'lava') lavaGlow(group, dims);
     group.position.set(at[0], 0.16, at[1]);
     group.rotation.y = h;
     scene.add(group);
-    parkedCars.push({ mesh: group, body, wheels, dims, type, color: G.color, brand: false, x: at[0], z: at[1], heading: h });
-    if (!quiet) toast('Ahí tienes ' + G.name);
+    parkedCars.push({ mesh: group, body, wheels, dims, type, color: G.color, brand: false, x: at[0], z: at[1], heading: h, reach: G.hueco ? G.hueco + 3 : undefined });
+    if (!quiet) toast('Ahí tienes ' + G.name + (G.hueco ? (touch ? ': súbete y pulsa Salto para subir' : ': súbete (F) y pulsa J para subir') : ''));
   };
   for (const type of ['roadster', 'moto', 'quad']) parkVehicle(type, true, true);
   setTimeout(() => toast(touch ? 'Vas en el roadster: pulsa Salto para volar' : 'Vas en el roadster: pulsa J para volar'), 3900);
@@ -901,6 +907,9 @@ async function init() {
   input.on('o', () => parkVehicle('roadster'));
   input.on('b', () => parkVehicle('moto'));
   input.on('u', () => parkVehicle('quad'));
+  input.on('h', () => parkVehicle('heli'));
+  input.on('y', () => parkVehicle('caza'));
+  input.on('0', () => parkVehicle('avion'));
   // L: el coche Lava, si ya has reunido todas las piedras
   input.on('l', () => {
     if (lavaUnlocked) { parkVehicle('lava'); return; }
@@ -909,6 +918,12 @@ async function init() {
   // J: el turbo salto (solo el roadster lo lleva)
   input.on('j', () => {
     if (mode !== 'car' || customizer.open || locales.inside || combat.dead) return;
+    if (player.FLY) {
+      // aeronaves: cada pulsación sube 20 m; el avión y el caza necesitan velocidad de despegue
+      if (!player.climb()) toast(`Acelera hasta ${Math.round(player.TAKEOFF * 3.6)} km/h para despegar`);
+      else if (player.gap < 0.3) toast(touch ? 'Despegas: Salto sube, Freno baja' : 'Despegas: J o Mayúsculas suben, Espacio baja');
+      return;
+    }
     if (!player.JUMP) { toast('Solo salta el roadster: tecla O'); return; }
     if (player.boost()) { closeDoorNow(player.mesh); turboSound(player.jump.T); }
   });
@@ -1153,7 +1168,7 @@ async function init() {
     centro.charcoEntrada.update();
     centro.ayuntamiento.update();
     stones.update(now, act.pos.x, act.pos.y, { car: mode === 'car', blocked: !!locales.inside || combat.dead });
-    touchControls?.update(mode, customizer.open || combat.dead, story.waterReady(mode) ? 'Agua' : 'Disparar', locales.enterLabel, !!player.JUMP && !player.jump);
+    touchControls?.update(mode, customizer.open || combat.dead, story.waterReady(mode) ? 'Agua' : 'Disparar', locales.enterLabel, (!!player.JUMP && !player.jump) || !!player.FLY);
     // golpe fuerte contra un edificio: daño
     if (act.crashPulse > 0.9 && wasCrash <= 0.9) combat.hurt(4 + player.speed * 0.3);
     wasCrash = act.crashPulse;
@@ -1247,10 +1262,12 @@ async function init() {
     const lift = mode === 'car' ? player.air : 0;   // en un salto, la cámara acompaña al coche
     // en el turbo salto sube del todo, algo por encima y más atrás: se ve el coche volar y la ciudad debajo
     const boost = mode === 'car' && player.jump ? Math.min(1, player.air / 3) : 0;
-    const back = c.back + boost * 3.5;
+    // las aeronaves son grandes: la cámara, más atrás y más alta
+    const aero = mode === 'car' ? player : null;
+    const back = c.back + boost * 3.5 + (aero?.CAM_BACK || 0);
     // por los tejados la cámara sube del todo con el coche; en los saltitos de los cambios de rasante, algo menos
     const follow = Math.max(Math.min(1, 0.6 + lift * 0.2), 0.6 + 0.5 * boost);
-    const desired = new THREE.Vector3(act.pos.x - f.x * back, c.up - camSlope * c.back + lift * follow + boost * 2.5, act.pos.y - f.y * back);
+    const desired = new THREE.Vector3(act.pos.x - f.x * back, c.up - camSlope * c.back + lift * follow + boost * 2.5 + (aero?.CAM_UP || 0), act.pos.y - f.y * back);
     const stiff = (mode === 'car' && camMode === 2) ? 1 : Math.min(1, dt * (mode === 'car' ? 4.5 + boost * 4 : 6));
     // sentado a la mesa: la cámara al otro lado y algo de lado, para ver la cara y el plato
     const seated = mode === 'foot' && onFoot.sitting;

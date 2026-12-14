@@ -3625,3 +3625,38 @@ Version 230 (10-12-2026) - Puerto del Carmen: 665 tramos de calle con su fachada
 - Compila y carga sin errores en consola: 10.905 tramos con fachada (antes 10.240). No se ha mirado todavia una calle de Puerto del Carmen a pie.
 - Partido en 15 trozos (src/barrios/compartido/fachadasV230/, indice en INDICE.md; dibujo en src/fachadasDibujadas/calles/v230_<trozo>.js). Los dos archivos grandes quedan fuera, en _trabajo_fachadas/v230/montado.
 - Cambiado: src/barrios/compartido/fachadasCasa.js (importa fachadasV230/index.js). Sin tocar main.js ni index.html.
+
+Paseo maritimo de la costa (10-12-2026, sin numero: se cuela entre la 230 y lo que venga) - de Cabildo/Reducto a Playa Honda
+- Antes: solo una tira estrecha de 2 m y un llano oscuro hasta el mar; el muro de piedra solo llegaba hasta x=-1000.
+- Ahora: acera ancha de losas claras (de 4,6 a 9,5 m) pegada al mar, con muro de piedra volcanica y remate claro por el lado del agua
+  (colision incluida, con un paso a la playa cada 150 m), farolas cada 26 m, bancos mirando al mar y palmeras cada 22 m.
+- 18 tramos, unos 4.100 m de borde de mar: Parque Islas Canarias y curva del Reducto, El Cable, y todo Playa Honda hasta la Avenida Playa Honda.
+- Trazado sobre la foto aerea del IGN con cinco agentes (uno por zona) y otro agente que revisa cada trazado encima de la foto
+  (tools/paseo_recorte.py, tools/paseo_trazados/*.json, tools/paseo_montar.py -> src/paseoCostaDatos.js).
+- Dejado fuera adrede (no es paseo en la foto): la carretera de la costa entre Los Pocillos y El Cable (es asfalto), el camino de grava
+  del rizo de El Cable, la pista de tierra de x=-3200, el muelle y la punta del espigon del Reducto.
+- Nuevo: src/paseoCosta.js (tunePaseoCosta: palmeras; buildPaseoCosta: suelo, muro, farolas, bancos). Cambiado: src/barrios/compartido/index.js
+  (3 lineas). Sin tocar main.js ni index.html.
+- Comprobado en el juego a pie y desde arriba en Parque Islas Canarias, El Cable, Playa Honda (3 puntos). Falta: Puerto del Carmen (Avenida de las Playas).
+
+Vallas de los campos deportivos (11-12-2026, sin numero): los campos de futbol llevan valla de malla con puerta y vallas de publicidad; pistas de varios deportes (futbol sala + baloncesto, voley) pasan a pista vallada; voley playa con red y arena.
+
+Paseo maritimo hasta Puerto del Carmen (13-12-2026, sin numero): 38 tramos y 8,5 km mas, del final de Playa Honda por el aeropuerto, Matagorda, Los Pocillos y la Avenida de las Playas (tools/paseo_pdc.py, de OpenStreetMap; ancho supuesto de 6 m). Falta: arena de Playa Grande (se ve suelo oscuro).
+
+Aeronaves (13-12-2026, sin numero): helicoptero de guerra (tecla H), caza (Y) y avion comercial (0), tambien en el menu del movil. Se suben con F; J (boton Salto) o Mayusculas suben, Espacio (Freno) baja; el caza y el avion necesitan correr para despegar (198 y 234 km/h). Sin armas. Toca src/main.js, car.js, carModels.js y touch.js; modelos en src/aeronaves.js.
+
+Terminales del aeropuerto (13-12-2026, sin numero): T1 y T2 con modelo propio sobre su planta del mapa (src/terminalesAeropuerto.js): cuerpo blanco, dos franjas de cristal, marquesina y puertas por el lado de la carretera, rotulo con el nombre y casetones en la azotea. El suelo de las dos se deja en una sola explanada (explanar, en src/desniveles/comun.js). Modelo aproximado, no copiado de fotos; sin torre de control ni pasarelas.
+
+Version 231 (14-12-2026) - Rotulos de las fotos de la 225 y todo lo que estaba sin guardar, junto
+- Rotulos: de los 80 nombres leidos en las fotos de la 225 (Arrecife), 77 van al juego (src/barrios/compartido/rotulosV231.js).
+  Jose los confirmo todos el 14-12-2026. Fuera 3: un cartel de venta de un portal inmobiliario, un «memora» repetido y
+  «Servihabitat», que caia sobre un muro sin fachada detras. De los 77, el juego no repite 5 porque el mapa ya trae ese nombre cerca.
+- El lado de la calle sale de la posicion de la camara de cada foto; el sitio a lo largo de la calle es aproximado.
+  Comprobado con las casas del mapa: los 77 tienen casa detras y calle delante. Sale de _trabajo_fachadas/v225/v225_rotulos.py.
+- Entra tambien en este guardado lo que estaba sin numero y sin guardar (ver las notas de arriba): paseo maritimo de la costa
+  hasta Puerto del Carmen, vallas de los campos deportivos, aeronaves (H, Y, 0) y terminales T1 y T2 del aeropuerto.
+  Las aeronaves tocan src/main.js (teclas, sitio para aparcar, camara y boton de subir).
+- Probado en tamano de movil (sin ventana, con la grafica del PC): carga, arranca con los mandos tactiles y la consola no da errores,
+  de dia y de noche. Mirados de dia: Farmacia Las Salinas, Supermercado Maria, Ferreteria Nautica (Papeleria Fajardo no se vio: calle estrecha). Mirada la noche en dos calles.
+- Sin medir: la fluidez en un movil de verdad. Las fotos aereas de trabajo del paseo (tools/paseo_trazados/*.jpg, 18 MB) no se suben.
+- Cambiado: src/barrios/compartido/fachadasCasa.js (importa rotulosV231.js). index.html sin tocar.

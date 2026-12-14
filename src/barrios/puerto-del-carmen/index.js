@@ -12,6 +12,7 @@ import { blanquear } from '../compartido/blanquear.js';
 import { prepararCallesOsm } from '../compartido/callesOsm.js';
 import { tuneSueloPuertoDelCarmen, buildSueloPuertoDelCarmen } from '../../puertoDelCarmenSuelo.js';
 import { buildDetallePuertoDelCarmen } from '../../puertoDelCarmenDetalle.js';
+import { tuneTerminales, buildTerminales } from '../../terminalesAeropuerto.js';
 import { tuneTaxisPuertoDelCarmen, buildTaxisPuertoDelCarmen } from '../../taxisPuertoDelCarmen.js';
 
 export const BARRIO = {
@@ -36,8 +37,8 @@ export function prepararMapa(map) {
   const { autovia, sinAcera, unaAcera, conBorde, callesGuagua, calles } = prepararCallesOsm(map, r => r.pdc, map.oeste.sentidos?.paradas || []);
   // las paradas de taxi, antes de que parked.js reparta los coches aparcados
   const paradasTaxi = tuneTaxisPuertoDelCarmen(map);
-  // las terminales del aeropuerto, a su altura (en el mapa vienen sin plantas)
-  for (const b of map.buildings) if (b.pdc && /aeropuerto/i.test(b.n || '')) { b.h = 14; b.k = 'gen'; }
+  // las terminales del aeropuerto llevan modelo propio (terminalesAeropuerto.js)
+  tuneTerminales(map);
   // su suelo: hueco en el suelo general y losas propias con el color de la foto aérea (puertoDelCarmenSuelo.js)
   tuneSueloPuertoDelCarmen(map);
   // las casas, blancas como en todo Lanzarote
@@ -46,8 +47,9 @@ export function prepararMapa(map) {
 }
 
 /** primera fase: antes de crear los locales */
-export function construir({ scene, map }) {
+export function construir({ scene, colliders, map }) {
   if (!map.oeste) return {};
+  buildTerminales(scene, map, colliders);
   buildSueloPuertoDelCarmen(scene, map);
   // las piscinas de los apartamentos y los aparcamientos (puertoDelCarmenDetalle.js)
   buildDetallePuertoDelCarmen(scene, map);

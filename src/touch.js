@@ -29,7 +29,7 @@ const BUTTONS = [
 ];
 const MENU = [
   ['g', 'Mapa'], ['c', 'Cámara'], ['i', 'Interior'], ['m', 'Ropa'], ['n', 'Hora'], ['q', 'Calidad'],
-  ['p', 'Foto'], ['r', 'Recolocar'], ['o', 'Roadster'], ['b', 'Moto'], ['u', 'Quad'], ['l', 'Lava'], ['Escape', 'Pausa'], ['v', 'Silenciar'], ['1', 'Noah'], ['2', 'Michael'], ['3', 'José'], ['4', 'Iria'],
+  ['p', 'Foto'], ['r', 'Recolocar'], ['o', 'Roadster'], ['b', 'Moto'], ['u', 'Quad'], ['l', 'Lava'], ['h', 'Helicóptero'], ['y', 'Caza'], ['0', 'Avión'], ['Escape', 'Pausa'], ['v', 'Silenciar'], ['1', 'Noah'], ['2', 'Michael'], ['3', 'José'], ['4', 'Iria'],
 ];
 
 export class TouchControls {

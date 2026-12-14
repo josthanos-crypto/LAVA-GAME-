@@ -256,6 +256,20 @@ function football(C) {
   // torres de focos en las esquinas
   const fh = big ? 20 : 13;
   for (const s of [-1, 1]) for (const sb of [-1, 1]) C.flood(s * (C.L / 2 + 1.5), sb * (C.S / 2 + 1.5), fh, big ? 4 : 2);
+  // valla de malla por todo el recinto (con su puerta) y vallas de publicidad pegadas al césped
+  C.fence(-C.L / 2, C.L / 2, -C.S / 2, C.S / 2, big ? 3.5 : 3);
+  const ads = [0x1f4f8a, 0xc8261c, 0xf4f4f0, 0x1d6b3a, 0xf0bf1a];
+  const board = (a, b, len, alongA, i) => C.solid(new THREE.BoxGeometry(alongA ? len - 0.1 : 0.08, 0.9, alongA ? 0.08 : len - 0.1), a, Y + 0.45, b, ads[i % ads.length]);
+  for (const s of [-1, 1]) {
+    const nb = Math.max(2, Math.floor((FS - 6) / 4));
+    for (let i = 0; i < nb; i++) board(s * (hl + 1.2), -FS / 2 + 3 + ((FS - 6) * (i + 0.5)) / nb, (FS - 6) / nb, false, i + (s > 0 ? 2 : 0));
+  }
+  const nl = Math.max(2, Math.floor((FL - 6) / 4));
+  for (let i = 0; i < nl; i++) {
+    const a = -hl + 3 + ((FL - 6) * (i + 0.5)) / nl;
+    if (Math.abs(a) < 3) continue;   // frente a la puerta
+    board(a, hs + 0.9, (FL - 6) / nl, true, i + 1);
+  }
   // banquillos
   for (const s of [-1, 1]) {
     C.solid(new THREE.BoxGeometry(4, 0.08, 0.9), s * 6, 1.9, -C.S / 2 + 0.6, 0x2e5c9a);
@@ -331,8 +345,22 @@ function multi(C) {
   for (const s of [-1, 1]) for (const sb of [-1, 1]) C.flood(s * (C.L / 2 - 2), sb * (C.S / 2 + 0.6), 9, 1);
 }
 
+/** vóley playa: arena, líneas de cinta, red y postes (sin valla, como en la playa) */
+function sand(C) {
+  const cl = Math.min(16, C.L - 1), cw = Math.min(8, C.S - 1);
+  C.rect(-C.L / 2, C.L / 2, -C.S / 2, C.S / 2, Y - 0.002, 0xe2cb92);
+  C.box(-cl / 2, cl / 2, -cw / 2, cw / 2, 0.06);
+  C.line(0, -cw / 2, 0, cw / 2, 0.06);
+  for (const sb of [-1, 1]) C.post(0, sb * (cw / 2 + 0.6), 2.6, 0.05, 0xf4f4f0);
+  C.panel(0, -cw / 2 - 0.6, 0, cw / 2 + 0.6, Y + 1.55, Y + 2.43, 'net');
+  C.solid(new THREE.BoxGeometry(0.04, 0.05, cw + 1.2), 0, Y + 2.43, 0, 0xf4f4f0);
+}
+
 /** qué hay en cada recinto: el deporte del mapa o, si no lo dice, por su tamaño */
 function kindOf(sport, L, S) {
+  if (sport.includes(';')) return 'multi';   // pista de varios deportes (fútbol sala + baloncesto…)
+  if (sport === 'beachvolleyball') return 'sand';
+  if (sport === 'volleyball') return 'multi';
   if (sport === 'soccer' || sport === 'football') return 'football';
   if (sport === 'tennis') return 'tennis';
   if (sport === 'padel') return 'padel';
@@ -380,7 +408,7 @@ export function buildSports(map, scene, colliders, { extraCourts = [] } = {}) {
   for (const c of [...EXTRA_PADEL, ...extraCourts]) list.push([c.kind || 'padel', { L: 20, S: 10, ...c }]);
   for (const [kind, r] of list) {
     const C = new Court(B, r);
-    ({ football, tennis, padel, multi })[kind](C);
+    ({ football, tennis, padel, multi, sand })[kind](C);
   }
 
   const group = new THREE.Group();

@@ -173,3 +173,50 @@ export function suavizarCuestas({ caja, margen = 40, maxPendiente = 0.12, fijoBa
   if (tex && cambiadas) tex.needsUpdate = true;
   return { celdas: w * h, cambiadas, maxBaja, maxSube, vueltas: n, ms: Math.round(performance.now() - t0) };
 }
+
+/**
+ * Explanada: deja a una sola altura todo lo que cae dentro de los polígonos de `polis` o a menos de `radio`
+ * metros de ellos, y lo empalma con el terreno de alrededor en `margen` metros. Un polígono de dos puntos es
+ * un tramo. Sin `nivel` se queda con la media de lo que había. Para los edificios grandes: en el juego todo
+ * sigue el terreno punto a punto, y sobre una cuesta un edificio de 200 m saldría torcido.
+ *
+ * @param {{ polis: number[][][], radio: number, margen: number, nivel?: number }} o
+ * @returns {{ celdas: number, nivel: number } | null}  (nivel: en las unidades de la malla, para otra llamada)
+ */
+export function explanar({ polis, radio, margen, nivel }) {
+  const t = terrainGrid();
+  if (!t || !terrainUniforms.terrainOn.value) return null;
+  const { grid, nx, nz, x0, z0, cell } = t;
+  const R = radio + margen;
+  const xs = polis.flat().map(q => q[0]), zs = polis.flat().map(q => q[1]);
+  const i0 = Math.max(1, Math.floor((Math.min(...xs) - R - x0) / cell)), i1 = Math.min(nx - 2, Math.ceil((Math.max(...xs) + R - x0) / cell));
+  const j0 = Math.max(1, Math.floor((Math.min(...zs) - R - z0) / cell)), j1 = Math.min(nz - 2, Math.ceil((Math.max(...zs) + R - z0) / cell));
+  const lejos = (p, x, z) => {
+    let d = Infinity, dentro = false;
+    for (let i = 0, j = p.length - 1; i < p.length; j = i++) {
+      const [ax, az] = p[j], [bx, bz] = p[i], dx = bx - ax, dz = bz - az;
+      const u = Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz || 1)));
+      d = Math.min(d, Math.hypot(x - ax - dx * u, z - az - dz * u));
+      if (p.length > 2 && (az > z) !== (bz > z) && x < (ax - bx) * (z - bz) / (az - bz) + bx) dentro = !dentro;
+    }
+    return dentro ? 0 : d;
+  };
+  const celdas = [];
+  let suma = 0, n = 0;
+  for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) {
+    const x = x0 + (i + 0.5) * cell, z = z0 + (j + 0.5) * cell;
+    const d = Math.min(...polis.map(p => lejos(p, x, z)));
+    if (d >= R) continue;
+    celdas.push([j * nx + i, d]);
+    if (d <= radio) { suma += grid[j * nx + i]; n++; }
+  }
+  if (!celdas.length) return null;
+  const y = nivel ?? (n ? suma / n : null);
+  if (y === null) return null;
+  for (const [q, d] of celdas) {
+    const k = Math.max(0, Math.min(1, (d - radio) / margen)), s = k * k * (3 - 2 * k);
+    grid[q] = y + (grid[q] - y) * s;
+  }
+  aLaTarjeta(grid, celdas.map(c => c[0]));
+  return { celdas: celdas.length, nivel: y };
+}
