@@ -13,6 +13,7 @@ import { prepararCallesOsm } from '../compartido/callesOsm.js';
 import { tuneSueloPuertoDelCarmen, buildSueloPuertoDelCarmen } from '../../puertoDelCarmenSuelo.js';
 import { buildDetallePuertoDelCarmen } from '../../puertoDelCarmenDetalle.js';
 import { tuneTerminales, buildTerminales } from '../../terminalesAeropuerto.js';
+import { buildAeropuertoExtras } from '../../aeropuertoExtras.js';
 import { tuneTaxisPuertoDelCarmen, buildTaxisPuertoDelCarmen } from '../../taxisPuertoDelCarmen.js';
 
 export const BARRIO = {
@@ -50,6 +51,8 @@ export function prepararMapa(map) {
 export function construir({ scene, colliders, map }) {
   if (!map.oeste) return {};
   buildTerminales(scene, map, colliders);
+  // (Version 232) torre de control, aviones en sus pasarelas, focos y pintura de la pista (aeropuertoExtras.js)
+  buildAeropuertoExtras(scene, map, colliders);
   buildSueloPuertoDelCarmen(scene, map);
   // las piscinas de los apartamentos y los aparcamientos (puertoDelCarmenDetalle.js)
   buildDetallePuertoDelCarmen(scene, map);

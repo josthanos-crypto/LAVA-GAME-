@@ -1,6 +1,7 @@
 import { PLACES, OFFICIAL } from './places.js';
 import { calleRealAxis } from './zones.js';
 import { CAMPO_START } from './casaCampo.js';
+import { AEROPUERTO_SALIDA } from './aeropuertoExtras.js';
 
 /** quita tildes y mayúsculas para comparar lo que escribe la gente */
 export const norm = (s) => (s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/\s+/g, ' ').trim();
@@ -76,6 +77,11 @@ export function startPlaces(map, locales) {
     const k = Math.floor(playas.p.length / 2);
     list.push({ id: 'pdc', label: 'Puerto del Carmen', keys: ['puerto del carmen', 'pdc', 'carmen', 'avenida de las playas', 'playa grande', 'tias'],
       at: playas.p[k], look: playas.p[Math.min(playas.p.length - 1, k + 1)] });
+  }
+  // (Version 232) el aeropuerto: en la plataforma, entre el avión, el caza y el helicóptero (no se lleva a ninguna calle)
+  if (map.oeste?.aeropuerto) {
+    list.push({ id: 'aeropuerto', label: 'Aeropuerto', keys: ['aeropuerto', 'aviones', 'terminal del aeropuerto', 'pista de aterrizaje', 'torre de control'],
+      at: AEROPUERTO_SALIDA.at, rumbo: AEROPUERTO_SALIDA.rumbo, libre: true });
   }
   // (Version 212) Las Caletas y Costa Teguise (barrios/costa-teguise)
   const este = map.roads.filter(r => r.este && !r.ped && !r.autovia);

@@ -48,6 +48,7 @@ import { Skaters } from './skaters.js';
 import { Volcano } from './volcano.js';
 import { LavaStones } from './stones.js';
 import { startPlaces, findStart, carSpot } from './startPlaces.js';
+import { AERONAVES_APARCADAS } from './aeropuertoExtras.js';
 import { store, DEMO } from './save.js';
 // añadidos del PC de Arrecife (norte de Arrecife, Repsol, McDonald's, Cabildo, choques...): se montan solos sobre window.__game
 import './arrecifeExtras.js';
@@ -776,7 +777,9 @@ async function init() {
   let demo = false;
   const begin = (target, noPolice) => {
     if (target?.at) {
-      const spot = carSpot(map, target.at, target.look, target.on);
+      // (Version 232) los sitios `libre` (el aeropuerto) no se llevan a la calzada más cercana
+      const spot = target.libre ? { x: target.at[0], z: target.at[1], heading: target.rumbo || 0, name: target.label, d: 0 }
+        : carSpot(map, target.at, target.look, target.on);
       if (spot) {
         player.placeAt(spot.x, spot.z, spot.heading);
         Object.assign(spawn, spot);
@@ -871,7 +874,8 @@ async function init() {
       group.add(s);
     }
   };
-  const parkVehicle = (type, quiet = false, start = false) => {
+  // fijo: { at: [x, z], rumbo } la deja en ese punto del mapa (las aeronaves del aeropuerto)
+  const parkVehicle = (type, quiet = false, start = false, fijo = null) => {
     const G = GARAGE[type];
     if (mode === 'car' && player.type === type) { if (!quiet) toast('Ya vas en ' + G.name); return; }
     if (locales.inside) return;
@@ -879,7 +883,7 @@ async function init() {
       if (parkedCars[i].type === type) { scene.remove(parkedCars[i].mesh); parkedCars.splice(i, 1); }
     }
     const me = mode === 'car' ? player : onFoot;
-    const h = me.heading, fx = Math.sin(h), fz = Math.cos(h);
+    const h = fijo ? fijo.rumbo : me.heading, fx = Math.sin(h), fz = Math.cos(h);
     // al lado del coche (derecha o izquierda) o delante de ti si vas a pie; si no cabe, delante o detrás
     // (a pie, a menos de 3,8 m para que la F llegue)
     const tries = start ? G.start : G.sitio || (mode === 'car' ? [[3.3, 0], [-3.3, 0], [0, 7], [0, -7]] : [[0, 3.2], [2.8, 1.2], [-2.8, 1.2], [0, -3.2]]);
@@ -887,8 +891,8 @@ async function init() {
     const largo = G.hueco ? [-G.hueco, -G.hueco / 2, 0, G.hueco / 2, G.hueco] : [-1.4, 0, 1.4];
     const fits = (x, z) => largo.every(o => !colliders.circleContacts(x + fx * o, z + fz * o, G.hueco ? 2.2 : 1.05).length) &&
       parkedCars.every(c => Math.hypot(c.x - x, c.z - z) > (G.hueco || 0) + 2.6);
-    let at = null;
-    for (const [side, ahead] of tries) {
+    let at = fijo ? fijo.at : null;
+    if (!at) for (const [side, ahead] of tries) {
       const x = me.pos.x + fz * side + fx * ahead, z = me.pos.y - fx * side + fz * ahead;
       if (fits(x, z)) { at = [x, z]; break; }
     }
@@ -902,6 +906,14 @@ async function init() {
     if (!quiet) toast('Ahí tienes ' + G.name + (G.hueco ? (touch ? ': súbete y pulsa Salto para subir' : ': súbete (F) y pulsa J para subir') : ''));
   };
   for (const type of ['roadster', 'moto', 'quad']) parkVehicle(type, true, true);
+  // (Version 232) el avión, el caza y el helicóptero esperan en la plataforma del aeropuerto (aeropuertoExtras.js)
+  if (map.oeste?.aeropuerto) {
+    for (const a of AERONAVES_APARCADAS) parkVehicle(a.tipo, true, false, a);
+    const [ax, az] = AERONAVES_APARCADAS[0].at;
+    if (Math.hypot(player.pos.x - ax, player.pos.y - az) < 250) {
+      setTimeout(() => toast(touch ? 'Aquí tienes el avión, el caza y el helicóptero: acércate a uno y súbete' : 'Aquí tienes el avión, el caza y el helicóptero: acércate a uno y súbete con la F'), 8200);
+    }
+  }
   setTimeout(() => toast(touch ? 'Vas en el roadster: pulsa Salto para volar' : 'Vas en el roadster: pulsa J para volar'), 3900);
   setTimeout(() => toast('También tienes una moto y un quad al lado'), 6000);
   input.on('o', () => parkVehicle('roadster'));
@@ -1129,6 +1141,8 @@ async function init() {
     comun.senales?.update(dt);
     traffic.update(dt, world);
     parked.update(dt, world.pos.x, world.pos.y, parkedCars);
+    // (Version 232) las aeronaves aparcadas lejos no se dibujan (son muchas piezas)
+    for (const p of parkedCars) if (p.reach > 6 && p.mesh) p.mesh.visible = Math.hypot(p.x - world.pos.x, p.z - world.pos.y) < 1400;
     const bump = combat.dead || locales.inside || flying ? 0 : parked.collide(act, mode === 'car', parkedCars);
     if (bump > 1.5) props.onHit?.(Math.min(1, bump / 14), 'car');
     if (bump > 9 && mode === 'car') act.crashPulse = 1;

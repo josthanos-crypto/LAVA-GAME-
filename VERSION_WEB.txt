@@ -3660,3 +3660,31 @@ Version 231 (14-12-2026) - Rotulos de las fotos de la 225 y todo lo que estaba s
   de dia y de noche. Mirados de dia: Farmacia Las Salinas, Supermercado Maria, Ferreteria Nautica (Papeleria Fajardo no se vio: calle estrecha). Mirada la noche en dos calles.
 - Sin medir: la fluidez en un movil de verdad. Las fotos aereas de trabajo del paseo (tools/paseo_trazados/*.jpg, 18 MB) no se suben.
 - Cambiado: src/barrios/compartido/fachadasCasa.js (importa rotulosV231.js). index.html sin tocar.
+
+Version 232 (14-12-2026) - Aeropuerto completo, aeronaves aparcadas, centro comercial Deiland y rotulos de la 226 y 228-230
+- Aeropuerto (src/aeropuertoExtras.js, nuevo): torre de control junto a la T2, cuatro aviones de pasajeros parados en la T1 con su
+  pasarela y su tren de maletas (decorado, sin nombres de companias), cinco torres de focos, manga de viento y pintura del suelo:
+  guias amarillas de los puestos, barras de umbral, numeros «21» (cabecera de Playa Honda) y «03», marcas de toma y la «H».
+  La pista, las calles de rodaje y sus rayas van ahora por delante de la plataforma: desde el aire ya no salen a manchas (src/aeropuertoReal.js).
+- Aeronaves: el avion, el caza y el helicoptero esperan siempre aparcados en la plataforma (antes solo salian con las teclas H, Y y 0).
+  Sitio de salida nuevo «Aeropuerto» en el menu: se empieza en la plataforma, entre los tres. Lejos (mas de 1400 m) no se dibujan.
+  TOCA src/main.js: parkVehicle admite un sitio fijo, begin no lleva a la calzada los sitios «libre» y el bucle esconde las aeronaves lejanas.
+- Centro comercial Deiland (src/deilandPlaza.js, nuevo): fuera el bloque con ventanas de pisos. Modelo propio sobre su planta del mapa,
+  hecho mirando fotos suyas de internet (prensa de Lanzarote y fotos de visitantes; solo se miran, no se copian ni se guardan):
+  lado del aparcamiento, blanco con el bajo en sombra, balcon corrido con columnas redondas, ventanas de arco, cristalera de medio
+  punto con su boveda, el sol dorado con «Deiland» en azul y «Centro Comercial» en letras doradas en la azotea; lado de la plaza de
+  Playa Honda, celosia de lamas blancas con el sol y el nombre en gris, portico de columnas y suelo de adoquin claro; calles Crujia,
+  Chimidas y Princesa Ico, bajo azul marino con escaparates y persianas. Lucernario de cristal en la azotea. Las letras se ven de noche.
+  El suelo de debajo queda en una sola explanada. Modelo aproximado; no lleva los nombres de las tiendas (van con los rotulos).
+- Rotulos (src/barrios/compartido/rotulosV232.js): de los 415 nombres leidos en las fotos de la 226 (81), 228 (111), 229 (105) y 230 (118),
+  220 van al juego: Arrecife 88, Playa Honda 17, Costa Teguise/Tahiche/Las Caletas 51 y Puerto del Carmen 64. Jose los confirmo el 14-12-2026.
+  Fuera 195: textos genericos (solo el tipo de negocio), los que ya estaban puestos, repetidos, los que caian sin casa detras o con
+  una casa delante y, quitados a mano, 8 que eran anuncios de marcas en un escaparate o de un partido politico y no el nombre del local.
+  La lista de los que quedan fuera, con su motivo: _trabajo_fachadas/v232/rotulos_fuera.json. Sale de _trabajo_fachadas/v232/v232_rotulos.py.
+- Probado con la version compilada, en tamano de movil y de ordenador (sin ventana, con la grafica del PC): carga, arranca y la consola
+  no da errores, de dia y de noche. Mirado: salida «Aeropuerto», subirse al avion, al caza y al helicoptero y volver al coche, torre,
+  aviones en sus pasarelas, numeros de la pista, el Deiland por sus cuatro lados y los rotulos The Purple Turtle, Supermercado Tahiche y Mitsubishi Motors.
+- Sin probar: despegar desde donde estan aparcados (el vuelo no se ha tocado) y la fluidez en un movil de verdad. De noche el aeropuerto
+  queda oscuro (los focos no alumbran el suelo).
+- Cambiado: src/main.js, src/startPlaces.js, src/aeropuertoReal.js, src/barrios/puerto-del-carmen/index.js, src/barrios/playa-honda/index.js
+  y src/barrios/compartido/fachadasCasa.js. index.html sin tocar. Copia de antes en _copia_antes_v232.

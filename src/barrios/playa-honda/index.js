@@ -19,6 +19,7 @@ import { tuneCapturasHonda } from './capturas.js';
 import { tuneLadosHonda, buildMurosHonda } from './lados.js';
 import { blanquear } from '../compartido/blanquear.js';
 import { buildPlayaHondaFoto } from '../../playaHondaFoto.js';
+import { tuneDeiland, buildDeiland } from '../../deilandPlaza.js';
 
 export const BARRIO = {
   id: 'playa-honda',
@@ -33,6 +34,8 @@ let bordeEntrada = null;
 export function prepararMapa(map) {
   // los bultos y las cuestas bruscas del pueblo, suavizados (antes que nada)
   map.desnivelesPlayaHonda = desnivelesPlayaHonda();
+  // (Version 232) el centro comercial Deiland lleva modelo propio (deilandPlaza.js): fuera el bloque genérico
+  tuneDeiland(map);
   // la nave de Conforama trae modelo propio: se quita la genérica
   tuneConforama(map);
   // B3RICEJ: la casa terrera de la esquina, en planta baja y sin rótulo genérico
@@ -72,6 +75,8 @@ export function construir({ scene, colliders, map }) {
   buildPlayaHondaFoto(scene);
   // (Version 187) los muros de los jardines, al borde de la acera
   buildMurosHonda(scene, colliders, map);
+  // (Version 232) el centro comercial Deiland: galería con marquesina, entradas con arco de cristal y su nombre
+  buildDeiland(scene, colliders, map);
 
   return {};
 }

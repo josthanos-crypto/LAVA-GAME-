@@ -67,8 +67,9 @@ export function buildAeropuertoReal(scene, map) {
   // las plataformas (hormigón claro), debajo de todo
   const plat = malla(a.plataformas.map(p => sinColor(flatPoly(p, 0.05, 0x9a9892))), 0x9a9892, 'aeropuertoPlataformas');
   // las calles de rodaje y la pista (asfalto)
-  const rod = malla(a.rodaduras.map(r => tira(r.p, r.w, 0.07)), 0x55554f, 'aeropuertoRodaduras');
-  const pista = malla(a.pistas.map(r => tira(r.p, r.w, 0.09)), 0x3e3e3c, 'aeropuertoPista');
+  const delante = (n) => ({ polygonOffset: true, polygonOffsetFactor: -n, polygonOffsetUnits: -n });
+  const rod = malla(a.rodaduras.map(r => tira(r.p, r.w, 0.07)), 0x55554f, 'aeropuertoRodaduras', delante(1));
+  const pista = malla(a.pistas.map(r => tira(r.p, r.w, 0.09)), 0x3e3e3c, 'aeropuertoPista', delante(2));
   // la pintura: blanca en la pista (bordes y eje a trazos de 30 m), amarilla en el eje de las calles de rodaje
   const blanca = [], amarilla = [];
   for (const r of a.pistas) {
@@ -83,8 +84,8 @@ export function buildAeropuertoReal(scene, map) {
     for (const t of trozos(r.p, 30, 50)) blanca.push(tira(t, 0.9, 0.11));
   }
   for (const r of a.rodaduras) amarilla.push(tira(r.p, 0.3, 0.1));
-  const rayas = malla(blanca, 0xe9e7df, 'aeropuertoRayas');
-  const eje = malla(amarilla, 0xd9b530, 'aeropuertoEjes');
+  const rayas = malla(blanca, 0xe9e7df, 'aeropuertoRayas', delante(3));
+  const eje = malla(amarilla, 0xd9b530, 'aeropuertoEjes', delante(3));
   for (const m of [plat, rod, pista, rayas, eje]) if (m) group.add(m);
   scene.add(group);
   return { group };

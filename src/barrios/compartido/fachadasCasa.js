@@ -19,6 +19,7 @@ import ROTULOS_V214 from './rotulosV214.js';
 import ROTULOS_V220 from './rotulosV220.js';
 import ROTULOS_V224 from './rotulosV224.js';
 import ROTULOS_V231 from './rotulosV231.js';
+import ROTULOS_V232 from './rotulosV232.js';
 
 /**
  * (Version 180) Las fachadas que seguían genéricas en Altavista, Argana Alta y Titerroy (y los tramos vecinos de
@@ -2924,6 +2925,8 @@ const ROTULOS = [
   ...ROTULOS_V224,
   // (Version 231) los leidos en las fotos de la 225, confirmados por Jose el 14/12/2026 (rotulosV231.js)
   ...ROTULOS_V231,
+  // (Version 232) los leidos en las fotos de la 226 y de la 228 a la 230, con el visto bueno de Jose del 14/12/2026 (rotulosV232.js)
+  ...ROTULOS_V232,
 ];
 
 const llano = s => String(s == null ? '' : s).normalize('NFD').replace(/[^a-zA-Z0-9]/g, '').toLowerCase();
