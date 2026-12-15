@@ -3813,3 +3813,57 @@ Version 236 (15-12-2026) - El juego pinta cinco veces menos en movil, con la mis
 - Tocado src/main.js (un import y una llamada, despues de montajesHechos). index.html sin tocar.
 - Cambiado: src/aligerar.js (nuevo), src/aligerarRamas.js (nuevo), src/main.js y src/aeropuertoExtras.js. Copia de antes en
   _copia_antes_v236.
+
+Version 237 (15-12-2026) - La Calle Real, un tercio mas ligera en movil
+- Pedido: «aligera todo». Se midio primero la 236 pieza a pieza en la Calle Real (tamano movil): 3.500 ordenes de pintar y
+  8,75 millones de triangulos por fotograma. Mas de un tercio eran copias diminutas (depositos, casetas y antenas de las
+  azoteas, arboles) de barrios enteros, que iban en losetas de 600 m y se pintaban aunque midieran menos de 4 puntos; y unas
+  2.200 piezas sueltas de tiendas a mas de 400 m.
+- Lo que se ha hecho (src/aligerar.js y src/aligerarRamas.js):
+  1. Repetidos en losetas a su medida: ahora todos los grupos de copias quietas (519, antes 11) se reparten en losetas, mas
+     pequenas cuanto mas pequena es la copia (de 64 a 512 m; 10.593 losetas en movil, 5.001 en ordenador, donde las cosas se
+     ven desde mas lejos). Cada loseta deja de pintarse cuando sus copias ya no se distinguen. Las losetas van en zonas por
+     tamano, y la zona entera se aparta si esta demasiado lejos o fuera de la vista.
+  2. En pantalla tactil, lo que mide menos de 4 puntos no se pinta (antes 1). En ordenador sigue en 1 punto.
+  3. Un brillo flojo (el de un escaparate) ya no cuenta como luz: de lejos se quita como cualquier pieza. Farolas, letreros
+     luminosos, semaforos y balizas siguen viendose desde lejos.
+- Medido en tamano movil emulado, 236 -> 237 (triangulos por fotograma / tiempo de pintar con el procesador frenado 4 veces):
+    Arrecife centro    2,19 M -> 1,55 M     26,8 ms ->  28,6 ms
+    Calle Real         8,76 M -> 5,64 M    123,7 ms ->  81,7 ms   (ordenes de pintar: 3.490 -> 1.993)
+    Argana             4,28 M -> 2,75 M     43,2 ms ->  41,6 ms
+    Playa Honda        2,39 M -> 1,63 M     25,9 ms ->  25,3 ms
+    Aeropuerto         2,56 M -> 1,80 M     33,5 ms ->  32,8 ms
+    Puerto del Carmen  2,78 M -> 1,64 M     31,5 ms ->  30,6 ms
+    Costa Teguise      0,86 M -> 0,76 M     26,6 ms ->  27,1 ms
+    Tahiche            1,66 M -> 1,37 M     37,9 ms ->  37,2 ms
+  Es decir: la Calle Real mejora un tercio; en el resto el tiempo de procesador queda igual y la grafica recibe entre un 12 y
+  un 40 % menos de triangulos (eso en un movil de verdad ayuda, pero aqui no se puede medir cuanto). Menos tirones medianos al
+  llegar a un sitio y girar (fotogramas de mas de 0,1 s: Argana 25 -> 15, Tahiche 20 -> 12, Costa Teguise 12 -> 4). La carga
+  tarda lo mismo (unos 20 s). En ordenador, calidad alta: igual de rapido que la 236, con un 3-13 % menos de triangulos.
+- Probado y descartado: juntar en una sola las piezas sueltas que comparten material. Quitaba 340 ordenes de pintar en la Calle
+  Real y el tiempo no bajaba ni un 3 % (las que se quitan eran las baratas), con riesgo anadido. No se ha dejado en el juego.
+- Comprobado: 2.880 vistas en movil y 2.880 en ordenador (10 sitios, 144 posturas, dia y noche) comparando punto a punto la
+  imagen con y sin apartar piezas: identica en todas. Fotos de dia y de noche en movil con el minimo en 1, 4 y 6 puntos
+  (Calle Real, Argana, centro, Playa Honda), miradas una a una: no se aprecia diferencia entre 1 y 4; las luces lejanas de
+  noche siguen. Prueba de juego en movil (conducir, girar, frenar, bajarse, andar, noche) y entrar y salir de tres locales:
+  sin errores. Los sitios lejanos (Puerto del Carmen, aeropuerto, Costa Teguise, Tahiche) van en la comparacion de imagen.
+- Revision del codigo antes de guardar (otra pasada, independiente): sin fallos graves. Arreglados los cuatro puntos menores:
+  1. Al anochecer, una zona de repetidos apartada por pequena podia tardar medio segundo en volver cuando sus luces se
+     encendian: ahora se mira en cada fotograma.
+  2. Un grupo de copias que el juego recoloca o repinta en marcha (hay 3) vuelve a pintarse entero al momento, no medio segundo
+     despues, y la rama que lo lleva se mide otra vez con el dentro.
+  3. El tamano de las losetas se saca del lado corto de la pantalla (un movil que abre el juego de pie y luego se tumba) y, si
+     al trocear aun no hay medida, se supone la de un movil.
+  4. Prueba nueva: que la bola de cada loseta cubre de verdad todo lo suyo ya subido al relieve, en tres alturas del jugador
+     (centro, Tahiche, Puerto del Carmen): 115.666 copias y 6 millones de puntos en movil, 114.155 copias y 7,7 millones de
+     puntos en ordenador, ninguno fuera.
+  Con los arreglos se repitio todo: 2.880 + 2.880 vistas identicas, medida en movil (Calle Real 80,6 ms, Argana 42,8,
+  Tahiche 38,1: igual que antes de los arreglos), ordenador igual de rapido, prueba de juego y locales sin errores.
+- Sin probar, porque desde aqui no se puede: un movil de verdad, su memoria y otros navegadores (Safari, Firefox). Tampoco
+  despegar en avion.
+- Lo que queda (no hecho): en la Calle Real siguen unas 1.200 piezas de tienda, cada una con su dibujo propio, y 4 millones de
+  triangulos de edificios. Bajarlo mas pide una version simplificada de las tiendas y casas para verlas de lejos: cambio grande.
+- Para comparar: ?punto=1 al final de la direccion deja el minimo en 1 punto (2 a 8 para probar otros); ?ligero=0 lo deja como
+  la 235.
+- src/main.js e index.html sin tocar.
+- Cambiado: src/aligerar.js y src/aligerarRamas.js. Copia de antes en _copia_antes_v237.

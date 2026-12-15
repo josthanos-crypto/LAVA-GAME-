@@ -76,6 +76,11 @@ function marcar(o) {
   for (let p = o; p !== null; p = p.parent) { const r = p.__rama; if (r !== undefined) r.movida = foto; }
 }
 
+/** (Version 237) para `aligerar.js`: una pieza ha cambiado sin moverse (vuelve a pintarse ella en vez de sus losetas) y la rama que la lleva tiene que medirse otra vez */
+export function darPorMovida(o) {
+  marcar(o);
+}
+
 let matricesParcheadas = false;
 /**
  * `updateMatrixWorld` y `updateWorldMatrix` de three.js, iguales pero sin rehacer la matriz de lo que no se ha
@@ -231,6 +236,7 @@ function partir(nodo, nivel) {
  * Prepara las ramas de la escena (hace falta `parchearMatrices`). Devuelve lo que `aligerar.js` llama al pintar:
  * `antes(cámara, conSombras)` esconde las ramas quietas que no se ven, `despues()` las deja como estaban, y
  * `mostrar()` / `ocultar(lista)` las enseñan un momento si otra cámara pinta el mundo a mitad de fotograma.
+ * `tocaSombra(bola)` (Version 237) dice si una bola toca la zona de sombras de alguna luz, para las zonas de repetidos.
  */
 export function crearRamas(scene) {
   const cuenta = { ramas: 0, fuera: 0, objetosFuera: 0 };
@@ -319,5 +325,10 @@ export function crearRamas(scene) {
     return escondidas.slice();
   };
   const ocultar = (lista) => { for (const o of lista) o.visible = false; };
-  return { antes, despues, mostrar, ocultar, cuenta };
+  /** ¿toca esta bola la zona donde alguna luz calcula sombras en este fotograma? (vale después de `antes`) */
+  const tocaSombra = (bola) => {
+    for (let k = 0; k < nZonas; k++) if (zonasSombra[k].intersectsSphere(bola)) return true;
+    return false;
+  };
+  return { antes, despues, mostrar, ocultar, tocaSombra, cuenta };
 }
