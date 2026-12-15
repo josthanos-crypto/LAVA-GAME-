@@ -31,12 +31,15 @@ export async function huella() {
     await cargarGuion('/extras/arrecife-norte-datos.js');
     await cargarGuion('/extras/arrecife-mapa.js');
   }
-  const [{ loadMap }, { loadTerrain }, { claimSigns }, { LOCAL_DEFS }, { buildWalkIndex }, { prepararBarrios }] = await Promise.all([
+  const [{ loadMap }, { loadTerrain, terrainUniforms }, { claimSigns }, { LOCAL_DEFS }, { buildWalkIndex }, { prepararBarrios }] = await Promise.all([
     import('/src/world.js'), import('/src/terrain.js'), import('/src/locales.js'), import('/src/localesData.js'),
     import('/src/aceras.js'), import('/src/barrios/index.js'),
   ]);
   const map = await loadMap(() => {});
   await loadTerrain(map);
+  // el mismo relieve exagerado que pone main.js: con el relieve real las cuestas se suavizan en muchas menos vueltas
+  // y la prueba no medía ni comprobaba lo que pasa en el juego (Version 235)
+  terrainUniforms.terrainExag.value = Number(new URLSearchParams(location.search).get('relieve')) || 2.35;
   claimSigns(map, LOCAL_DEFS);
   buildWalkIndex(map.roads);
   const t0 = performance.now();

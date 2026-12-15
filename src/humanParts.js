@@ -59,11 +59,56 @@ export const shade = (a, k) => keep([a[0] * k, a[1] * k, a[2] * k], a);
 export const fin = (c, rough, cloth = false) => Object.assign([c[0], c[1], c[2]], cloth ? { rough, cloth } : { rough });
 export const smooth01 = (t) => { t = Math.max(0, Math.min(1, t)); return t * t * (3 - 2 * t); };
 
+/**
+ * Lo mismo que mergeVertices de three (junta los vértices que caen en el mismo sitio), con el mismo resultado punto
+ * por punto, pero haciendo la cuenta de cada vértice una sola vez y no una por cada triángulo que lo usa (unas seis).
+ * (Version 235) Con la gente de la calle se llama cientos de veces al cargar: era más de un segundo de la barra.
+ */
+export function soldar(geometry, tolerance = 1e-4) {
+  const indices = geometry.getIndex(), nombres = Object.keys(geometry.attributes);
+  const attrs = nombres.map(nombre => geometry.attributes[nombre]);
+  // lo raro (sin índice, con formas alternativas o datos empaquetados) se deja a three
+  if (!indices || !attrs.length || Object.keys(geometry.morphAttributes).length
+    || attrs.some(a => !a.isBufferAttribute || a.normalized || a.itemSize > 4 || a.count !== attrs[0].count)) return mergeVertices(geometry, tolerance);
+  tolerance = Math.max(tolerance, Number.EPSILON);
+  const mult = Math.pow(10, Math.log10(1 / tolerance)), suma = tolerance * 0.5 * mult;
+  const nuevos = attrs.map(a => new a.array.constructor(a.count * a.itemSize));
+  const nuevoDe = new Int32Array(attrs[0].count).fill(-1), porHuella = new Map();
+  const viejos = indices.array, n = indices.count, indiceNuevo = new Array(n);
+  let siguiente = 0;
+  for (let i = 0; i < n; i++) {
+    const v = viejos[i];
+    let k = nuevoDe[v];
+    if (k < 0) {
+      let huella = '';
+      for (let q = 0; q < attrs.length; q++) {
+        const datos = attrs[q].array, t = attrs[q].itemSize, o = v * t;
+        for (let c = 0; c < t; c++) huella += `${~~(datos[o + c] * mult + suma)},`;
+      }
+      k = porHuella.get(huella);
+      if (k === undefined) {
+        k = siguiente++;
+        porHuella.set(huella, k);
+        for (let q = 0; q < attrs.length; q++) {
+          const datos = attrs[q].array, t = attrs[q].itemSize;
+          for (let c = 0; c < t; c++) nuevos[q][k * t + c] = datos[v * t + c];
+        }
+      }
+      nuevoDe[v] = k;
+    }
+    indiceNuevo[i] = k;
+  }
+  const out = geometry.clone();
+  attrs.forEach((a, q) => out.setAttribute(nombres[q], new a.constructor(nuevos[q].slice(0, siguiente * a.itemSize), a.itemSize, a.normalized)));
+  out.setIndex(indiceNuevo);
+  return out;
+}
+
 /** suaviza una geometría de esfera/cápsula (sin costura de luz) */
 export function welded(g) {
   if (g.getAttribute('uv')) g.deleteAttribute('uv');
   g.deleteAttribute('normal');
-  const m = mergeVertices(g, 1e-5);
+  const m = soldar(g, 1e-5);
   m.computeVertexNormals();
   return m;
 }
@@ -148,7 +193,9 @@ const SPHERES = new Map();
 /** elipsoide de radio r escalado (sx, sy, sz), girado (rx, ry, rz) y llevado a (x, y, z) */
 export function ell(r, sx, sy, sz, x, y, z, ws = 12, hs = 8, rx = 0, ry = 0, rz = 0) {
   const key = ws * 1000 + hs;
-  if (!SPHERES.has(key)) SPHERES.set(key, welded(new THREE.SphereGeometry(1, ws, hs)));
+  // guardada como geometría corriente: al copiar una SphereGeometry, three fabrica antes otra esfera entera para
+  // tirarla (Version 235: medio segundo de la barra entre todas las cabezas y manos)
+  if (!SPHERES.has(key)) SPHERES.set(key, new THREE.BufferGeometry().copy(welded(new THREE.SphereGeometry(1, ws, hs))));
   const g = SPHERES.get(key).clone();
   g.scale(r * sx, r * sy, r * sz);
   if (rx || ry || rz) g.applyMatrix4(new THREE.Matrix4().makeRotationFromEuler(new THREE.Euler(rx, ry, rz)));

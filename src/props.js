@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { sound } from './sound.js';
+import { casilla } from './casillas.js';
 
 /**
  * Mobiliario urbano que se puede atropellar: sillas, mesas y sombrillas de las
@@ -438,13 +439,13 @@ export function propLayout(map) {
         const x = ax + (bx - ax) * (t / steps), z = az + (bz - az) * (t / steps);
         for (let dx = -half; dx <= half + 0.1; dx += 1.5) {
           for (let dz = -half; dz <= half + 0.1; dz += 1.5) {
-            carGrid.add(Math.round((x + dx) / CGRID) + ',' + Math.round((z + dz) / CGRID));
+            carGrid.add(casilla(Math.round((x + dx) / CGRID), Math.round((z + dz) / CGRID)));
           }
         }
       }
     }
   }
-  const onRoad = (x, z) => carGrid.has(Math.round(x / CGRID) + ',' + Math.round(z / CGRID));
+  const onRoad = (x, z) => carGrid.has(casilla(Math.round(x / CGRID), Math.round(z / CGRID)));
   const CHAIR = [0xb8bcc0, 0x2b2f33, 0xd8d2c4, 0x5a4636, 0x8a9096, 0xb03a2e];
   const SHADE = [0xe8e2d0, 0x2a4d6e, 0xd8cdb4, 0x8c2f2a, 0x3c6e47];
   (map.signs || []).filter(s => s.k === 'food').forEach((s, si) => {

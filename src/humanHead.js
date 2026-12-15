@@ -1,6 +1,5 @@
 import * as THREE from 'three';
-import { mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
-import { B, col, mix, shade, fin, smooth01, welded, skinPart, ell, box, tube, prober } from './humanParts.js';
+import { B, col, mix, shade, fin, smooth01, welded, soldar, skinPart, ell, box, tube, prober } from './humanParts.js';
 import { rasgosDe } from './rasgos.js';
 
 /**
@@ -184,7 +183,7 @@ function makeHair(style, female, detail, under, R) {
   g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
   g.setAttribute('aux', new THREE.Float32BufferAttribute(aux, 3));
   g.setIndex(idx);
-  g = mergeVertices(g, 1e-5);
+  g = soldar(g, 1e-5);
   g.computeVertexNormals();
   return g;
 }

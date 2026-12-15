@@ -18,6 +18,7 @@ import { prepararBarrios, construirBarriosAlPrincipio, construirBarrios, constru
 import { modelName, prewarmCars, makeCar } from './carModels.js';
 import { calentarVista, compilarProgramas } from './calentarVista.js';
 import { montajesHechos } from './montajes.js';
+import { casilla } from './casillas.js';
 import { swingDoor, closeDoorNow, updateDoors, addCockpit, addDoor, showCarCard, blinkTick, blinkPhase } from './carKit.js';
 import { buildWalkIndex, walkRise } from './aceras.js';
 import { Contramano } from './contramano.js';
@@ -284,7 +285,7 @@ async function init() {
         const x = ax + (bx - ax) * (t / steps), z = az + (bz - az) * (t / steps);
         for (let dx = -half; dx <= half + 0.1; dx += 3) {
           for (let dz = -half; dz <= half + 0.1; dz += 3) {
-            dryGrid.add(Math.round((x + dx) / 6) + ',' + Math.round((z + dz) / 6));
+            dryGrid.add(casilla(Math.round((x + dx) / 6), Math.round((z + dz) / 6)));
           }
         }
       }
@@ -293,7 +294,7 @@ async function init() {
   /** agua de verdad en (x, z): mar o Charco, y sin calle, puente ni pantalán encima */
   function overWater(x, z) {
     if (!waterAt(x, z)) return false;
-    if (dryGrid.has(Math.round(x / 6) + ',' + Math.round(z / 6))) return false;
+    if (dryGrid.has(casilla(Math.round(x / 6), Math.round(z / 6)))) return false;
     // el pantalán de la Escuela de Pesca (escuelaMar.js)
     const du = (x - 766.4) * 0.55 + (z + 26.2) * 0.835, dv = -(x - 766.4) * 0.835 + (z + 26.2) * 0.55;
     if (du > -8 && du < 37 && Math.abs(dv) < 4.5) return false;
@@ -312,13 +313,13 @@ async function init() {
         const x = ax + (bx - ax) * (t / steps), z = az + (bz - az) * (t / steps);
         for (let dx = -half; dx <= half + 0.1; dx += 1.5) {
           for (let dz = -half; dz <= half + 0.1; dz += 1.5) {
-            carGrid.add(Math.round((x + dx) / 3) + ',' + Math.round((z + dz) / 3));
+            carGrid.add(casilla(Math.round((x + dx) / 3), Math.round((z + dz) / 3)));
           }
         }
       }
     }
   }
-  peds.onRoad = (x, z) => carGrid.has(Math.round(x / 3) + ',' + Math.round(z / 3));
+  peds.onRoad = (x, z) => carGrid.has(casilla(Math.round(x / 3), Math.round(z / 3)));
   const headlamps = makeHeadlamps();
   peds.colliders = colliders;
   // peatones y tráfico se ven: la gente espera a que paren los coches y los coches ceden en los pasos

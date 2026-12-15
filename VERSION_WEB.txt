@@ -3737,3 +3737,34 @@ Version 234 (14-12-2026) - El juego abre mucho mas rapido
   src/fachadasDibujadas/index.js, src/barrios/altavista/kitCalles.js, src/rotondasCalzada.js, src/world.js, src/naturaleza.js,
   src/desniveles/comun.js y, para comprobar, pruebas/huella.html y pruebas/huellaMapa.js (nuevos). Copia de antes en
   _copia_antes_arranque_rapido.
+
+Version 235 (15-12-2026) - La barra de carga, otros 7 segundos menos
+- Segunda ronda de «tarda un monton en abrirse». Medido en el PC de casa (grafica RTX 4060), con la version compilada y calidad
+  alta: la barra de carga pasa de 28-29 s a unos 21 s. «Preparando la ciudad...» sigue en unos 11-12 s (ver abajo). El mundo sale
+  igual que antes: no se ha quitado ni cambiado nada de lo que se ve.
+- Lo que se ha hecho, por orden de lo que ahorra:
+  1. Suavizado de las cuestas (src/desniveles/comun.js): las mismas cuentas y en el mismo orden, pero escritas sin vueltas de mas
+     (cada celda mira a sus cuatro vecinas en linea, y las celdas que hay que repasar en la vuelta siguiente se apuntan en dos
+     pasadas). De 4,1 s a 2,0 s.
+  2. La gente (src/humanParts.js, src/humanHead.js): al coser los puntos repetidos de cada pieza del cuerpo y del pelo, three.js
+     hacia la misma cuenta unas seis veces por punto. `soldar` da exactamente el mismo resultado haciendola una vez. Y cada bola
+     del cuerpo ya no fabrica una bola de sobra para tirarla. Crear a la gente pasa de 2,6 s a 1,4 s.
+  3. Rejillas de «aqui hay calle» y «aqui hay tierra» (src/main.js, src/props.js, src/casillas.js nuevo): se apuntaban millones
+     de casillas con un texto ('12,34') y ahora con un numero. De 1,6 s a 0,6 s entre las tres.
+- Comprobado que sale lo mismo: la huella del mapa preparado (pruebas/huella.html) identica a la 234; el terreno identico celda a
+  celda dentro del juego; la escena entera pieza a pieza (solo cambia lo que ya salia al azar: gente, coches, hojas de los
+  parques); `soldar` comparado con la funcion de three.js en 57 casos (bolas, capsulas, mallas de pelo, cajas, piezas grandes):
+  mismos puntos, mismos triangulos, mismo orden. Mirada una persona de cerca: cabeza, cara, pelo y cuerpo bien.
+- La prueba del mapa (pruebas/huellaMapa.js) ahora pone el relieve como el juego (2,35): antes probaba con relieve 1 y no
+  repetia el terreno de verdad.
+- Probado con la version compilada y con la de trabajo, en calidad alta: carga, arranca y sin errores. En tamano movil (emulado)
+  carga y arranca sin errores. Sin probar: un movil de verdad, otros ordenadores y de noche (no se ha tocado nada de luces).
+- Mirado y dejado como estaba: «Preparando la ciudad...». Casi todo ese rato es subir a la tarjeta grafica 1,2 GB de formas y
+  unas 5.000 texturas; se probo a quitar una comprobacion de three.js y a no preparar dos veces 12 programas de sombras, y
+  ninguna de las dos cosas ahorraba nada que se pudiera medir, asi que no se han dejado puestas.
+- Lo que queda por mejorar (no hecho): la barra (21 s: preparar los barrios 5 s, construirlos 4,5 s, el mundo 4 s) y la memoria
+  (mas de 2 GB; dos mallas de suelo de 4 millones de puntos cada una pesan 250 MB). Bajar eso de verdad pide cambiar como se
+  hacen esas piezas, no solo repasar cuentas.
+- Tocado src/main.js (4 lineas y un import: las dos rejillas). index.html sin tocar.
+- Cambiado: src/desniveles/comun.js, src/humanParts.js, src/humanHead.js, src/main.js, src/props.js, src/casillas.js (nuevo) y
+  pruebas/huellaMapa.js. Copia de antes en _copia_antes_v235.

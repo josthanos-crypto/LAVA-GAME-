@@ -81,6 +81,109 @@ export function rellenar({ zonas, vueltas = 300 }) {
 }
 
 /**
+ * Una vuelta de suavizarCuestas: cada celda viva con su vecina de la derecha, la de abajo y las dos diagonales de
+ * abajo, por ese orden; si entre las dos hay más desnivel del que cabe (`lim1` en recto, `lim2` en diagonal), se
+ * reparte lo que sobra entre las que se pueden mover (`libre`). Apunta en `movidas` las celdas que cambia y devuelve
+ * lo más que ha sobrado en la vuelta.
+ * (Version 235) Era lo que más pesaba de la barra de carga (4 s: con el relieve exagerado del juego casi todas las
+ * zonas agotan sus vueltas), así que va escrita a mano, vecina por vecina y sin funciones por medio. Hace las mismas
+ * cuentas y en el mismo orden que el bucle de antes (copia en _copia_antes_v235): el terreno sale idéntico.
+ */
+function vueltaDeCuestas(D, libre, viva, movidas, desde, hasta, w, h, lim1, lim2) {
+  let peor = 0;
+  for (let j = 0; j < h; j++) {
+    const abajo = j < h - 1;
+    for (let i = desde[j], fin = hasta[j]; i <= fin; i++) {
+      const a = j * w + i;
+      if (!viva[a]) continue;
+      const la = libre[a];
+      let da = D[a];
+      if (i < w - 1) {
+        const b = a + 1, lb = libre[b];
+        if (la || lb) {
+          const dif = D[b] - da, sobra = (dif < 0 ? -dif : dif) - lim1;
+          if (sobra > 0) {
+            if (sobra > peor) peor = sobra;
+            const s = (dif < 0 ? -0.5 : 0.5) * sobra;
+            if (la && lb) { D[a] += s * 0.5; D[b] -= s * 0.5; movidas[a] = 1; movidas[b] = 1; }
+            else if (la) { D[a] += s; movidas[a] = 1; }
+            else { D[b] -= s; movidas[b] = 1; }
+            da = D[a];
+          }
+        }
+      }
+      if (!abajo) continue;
+      {
+        const b = a + w, lb = libre[b];
+        if (la || lb) {
+          const dif = D[b] - da, sobra = (dif < 0 ? -dif : dif) - lim1;
+          if (sobra > 0) {
+            if (sobra > peor) peor = sobra;
+            const s = (dif < 0 ? -0.5 : 0.5) * sobra;
+            if (la && lb) { D[a] += s * 0.5; D[b] -= s * 0.5; movidas[a] = 1; movidas[b] = 1; }
+            else if (la) { D[a] += s; movidas[a] = 1; }
+            else { D[b] -= s; movidas[b] = 1; }
+            da = D[a];
+          }
+        }
+      }
+      if (i < w - 1) {
+        const b = a + w + 1, lb = libre[b];
+        if (la || lb) {
+          const dif = D[b] - da, sobra = (dif < 0 ? -dif : dif) - lim2;
+          if (sobra > 0) {
+            if (sobra > peor) peor = sobra;
+            const s = (dif < 0 ? -0.5 : 0.5) * sobra;
+            if (la && lb) { D[a] += s * 0.5; D[b] -= s * 0.5; movidas[a] = 1; movidas[b] = 1; }
+            else if (la) { D[a] += s; movidas[a] = 1; }
+            else { D[b] -= s; movidas[b] = 1; }
+            da = D[a];
+          }
+        }
+      }
+      if (i > 0) {
+        const b = a + w - 1, lb = libre[b];
+        if (la || lb) {
+          const dif = D[b] - da, sobra = (dif < 0 ? -dif : dif) - lim2;
+          if (sobra > 0) {
+            if (sobra > peor) peor = sobra;
+            const s = (dif < 0 ? -0.5 : 0.5) * sobra;
+            if (la && lb) { D[a] += s * 0.5; D[b] -= s * 0.5; movidas[a] = 1; movidas[b] = 1; }
+            else if (la) { D[a] += s; movidas[a] = 1; }
+            else { D[b] -= s; movidas[b] = 1; }
+            da = D[a];
+          }
+        }
+      }
+    }
+  }
+  return peor;
+}
+
+/**
+ * Deja en `sig` las celdas «vivas» de la vuelta siguiente (las que se han movido en esta y las ocho de alrededor de
+ * cada una) y, de cada fila, entre qué columnas caen (`desdeSig` = w y `hastaSig` = -1 si no hay ninguna). Limpia
+ * `movidas`. Las movidas son celdas libres, que nunca están en el borde de la ventana: por eso las dos pasadas (a los
+ * lados y luego arriba y abajo) no se salen ni mezclan una fila con la siguiente.
+ */
+function avivar(movidas, aux, sig, desdeSig, hastaSig, w, h) {
+  const N = w * h;
+  aux[0] = 0; aux[N - 1] = 0;
+  for (let k = 1; k < N - 1; k++) aux[k] = movidas[k - 1] | movidas[k] | movidas[k + 1];
+  for (let j = 0; j < h; j++) {
+    const fila = j * w, arriba = j > 0 ? -w : 0, debajo = j < h - 1 ? w : 0;
+    let d = w, u = -1;
+    for (let i = 0; i < w; i++) {
+      const k = fila + i, v = aux[k + arriba] | aux[k] | aux[k + debajo];
+      sig[k] = v;
+      if (v) { if (d === w) d = i; u = i; }
+    }
+    desdeSig[j] = d; hastaSig[j] = u;
+  }
+  movidas.fill(0);
+}
+
+/**
  * Quita las cuestas bruscas de una caja: donde el suelo sube más de `maxPendiente` entre dos puntos
  * vecinos de la malla, baja el alto y sube el bajo hasta dejarlo en esa pendiente (la tierra que se
  * quita de arriba va abajo, así las hondonadas estrechas se rellenan). No toca:
@@ -116,45 +219,16 @@ export function suavizarCuestas({ caja, margen = 40, maxPendiente = 0.12, fijoBa
   // «vivas»: las que se han movido en la vuelta anterior y las de su alrededor (lo demás ya cumple)
   const lim1 = maxPendiente * cell, lim2 = lim1 * Math.SQRT2;
   let viva = new Uint8Array(w * h).fill(1), sig = new Uint8Array(w * h);
-  // (Version 234) de cada fila se apunta entre qué columnas quedan celdas vivas, para no repasar la ventana entera en
-  // cada vuelta (son cientos de vueltas y casi toda la ventana ya cumple): se recorren las mismas celdas y en el
-  // mismo orden que antes, así que el terreno sale igual. Eran unos 4 segundos de la carga
-  let desde = new Int32Array(h), hasta = new Int32Array(h).fill(w - 1);
-  let desdeSig = new Int32Array(h).fill(w), hastaSig = new Int32Array(h).fill(-1);
-  const avisar = (i, j) => {
-    const ia = i > 0 ? i - 1 : i, ib = i < w - 1 ? i + 1 : i;
-    for (let jj = j > 0 ? j - 1 : j, jb = j < h - 1 ? j + 1 : j; jj <= jb; jj++) {
-      const fila = jj * w;
-      for (let ii = ia; ii <= ib; ii++) sig[fila + ii] = 1;
-      if (ia < desdeSig[jj]) desdeSig[jj] = ia;
-      if (ib > hastaSig[jj]) hastaSig[jj] = ib;
-    }
-  };
+  // de cada fila, entre qué columnas quedan celdas vivas (para no repasar la ventana entera en cada vuelta)
+  let desde = new Int32Array(h), hasta = new Int32Array(h).fill(w - 1), desdeSig = new Int32Array(h), hastaSig = new Int32Array(h);
+  const movidas = new Uint8Array(w * h), aux = new Uint8Array(w * h);
   let n = 0;
   for (; n < vueltas; n++) {
-    let peor = 0;
-    for (let j = 0; j < h; j++) for (let i = desde[j], fin = hasta[j]; i <= fin; i++) {
-      const a = j * w + i;
-      if (!viva[a]) continue;
-      for (let q = 0; q < 4; q++) {
-        if (q === 0 ? i === w - 1 : j === h - 1 || (q === 2 && i === w - 1) || (q === 3 && i === 0)) continue;
-        const b = q === 0 ? a + 1 : q === 1 ? a + w : q === 2 ? a + w + 1 : a + w - 1;
-        const la = libre[a], lb = libre[b];
-        if (!la && !lb) continue;
-        const dif = D[b] - D[a], sobra = (dif < 0 ? -dif : dif) - (q < 2 ? lim1 : lim2);
-        if (sobra <= 0) continue;
-        if (sobra > peor) peor = sobra;
-        const s = (dif < 0 ? -0.5 : 0.5) * sobra;
-        const bi = q === 0 || q === 2 ? i + 1 : q === 1 ? i : i - 1, bj = q === 0 ? j : j + 1;
-        if (la && lb) { D[a] += s * 0.5; D[b] -= s * 0.5; avisar(i, j); avisar(bi, bj); }
-        else if (la) { D[a] += s; avisar(i, j); }
-        else { D[b] -= s; avisar(bi, bj); }
-      }
-    }
-    if (peor < 0.03) break;
-    const t = viva; viva = sig; sig = t; sig.fill(0);
-    const d = desde; desde = desdeSig; desdeSig = d; desdeSig.fill(w);
-    const u = hasta; hasta = hastaSig; hastaSig = u; hastaSig.fill(-1);
+    if (vueltaDeCuestas(D, libre, viva, movidas, desde, hasta, w, h, lim1, lim2) < 0.03) break;
+    avivar(movidas, aux, sig, desdeSig, hastaSig, w, h);
+    const t = viva; viva = sig; sig = t;
+    const d = desde; desde = desdeSig; desdeSig = d;
+    const u = hasta; hasta = hastaSig; hastaSig = u;
   }
 
   // un repaso suave de lo que se ha movido, para que no queden aristas donde empieza la cuesta nueva
