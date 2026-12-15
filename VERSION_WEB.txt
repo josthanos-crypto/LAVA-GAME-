@@ -3768,3 +3768,48 @@ Version 235 (15-12-2026) - La barra de carga, otros 7 segundos menos
 - Tocado src/main.js (4 lineas y un import: las dos rejillas). index.html sin tocar.
 - Cambiado: src/desniveles/comun.js, src/humanParts.js, src/humanHead.js, src/main.js, src/props.js, src/casillas.js (nuevo) y
   pruebas/huellaMapa.js. Copia de antes en _copia_antes_v235.
+
+Version 236 (15-12-2026) - El juego pinta cinco veces menos en movil, con la misma imagen
+- Pedido: «aligera el juego para que vaya fluido en movil», sin perder el aspecto, y repasar las luces verdes de la cabecera de
+  pista, que en movil se veian palidas. Primero se midio la 235 en tamano movil (emulado): en cualquier sitio de la isla se
+  mandaban a la grafica unos 10 millones de triangulos por fotograma, mirases adonde mirases, porque el suelo, las aceras, las
+  casas y demas piezas grandes son mallas unicas que cubren la isla entera y no se pueden descartar por partes.
+- Lo que se ha hecho (src/aligerar.js y src/aligerarRamas.js, nuevos; se llaman una vez al acabar de montar el mundo):
+  1. Losetas: las 61 piezas grandes y 11 grupos de copias (arboles, farolas...) se parten al arrancar en losetas de 512 m
+     (3.077 trozos, 1,1 s). Son los mismos triangulos, con el mismo material; la grafica solo recibe las losetas que caen en
+     pantalla. Las losetas se agrupan en zonas de 2 km y las zonas mas alla de lo que alcanza la vista ni se miran.
+  2. Regla del punto: una pieza suelta que en pantalla ocuparia menos de un punto no se pinta (las luces se libran).
+  3. Cuentas de posicion: lo que no se ha movido no se vuelve a calcular en cada fotograma (antes se rehacian las 20.000).
+  4. Ramas: los grupos de cosas quietas que quedan fuera de la vista (y fuera de la zona de sombras) se apartan enteros mientras
+     se pinta, en vez de preguntar pieza por pieza.
+  5. Luces de pista (src/aeropuertoExtras.js): verde y ambar mas puros, y en calidad baja (sin halo: el movil) las luces de
+     color tienen un tope de brillo para no irse a blanco. Con halo (calidad media y alta) se ven como en la 233.
+- Medido en tamano movil emulado, misma compilacion con y sin el arreglo (triangulos por fotograma / tiempo de pintar con el
+  procesador frenado 4 veces):
+    Arrecife centro   10,25 M ->  2,19 M     38,0 ms ->  26,8 ms
+    Calle Real        14,68 M ->  8,76 M    187,6 ms -> 123,7 ms
+    Argana            11,83 M ->  4,28 M     53,2 ms ->  43,2 ms
+    Playa Honda       10,35 M ->  2,39 M     33,9 ms ->  25,9 ms
+    Aeropuerto        10,68 M ->  2,56 M     44,9 ms ->  33,5 ms
+    Puerto del Carmen 10,32 M ->  2,79 M     46,2 ms ->  31,5 ms
+    Costa Teguise      9,04 M ->  0,86 M     37,6 ms ->  26,6 ms
+    Tahiche           10,51 M ->  1,66 M     48,2 ms ->  37,9 ms
+  Al llegar a un sitio nuevo y girar la camara hay menos tirones que antes (tirones de mas de un cuarto de segundo: Argana 7 -> 1,
+  Tahiche 8 -> 0, Costa Teguise 4 -> 0). La carga tarda lo mismo (19 s). La memoria queda parecida (1.024 MB frente a 926 MB al
+  rato de jugar, en el ordenador). En el ordenador, en calidad alta, tambien pinta menos (centro 11,7 M -> 3,0 M).
+- Comprobado que se ve lo mismo: 2.880 vistas en movil y 2.880 en ordenador (10 sitios, 144 posturas de camara, dia y noche) con
+  el reloj parado, comparando punto a punto la imagen con las piezas apartadas y sin apartar: identica en todas. 19 fotos con y
+  sin el arreglo, en movil y en ordenador, de dia y de noche, miradas una a una: solo cambia lo que ya salia al azar (gente,
+  coches, lluvia, avisos). Prueba de juego en movil con y sin el arreglo: conducir, chocar con una pared, bajarse, andar, noche
+  y saltar a Puerto del Carmen, aeropuerto y Costa Teguise: se porta igual y sin errores. Entrar y salir de tres locales (El
+  Nuevo Maccheroni, Tanatorio Arroyo, Crossfit Lanzarote): dentro se pinta exactamente lo mismo y la foto coincide. Luces de
+  cabecera fotografiadas de noche y de dia, en movil y en ordenador: verdes.
+- Sin probar, porque desde aqui no se puede: un movil de verdad (la prueba usa la grafica del ordenador: se sabe que el movil
+  recibe cinco veces menos trabajo, no a cuantos fotogramas va), la memoria en un movil y otros navegadores (Safari, Firefox).
+  Tampoco se ha probado a despegar en avion con esta version.
+- Lo que queda por mejorar (no hecho): la Calle Real sigue pesada (3.500 piezas sueltas por fotograma); habria que juntar esas
+  piezas pequenas en pocas, que es un cambio mas grande y con mas riesgo.
+- Para comparar: abrir el juego con ?ligero=0 al final de la direccion lo deja como la 235.
+- Tocado src/main.js (un import y una llamada, despues de montajesHechos). index.html sin tocar.
+- Cambiado: src/aligerar.js (nuevo), src/aligerarRamas.js (nuevo), src/main.js y src/aeropuertoExtras.js. Copia de antes en
+  _copia_antes_v236.

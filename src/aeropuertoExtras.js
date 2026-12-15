@@ -17,6 +17,7 @@ import { makeAeronave } from './aeronaves.js';
 
 // la fachada de la T1 que da a la plataforma: origen en su esquina norte, U a lo largo (hacia el sur) y N hacia la pista
 const O = [-5604, 1227], U = [-0.4515, 0.8923], N = [0.8923, 0.4515], CARA = 6.8;
+const TOPE_SIN_HALO = 0.34;   // lo más que se enciende una luz de color cuando no hay halo que la envuelva
 const P = (s, v) => [O[0] + U[0] * s + N[0] * v, O[1] + U[1] * s + N[1] * v];
 const RUMBO_PISTA = Math.atan2(U[0], U[1]);        // el morro hacia el suroeste, como la pista
 const RUMBO_TERMINAL = Math.atan2(-N[0], -N[1]);   // el morro hacia la terminal
@@ -161,13 +162,13 @@ function lucesPista(k, map) {
   for (let a = 0; a <= L; a += 60) {
     for (const lado of [-1, 1]) {
       const [x, z] = pt(a, lado * medio);
-      k.box(x, 0.05, z, 0.9, 0.3, 0.9, a < 600 || a > L - 600 ? 0xffc766 : 0xfff6e0, { list: k.glow });
+      k.box(x, 0.05, z, 0.9, 0.3, 0.9, a < 600 || a > L - 600 ? 0xe88a10 : 0xfff6e0, { list: k.glow });
     }
   }
   for (const a of [-2, L + 2]) {
     for (let t = -medio + 1.5; t <= medio - 1.4; t += 3.2) {
       const [x, z] = pt(a, t);
-      k.box(x, 0.05, z, 0.8, 0.3, 0.8, 0x3fe06f, { list: k.glow });
+      k.box(x, 0.05, z, 0.8, 0.3, 0.8, 0x00c23a, { list: k.glow });
     }
   }
 }
@@ -251,6 +252,22 @@ export function buildAeropuertoExtras(scene, map, colliders) {
   lucesPista(k, map);
   // lo que brilla (focos, luces de pista, cabina y baliza de la torre) lleva su material: de día casi apagado, de noche encendido
   const luz = glowMaterial(0.25);
+  // (Version 236) sin halo (calidad baja: el móvil) una luz de color muy encendida se va a blanco: ahí a lo que tiene color se le
+  // pone tope, y el verde de la cabecera sigue verde. Con halo no cambia nada, y a lo blanco tampoco.
+  const tope = { value: 0 };
+  luz.onBeforeCompile = (sh) => {
+    sh.uniforms.uTopeColor = tope;
+    sh.fragmentShader = sh.fragmentShader
+      .replace('#include <common>', '#include <common>\nuniform float uTopeColor;')
+      .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
+        totalEmissiveRadiance *= vColor.rgb;
+        float picoLuz = max(totalEmissiveRadiance.r, max(totalEmissiveRadiance.g, totalEmissiveRadiance.b));
+        if (uTopeColor > 0.0 && picoLuz > uTopeColor) {
+          float mayor = max(vColor.r, max(vColor.g, vColor.b)), menor = min(vColor.r, min(vColor.g, vColor.b));
+          totalEmissiveRadiance *= mix(1.0, uTopeColor / picoLuz, smoothstep(0.5, 0.85, (mayor - menor) / max(mayor, 1e-4)));
+        }`);
+  };
+  luz.customProgramCacheKey = () => 'aeropuerto-glow';
   const { group, segs } = k.build('aeropuertoExtras', { glow: luz });
   group.add(pintura(map));
   const { grupo: suelo, mat: charcoMat } = charcos();
@@ -258,7 +275,8 @@ export function buildAeropuertoExtras(scene, map, colliders) {
   // sin tocar main.js: la noche se lee cada vez que se pintan las luces (están repartidas por todo el aeropuerto)
   const luces = group.children.find(m => m.material === luz);
   if (luces) {
-    luces.onBeforeRender = () => {
+    luces.onBeforeRender = (renderer) => {
+      tope.value = renderer.getRenderTarget() ? 0 : TOPE_SIN_HALO;
       const e = THREE.MathUtils.smoothstep(window.__game?.dayNight?.night || 0, 0.04, 0.3);
       luz.emissiveIntensity = 0.25 + e * 2.1;
       charcoMat.opacity = e * 0.5;

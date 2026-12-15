@@ -18,6 +18,7 @@ import { prepararBarrios, construirBarriosAlPrincipio, construirBarrios, constru
 import { modelName, prewarmCars, makeCar } from './carModels.js';
 import { calentarVista, compilarProgramas } from './calentarVista.js';
 import { montajesHechos } from './montajes.js';
+import { aligerar } from './aligerar.js';
 import { casilla } from './casillas.js';
 import { swingDoor, closeDoorNow, updateDoors, addCockpit, addDoor, showCarCard, blinkTick, blinkPhase } from './carKit.js';
 import { buildWalkIndex, walkRise } from './aceras.js';
@@ -1540,6 +1541,8 @@ async function init() {
     setProgress('Preparando la ciudad…', 0);
   }
   await montajesHechos();
+  // (Version 236) con todo ya montado: las piezas que cubren la isla, en losetas, y fuera lo que no llega a un punto
+  aligerar({ scene, camera, renderer, touch });
   if (calentar) {
     try {
       // (Version 234) primero los programas de la tarjeta gráfica, todos a la vez (calentarVista.js)
