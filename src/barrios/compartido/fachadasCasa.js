@@ -14,6 +14,7 @@ import ACERAS_V226 from './fachadasCasaV226.js';
 import ACERAS_V228 from './fachadasV228/index.js';
 import ACERAS_V229 from './fachadasV229/index.js';
 import ACERAS_V230 from './fachadasV230/index.js';
+import ACERAS_V239 from './fachadasCasaV239.js';
 import ROTULOS_V208 from './rotulosV208.js';
 import ROTULOS_V214 from './rotulosV214.js';
 import ROTULOS_V220 from './rotulosV220.js';
@@ -2762,6 +2763,8 @@ const ACERAS = [
   ...ACERAS_V229,
   // (Version 230) Puerto del Carmen (carpeta fachadasV230, partida por zonas: ver su INDICE.md)
   ...ACERAS_V230,
+  // (Version 239) Las Caletas con Street View: Residencial Las Caletas, Calle El Timple y sueltos (fachadasCasaV239.js)
+  ...ACERAS_V239,
 ];
 
 // (Version 186) naves y bloques que son un solo edificio (Naos, el polígono, Crispín Corujo): se pinta entero, sin

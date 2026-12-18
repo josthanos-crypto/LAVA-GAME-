@@ -3867,3 +3867,17 @@ Version 237 (15-12-2026) - La Calle Real, un tercio mas ligera en movil
   la 235.
 - src/main.js e index.html sin tocar.
 - Cambiado: src/aligerar.js y src/aligerarRamas.js. Copia de antes en _copia_antes_v237.
+
+Version 239 (17-12-2026) - Las Caletas: las casas del Residencial Las Caletas y de la Calle El Timple con fotos de Street View
+- Pedido de Jose Manuel: seguir con Las Caletas. Era lo que mas faltaba en proporcion (38 % de fachada dibujada): Apple no
+  tiene vista de calle en el Residencial Las Caletas (99 puntos sin foto en la 226), Las Acacias, La Mareta ni El Timple.
+- Fotos nuevas con Street View (freebuff-lava-mapas/capturar_caletas_sv.sh, dos ventanas): 211 puntos, 167 con foto.
+  Cola y cruce en _trabajo_fachadas/caletas_sv (cola_caletas_sv.py, cruce.py, BRIEF.md, REVISION.md).
+- 117 tramos con foto (1,4 km), descritos casa a casa por seis ayudantes y repasados por otros tres (corrigieron el orden
+  de puertas y portones, ventanas inventadas tras los muros, el chapado de piedra y las casas en obra de El Timple).
+- Entran 115 tramos: 180 casas y 47 solares (fachadasCasaV239.js y v239_fotos_nuevas.js; dos lineas en fachadasCasa.js).
+  Sin rotulos: ninguno se lee entero.
+- Medido en el juego despues: Las Caletas pasa de 38 % a 75 % de fachada dibujada.
+- Comprobado de dia en el juego: Residencial Las Caletas (dos sitios) y Calle El Timple; consola sin errores. Compila.
+- Sin comprobar: de noche, en el movil. Las fotos de Street View siguen en Downloads (recursos lava game 2026-12-17
+  caletas_sv A y B): se borran cuando esto este guardado.
