@@ -19,6 +19,27 @@ export class SegmentGrid {
         arr.push(seg);
       }
     }
+    return seg;
+  }
+
+  /** (carga por zonas, levantarZonas.js) quita los tramos que devolvió `addSegment` */
+  removeSegments(segs) {
+    if (!segs.length) return;
+    const fuera = new Set(segs);
+    for (const s of segs) {
+      const minX = Math.floor(Math.min(s.ax, s.bx) / CELL), maxX = Math.floor(Math.max(s.ax, s.bx) / CELL);
+      const minZ = Math.floor(Math.min(s.az, s.bz) / CELL), maxZ = Math.floor(Math.max(s.az, s.bz) / CELL);
+      for (let cx = minX; cx <= maxX; cx++) {
+        for (let cz = minZ; cz <= maxZ; cz++) {
+          const k = this.key(cx, cz), arr = this.cells.get(k);
+          if (!arr) continue;
+          let w = 0;
+          for (const t of arr) if (!fuera.has(t)) arr[w++] = t;
+          arr.length = w;
+          if (!w) this.cells.delete(k);
+        }
+      }
+    }
   }
 
   addPolygon(points, data = null) {

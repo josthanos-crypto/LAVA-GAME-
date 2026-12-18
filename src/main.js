@@ -710,6 +710,8 @@ async function init() {
   let trasCargarZona = () => {};   // (el reloj del juego aún no existe si se levanta desde el menú)
   const levantador = crearLevantador({
     scene, camera, renderer, map, hechas: zonasHechas, touch,
+    // (Version 241) en el móvil, lo levantado jugando que se queda lejos se suelta (?soltar=0 no suelta, ?soltar=1 suelta también en el ordenador)
+    soltar: params.get('soltar') ? params.get('soltar') === '1' : touch,
     ctx: { map, colliders, roadNames, touch, story, locales, barrios },
     pantalla: {
       on: (msg) => {

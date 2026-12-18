@@ -4,7 +4,8 @@
  * El juego lee siempre los datos de toda la isla (calles, edificios, relieve: es poco y rápido), pero solo levanta al
  * abrir lo de la zona donde empieza el jugador. Las demás zonas se levantan solas al acercarse, sin volver a cargar el
  * juego: se sigue con la misión, la policía y el vehículo.
- *   - `base`    Arrecife, El Cable y Playa Honda (siempre, de momento)
+ *   - `base`    Arrecife y El Cable (siempre)
+ *   - `playaHonda` Playa Honda (Version 241; su suelo va con la base: lo copian los suelos de las otras zonas)
  *   - `oeste`   Puerto del Carmen y el aeropuerto
  *   - `este`    Las Caletas y Costa Teguise
  *   - `tahiche` La subida a Tahíche y Tahíche
@@ -16,12 +17,17 @@ export const ZONAS = {
   oeste: { nombre: 'Puerto del Carmen', caja: { x0: -12960, x1: -5320, z0: 350, z1: 4900 } },
   este: { nombre: 'Las Caletas y Costa Teguise', caja: { x0: 1900, x1: 8300, z0: -7300, z1: -200 } },
   tahiche: { nombre: 'Tahíche', caja: { x0: -1000, x1: 1900, z0: -7300, z1: -3000 } },
+  playaHonda: { nombre: 'Playa Honda', caja: { x0: -5320, x1: -2880, z0: -20, z1: 1500 } },
 };
 /** a esta distancia (m) de la caja de una zona que falta, se levanta */
 export const CERCA = 1500;
+/** (Version 241, solo en el móvil) a esta distancia (m) de una zona levantada jugando, durante LEJOS_S segundos, se suelta */
+export const LEJOS = 3500;
+export const LEJOS_S = 30;
 
 /** los sitios de salida de fuera de la base (startPlaces.js) */
 const SALIDAS = {
+  honda: 'playaHonda',
   pdc: 'oeste', aeropuerto: 'oeste',
   caletas: 'este', costateguise: 'este',
   tahiche: 'tahiche', fundacion: 'tahiche', gasolineras: 'tahiche',

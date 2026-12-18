@@ -2940,10 +2940,36 @@ const llano = s => String(s == null ? '' : s).normalize('NFD').replace(/[^a-zA-Z
  * lo que le falte para dejar la calzada y 2,2 m de acera (2,5 m como mucho). Lo movido se apunta en
  * `map.acerasMovidas` para que las fachadas dibujadas (fachadasDibujadas/index.js) encuentren sus casas.
  */
+// (Version 241) los tramos de las calles anchas, en casillas: cada punto de una acera solo mira los que tiene a menos de
+// RETRANQUEO_LEJOS m (antes, los 11.000 tramos de acera contra todas las calles anchas: 2 s al abrir en un móvil lento).
+// Cada casilla guarda sus tramos en el orden de las calles, así que sale lo mismo que mirándolos todos
+const RETRANQUEO_LEJOS = 12, RETRANQUEO_CASILLA = 32;
+function tramosAnchos(anchas) {
+  const casillas = new Map(), C = RETRANQUEO_CASILLA, M = RETRANQUEO_LEJOS;
+  for (const r of anchas) {
+    for (let i = 1; i < r.p.length; i++) {
+      const [px, pz] = r.p[i - 1], [qx, qz] = r.p[i];
+      const ex = qx - px, ez = qz - pz, t = { px, pz, ex, ez, E: Math.hypot(ex, ez), w: r.w };
+      const x0 = Math.floor((Math.min(px, qx) - M) / C), x1 = Math.floor((Math.max(px, qx) + M) / C);
+      const z0 = Math.floor((Math.min(pz, qz) - M) / C), z1 = Math.floor((Math.max(pz, qz) + M) / C);
+      for (let cx = x0; cx <= x1; cx++) {
+        for (let cz = z0; cz <= z1; cz++) {
+          const k = cx + ',' + cz;
+          let l = casillas.get(k);
+          if (!l) casillas.set(k, l = []);
+          l.push(t);
+        }
+      }
+    }
+  }
+  return (x, z) => casillas.get(Math.floor(x / C) + ',' + Math.floor(z / C)) || [];
+}
+
 function retranquear(map, lista) {
   const anchas = (map.roads ? map.roads : []).filter(r => r.ensanchada && Array.isArray(r.p) && r.p.length > 1);
   if (!anchas.length) return lista;
   if (!Array.isArray(map.acerasMovidas)) map.acerasMovidas = [];
+  const cerca = tramosAnchos(anchas);
   return lista.map(ac => {
     const [a, b] = [ac.a, ac.b];
     const L = Math.hypot(b[0] - a[0], b[1] - a[1]);
@@ -2952,16 +2978,12 @@ function retranquear(map, lista) {
     let falta = 0, hacia = null;
     for (const f of [0.2, 0.5, 0.8]) {
       const x = a[0] + (b[0] - a[0]) * f, z = a[1] + (b[1] - a[1]) * f;
-      for (const r of anchas) {
-        for (let i = 1; i < r.p.length; i++) {
-          const [px, pz] = r.p[i - 1], [qx, qz] = r.p[i];
-          const ex = qx - px, ez = qz - pz, E = Math.hypot(ex, ez);
-          if (E < 0.5 || Math.abs((ex * u[0] + ez * u[1]) / E) < 0.8) continue;      // solo la calle paralela a la acera
-          const s = Math.max(0, Math.min(1, ((x - px) * ex + (z - pz) * ez) / (E * E)));
-          const cx = px + ex * s, cz = pz + ez * s, d = Math.hypot(x - cx, z - cz);
-          const le = r.w / 2 + 2.2 - d;
-          if (d > 0.5 && d < 12 && le > falta) { falta = le; hacia = [(x - cx) / d, (z - cz) / d]; }
-        }
+      for (const { px, pz, ex, ez, E, w } of cerca(x, z)) {
+        if (E < 0.5 || Math.abs((ex * u[0] + ez * u[1]) / E) < 0.8) continue;      // solo la calle paralela a la acera
+        const s = Math.max(0, Math.min(1, ((x - px) * ex + (z - pz) * ez) / (E * E)));
+        const cx = px + ex * s, cz = pz + ez * s, d = Math.hypot(x - cx, z - cz);
+        const le = w / 2 + 2.2 - d;
+        if (d > 0.5 && d < RETRANQUEO_LEJOS && le > falta) { falta = le; hacia = [(x - cx) / d, (z - cz) / d]; }
       }
     }
     if (!(falta > 0.1) || !hacia) return ac;

@@ -62,7 +62,7 @@ export function prepararBarrios(map) {
  * (Carga por zonas, zonas.js) la zona de cada barrio: los de fuera se levantan al acercarse. Los de Arrecife y
  * `compartido` van con la base (compartido, con el mapa entero: lo suyo de fuera también se levanta al abrir).
  */
-const ZONA_DE_BARRIO = { 'puerto-del-carmen': 'oeste', 'costa-teguise': 'este', tahiche: 'tahiche' };
+const ZONA_DE_BARRIO = { 'playa-honda': 'playaHonda', 'puerto-del-carmen': 'oeste', 'costa-teguise': 'este', tahiche: 'tahiche' };
 export const zonaDeBarrio = (id) => ZONA_DE_BARRIO[id] || 'base';
 /** los barrios que tocan con estas zonas (`ctx.zonas`; sin él, todos) */
 const deLasZonas = (ctx) => Object.entries(BARRIOS).filter(([id]) => !ctx.zonas || ctx.zonas.has(zonaDeBarrio(id)));

@@ -3932,3 +3932,31 @@ Version 240 (18-12-2026) - Carga por zonas: al abrir solo se levanta Arrecife y 
   del Carmen no se levante Arrecife hay que partir esa parte en trozos.
 - Nuevos: src/levantarZonas.js y src/zonas.js. Cambiados: src/main.js, src/world.js, src/barrios/index.js,
   src/aligerar.js. Copia de antes en _copia_antes_carga_por_trozos.
+
+Version 241 (18-12-2026) - Carga por zonas, segunda parte: Playa Honda aparte, las zonas lejanas se sueltan en el movil y el mapa se prepara antes
+- Pedido de Jose Manuel: seguir con el plan de carga por zonas (pasos 1 a 5) hasta terminar, probado tambien en el movil.
+- Playa Honda es ahora una zona propia (src/zonas.js): al abrir en Arrecife ya no se levanta; se levanta sola al acercarse
+  a 1,5 km (1 s en el PC) o al elegirla en el menu. Su suelo sigue levantandose siempre (lo copian los suelos de las otras
+  zonas).
+- En el movil, una zona levantada jugando que se queda a mas de 3,5 km durante 30 s se suelta entera: fuera de la escena,
+  de la tarjeta grafica y de la memoria, con sus choques y sus nombres de calle. Al volver se levanta otra vez. Las zonas
+  que se levantan al abrir no se sueltan. ?soltar=0 no suelta; ?soltar=1 suelta tambien en el ordenador.
+- Al preparar el mapa al abrir: las aceras de las fachadas dibujadas y los rotulos de los negocios de Google ya no repasan
+  toda la isla por cada pieza; miran solo lo cercano. El mapa preparado sale identico (comparadas sus 435 partes y el
+  relieve con la 240).
+- Medido en el movil simulado con el procesador 4 veces mas lento: preparar el mapa pasa de 23 s a 17,6 s (tres medidas
+  alternadas); con Playa Honda aparte, 70 MB menos al llegar al menu. El tiempo total hasta el menu varia mucho de una
+  medida a otra en este PC (la misma 240 dio 51 y 77 s), asi que no se da una cifra.
+- Comprobado: soltar y volver a levantar Las Caletas dos veces (PC y movil): los choques y los nombres de calle vuelven
+  exactos, la zona se ve igual al volver y en el PC quedan 137 MB y 2.068 piezas menos lejos de ella. Las cuatro zonas
+  (Playa Honda, Puerto del Carmen, Las Caletas, Tahiche) con fotos iguales que en la 239, en PC y en movil lento; elegir
+  Playa Honda en el menu y volver a abrir; consola sin errores. Compila.
+- Sin comprobar: en un movil de verdad; de noche.
+- Probado y descartado: suavizar las cuestas solo en las filas que se mueven (mismo resultado, no ganaba tiempo) y
+  preparar el mapa aparte (en segundo plano o guardado ya hecho): no hay nada que hacer en paralelo mientras tanto, y
+  guardarlo hecho ya se descarto antes.
+- Lo que sigue (otra version): Arrecife sigue siendo casi todo lo que se carga al abrir; partirlo pide levantar por
+  losetas lo comun a toda la ciudad (world.js y compartido), un cambio grande.
+- Cambiados: src/zonas.js, src/levantarZonas.js, src/aligerar.js (menos), src/collision.js (removeSegments), src/main.js
+  (una linea), src/barrios/index.js, src/barrios/compartido/fachadasCasa.js (retranquear), src/negociosGoogle.js.
+  Copia de antes en _copia_antes_v241.

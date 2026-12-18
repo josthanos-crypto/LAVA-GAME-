@@ -473,7 +473,8 @@ export function aligerar({ scene, camera, renderer, touch = false }) {
   // (carga por zonas, zonas.js) lo que se levanta después, ya jugando: sus piezas grandes y sus repetidos, a losetas
   // como los de al abrir (las mismas zonas de losetas)
   resumen.mas = (raiz) => {
-    if (!zonas) return;
+    const nuevas = [];
+    if (!zonas) return nuevas;
     const t1 = performance.now();
     const { mallas, copias, usos } = candidatas(scene, raiz);
     const alto = Math.min(renderer.domElement.width, renderer.domElement.height) || ALTO_SIN_MEDIR;
@@ -483,7 +484,9 @@ export function aligerar({ scene, camera, renderer, touch = false }) {
         const r = o.isInstancedMesh ? trocearCopias(o, opciones) : trocearMalla(o, opciones);
         if (!r) continue;
         const e = o.matrixWorld.elements;
-        hechas.push({ ...r, x: e[12], y: e[13], z: e[14], ve: true });
+        const h = { ...r, x: e[12], y: e[13], z: e[14], ve: true };
+        hechas.push(h);
+        nuevas.push(h);
         if (!r.copias) resumen.piezas++; else if (r.hijas.length) resumen.copias++; else resumen.copiasSueltas++;
         resumen.trozos += r.hijas.length;
       } catch (err) {
@@ -496,6 +499,28 @@ export function aligerar({ scene, camera, renderer, touch = false }) {
     resumen.zonasCopias = zonasCopias.lista.length;
     base = NaN;   // las bolas de las losetas nuevas, a su altura en el próximo fotograma
     resumen.ms += Math.round(performance.now() - t1);
+    return nuevas;
+  };
+
+  // (carga por zonas) lo que devolvió `mas` se suelta: sus losetas fuera de las zonas y de la memoria (la pieza de la
+  // que salieron la suelta quien la levantó, levantarZonas.js)
+  resumen.menos = (entradas) => {
+    if (!entradas?.length) return;
+    const fuera = new Set(entradas), bolas = new Set(), tocadas = new Set();
+    for (const h of entradas) {
+      if (h.o.boundingSphere) bolas.add(h.o.boundingSphere);
+      for (const m of h.hijas) {
+        bolas.add(m.boundingSphere);
+        if (m.__zona) tocadas.add(m.__zona);
+        m.removeFromParent();
+        if (m.isInstancedMesh) m.dispose(); else m.geometry.dispose();
+      }
+      h.hijas = [];
+    }
+    const quitar = (lista, fn) => { let w = 0; for (const x of lista) if (!fn(x)) lista[w++] = x; lista.length = w; };
+    quitar(hechas, h => fuera.has(h));
+    quitar(losetas, l => bolas.has(l.bola));
+    for (const z of tocadas) z.mats = new Set(z.grupo.children.map(c => c.material));
   };
 
   let base = NaN, repaso = 29, zonasFijas = true, hayFuera = false;
