@@ -3881,3 +3881,54 @@ Version 239 (17-12-2026) - Las Caletas: las casas del Residencial Las Caletas y 
 - Comprobado de dia en el juego: Residencial Las Caletas (dos sitios) y Calle El Timple; consola sin errores. Compila.
 - Sin comprobar: de noche, en el movil. Las fotos de Street View siguen en Downloads (recursos lava game 2026-12-17
   caletas_sv A y B): se borran cuando esto este guardado.
+
+Version 238 (16-12-2026) - Calidad minima: un escalon por debajo de la baja para el movil que no llega
+- Pedido: «anade el escalon de calidad por debajo de "baja" para moviles lentos», «que solo entre automaticamente si el
+  movil va lento y que no cambie la imagen en moviles que ya van bien».
+- Que hace: en pantalla tactil, si en calidad baja el juego sigue por debajo de 24 fotogramas por segundo durante 8 s
+  seguidos (la misma regla que ya bajaba de alta a media y a baja), entra sola la «Calidad minima»: lo mismo que la baja,
+  pintado al 70 % de ancho y de alto (la mitad de puntos) y estirado a la pantalla. Los mandos y los letreros no cambian.
+  Sale el aviso «Calidad minima · bajada sola para que vaya fluido». No se elige con Q ni con el boton Calidad: desde la
+  minima ese boton vuelve a la baja, y ya no baja sola. No sube sola. En ordenador no entra (se queda en la baja).
+  ?q=minima la fuerza, para probar.
+- Comprobado (Edge sin ventana en el PC de la oficina, tamano movil 844x390 tactil; la compilacion de la 237 hecha alli da
+  el mismo archivo que el publicado, index-DF69Hc16.js):
+  · El programa compilado solo cambia en las lineas del escalon (4 quitadas y 20 puestas de 261.516, sin apretar).
+  · Arranca en tactil y calidad baja, sin errores. Conduce: 43,9 m en 3 s a fondo, igual en baja y en minima.
+  · Luces de cabecera de noche: verdes en baja (205 puntos, color medio 102,210,94) y en minima (110 puntos, el mismo
+    color); ninguno palido.
+  · A 30 y a 25 fotogramas por segundo no cambia nada (90 s y 60 s); a 20 entra a los 8,2 s y no baja mas (90 s); con la
+    calidad elegida a mano (?q=low o el boton) no entra; un ordenador lento baja hasta la baja y ahi se queda; la 237 en
+    movil lento se queda como estaba.
+  · Igualdad con la 237 mientras no entra: 264 vistas (66 sitios, dos sentidos, mediodia y noche; 329.160 puntos cada
+    una) y dos cargas de cada version. Vistas identicas punto a punto: 237 contra 237, 182; 238 contra 238, 174; 237
+    contra 238, 177, 187, 180 y 186. Puntos distintos: 0,26 % y 0,33 % dentro de la misma version, 0,16 % a 0,32 %
+    entre versiones. Lo que difiere es lo que el juego reparte distinto en cada carga (alguna fachada dibujada, segun
+    el orden en que le llegan); camara, coche y trafico salen identicos.
+- Lo que gana la minima (mediana de milisegundos por fotograma, baja -> minima; con el arnes de pruebas puesto: valen
+  para comparar, no como cifra de un movil):
+    con tarjeta grafica:        Calle Real 23,3 -> 17,4    Centro 25,3 -> 16,7    Cabecera de pista 60,5 -> 44,9    Charco 16,6 -> 16,3
+    pintando con el procesador: Calle Real 1.759 -> 1.543  Centro 1.583 -> 1.336  Cabecera de pista 706 -> 634      Charco 754 -> 679
+  Los puntos bajan a la mitad, pero las piezas casi no (Calle Real: 3,90 M -> 3,74 M triangulos, 1.509 -> 1.362 ordenes
+  de pintar): ayuda al movil al que le pesan los puntos y poco al que le pesan las piezas.
+- Sin probar: movil de verdad; Safari y Firefox.
+- Cambiado: src/quality.js (el perfil «minima») y src/main.js (cuatro sitios: la variable, applyQ, el boton Q y la bajada
+  sola en frame). Copia de antes en _copia_antes_v238. index.html sin tocar.
+- Guardada en git junto con la 240 (iban en los mismos archivos).
+
+Version 240 (18-12-2026) - Carga por zonas: al abrir solo se levanta Arrecife y la zona donde se empieza
+- Pedido de Jose Manuel: que el juego cargue por zonas, como los juegos grandes, y que sea automatico (sin añadir nada a la
+  direccion).
+- Al abrir se levantan Arrecife y Playa Honda, mas la zona del sitio de salida (el ultimo elegido): Puerto del Carmen y
+  el aeropuerto, Las Caletas y Costa Teguise, o Tahiche. Las demas se levantan solas al acercarse a 1,5 km, con la
+  pantalla «Cargando Puerto del Carmen…» (2 a 4 s en el PC); la mision, la policia, el coche y la hora siguen igual.
+- Si se elige en el menu una zona que no estaba levantada, se levanta al pulsar Empezar (1,6 s en el PC).
+- ?zonas=0 al final de la direccion lo levanta todo al abrir, como la 239 (para comparar).
+- Medido contra la 239, mismo PC y misma hora: movil con el procesador 4 veces mas lento, menu en 88 s (antes 105) y a
+  jugar en 21 s mas (antes 32, con un parón de 17 s); memoria al llegar al menu 1,3 GB (antes 1,7).
+- Comprobado con fotos en el PC y en el movil: las tres zonas iguales que en la 239; consola sin errores. Compila.
+- Sin comprobar: en un movil de verdad; de noche.
+- Lo que sigue (otra version): Arrecife y Playa Honda son tres cuartas partes de la carga; para que al abrir en Puerto
+  del Carmen no se levante Arrecife hay que partir esa parte en trozos.
+- Nuevos: src/levantarZonas.js y src/zonas.js. Cambiados: src/main.js, src/world.js, src/barrios/index.js,
+  src/aligerar.js. Copia de antes en _copia_antes_carga_por_trozos.

@@ -8,6 +8,18 @@
 const DPR = typeof devicePixelRatio !== 'undefined' ? devicePixelRatio : 1;
 
 export const QUALITY = {
+  // (Version 238) un escalón por debajo de la baja: lo mismo, pintado con la mitad de puntos y estirado a la pantalla.
+  // No está en QUALITY_ORDER: no se elige con Q; entra sola en el móvil que ni en baja llega (ver frame en main.js)
+  minima: {
+    label: 'Calidad mínima',
+    pixelRatio: Math.min(DPR, 1) * 0.7,
+    shadows: false,
+    shadowSize: 1024,
+    post: 'off',
+    maxStreetPhotos: 0,
+    maxFacadePhotos: 0,
+    aniso: 2,
+  },
   low: {
     label: 'Calidad baja',
     pixelRatio: Math.min(DPR, 1),

@@ -20,6 +20,7 @@ import { caraArriba } from './caraArriba.js';
 import { unirOeste, unirSentidosOeste, limitesSinOeste } from './mapaOeste.js';
 import { unirEste, unirSentidosEste } from './mapaEste.js';
 import { unirTahiche, unirSentidosTahiche } from './mapaTahiche.js';
+import { vistaDe, zonaDeCosa } from './zonas.js';
 import { esAutovia, rayasAutovia } from './circunvalacion.js';
 import { anillosRotonda, anilloGeometry, anilloRayas, dentroDeAnillos, recortar, cruzaZanja, aCaballoZanja, sinZanja, caminoSinTalud, enTalud, bajoTablero } from './rotondasCalzada.js';
 
@@ -1478,10 +1479,18 @@ function densify(pts, step) {
   return out;
 }
 
-export function buildWorld(scene, map, onProgress, renderer) {
-  const colliders = new SegmentGrid();
-  const roadNames = new SegmentGrid();
-  const ortho = map.meta.ortho;
+/**
+ * Levanta la ciudad: calles, aceras, edificios, carteles, parques, mar, gasolineras, palmeras y el suelo.
+ * (Carga por zonas, zonas.js) `opc.zonas`: solo lo de esas zonas. La primera vez (`opc.primera`, por defecto) va
+ * también lo que es de toda la isla (mar, foto aérea, suelo, farolas); las siguientes, solo lo de las zonas nuevas,
+ * con los mismos choques y nombres de calle (`opc.colliders`, `opc.roadNames`).
+ */
+export function buildWorld(scene, mapEntero, onProgress, renderer, opc = {}) {
+  const { zonas = null, primera = true } = opc;
+  const map = zonas ? vistaDe(mapEntero, zonas) : mapEntero;
+  const colliders = opc.colliders || new SegmentGrid();
+  const roadNames = opc.roadNames || new SegmentGrid();
+  const ortho = primera ? map.meta.ortho : null;
 
   onProgress?.('Asfaltando calles…', 35);
   for (const r of map.roads) {
@@ -1489,7 +1498,8 @@ export function buildWorld(scene, map, onProgress, renderer) {
   }
 
   applyOneWay(map);
-  const pasos = crossings(map);
+  // los pasos de peatones de las calles de estas zonas
+  const pasos = zonas ? crossings(map).filter(c => zonas.has(zonaDeCosa(c))) : crossings(map);
   const marks = roadMarks(map.roads, pasos, map.buildings);
   const roadGeoms = [], dashGeoms = [], edgeGeoms = [], walkGeoms = [], pedGeoms = [], curbGeoms = [], kerbTops = [], gutters = [];
   // (Version 183) las rotondas, redondas: su anillo entero y sus rayas (rotondasCalzada.js); sus arcos del mapa ya no
@@ -1661,12 +1671,14 @@ export function buildWorld(scene, map, onProgress, renderer) {
 
   const walkTex = sidewalkTexture(maxAniso);
   walkTex.repeat.set(0.5, 0.5);
-  const walkMesh = new THREE.Mesh(
-    mergeGeometries(walkGeoms.map(g => g.toNonIndexed()), false),
-    matPBR(walkTex, {}, 1.4)
-  );
-  walkMesh.receiveShadow = true;
-  scene.add(walkMesh);
+  if (walkGeoms.length) {
+    const walkMesh = new THREE.Mesh(
+      mergeGeometries(walkGeoms.map(g => g.toNonIndexed()), false),
+      matPBR(walkTex, {}, 1.4)
+    );
+    walkMesh.receiveShadow = true;
+    scene.add(walkMesh);
+  }
   if (curbGeoms.length) {
     const curbMesh = new THREE.Mesh(
       mergeGeometries(curbGeoms.map(g => g.toNonIndexed()), false),
@@ -1720,8 +1732,9 @@ export function buildWorld(scene, map, onProgress, renderer) {
     scene.add(mesh);
   }
 
-  const streetlights = buildStreetlights(map);
-  scene.add(streetlights);
+  // las farolas, de toda la isla y a la primera: llevan sus luces de noche (main.js, dayNight.js)
+  const streetlights = primera ? buildStreetlights(mapEntero) : null;
+  if (streetlights) scene.add(streetlights);
 
   if (ortho) {
     onProgress?.('Colocando la foto aérea…', 45);
@@ -1762,7 +1775,7 @@ export function buildWorld(scene, map, onProgress, renderer) {
   buildSports(map, scene, colliders);
   buildParksAndPlazas(map, scene);
   onProgress?.('Mar, playa y castillos…', 72);
-  const seaMat = buildSea(scene, map);
+  const seaMat = primera ? buildSea(scene, map) : null;
   buildBeaches(scene, map);
   buildCastles(scene, map, colliders, isletCastles);
   // los semáforos (que ahora funcionan y el tráfico respeta) los pone senales.js
@@ -1775,6 +1788,9 @@ export function buildWorld(scene, map, onProgress, renderer) {
   onProgress?.('Plantando palmeras…', 75);
   const palms = buildPalms(map);
   scene.add(palms);
+
+  // (carga por zonas) las zonas que llegan después no traen suelo ni mar: ya están puestos para toda la isla
+  if (!primera) return { colliders, roadNames, animate: () => {}, streetlights: null, noAO: [palms.userData.leaves], streetHeadMat: null, streetGlowMat: null };
 
   // suelo de alrededor de la foto aérea: debajo de ella no hace falta y, como su malla es de 60 m, con las
   // cuestas asomaba por encima de las calles. Entra 30 m bajo el borde de la foto para que no quede raja

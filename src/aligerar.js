@@ -368,10 +368,10 @@ function trocearCopias(o, { zonasCopias, losetas, kLoseta }) {
 }
 
 /** qué se puede trocear: piezas fijas, de un solo material, sin ganchos, más anchas que LADO_GIGANTE */
-function candidatas(scene) {
+function candidatas(scene, raiz = scene) {
   const mallas = [], copias = [];
   scene.updateMatrixWorld(true);
-  scene.traverse((o) => {
+  raiz.traverse((o) => {
     if (!o.isMesh || o.isSkinnedMesh || o.isBatchedMesh || !o.frustumCulled || Array.isArray(o.material) || !o.material || !sinGancho(o)) return;
     if (o.children.length) return;
     const g = o.geometry, pos = g?.attributes?.position;
@@ -469,6 +469,34 @@ export function aligerar({ scene, camera, renderer, touch = false }) {
     resumen.ramasFuera = ramas.cuenta;
   }
   resumen.ms = Math.round(performance.now() - t0);
+
+  // (carga por zonas, zonas.js) lo que se levanta después, ya jugando: sus piezas grandes y sus repetidos, a losetas
+  // como los de al abrir (las mismas zonas de losetas)
+  resumen.mas = (raiz) => {
+    if (!zonas) return;
+    const t1 = performance.now();
+    const { mallas, copias, usos } = candidatas(scene, raiz);
+    const alto = Math.min(renderer.domElement.width, renderer.domElement.height) || ALTO_SIN_MEDIR;
+    const opciones = { touch, usos, zonas, zonasCopias, losetas, kLoseta: alto / (TAN_MEDIA_VISTA * puntoPx) };
+    for (const o of [...mallas, ...copias]) {
+      try {
+        const r = o.isInstancedMesh ? trocearCopias(o, opciones) : trocearMalla(o, opciones);
+        if (!r) continue;
+        const e = o.matrixWorld.elements;
+        hechas.push({ ...r, x: e[12], y: e[13], z: e[14], ve: true });
+        if (!r.copias) resumen.piezas++; else if (r.hijas.length) resumen.copias++; else resumen.copiasSueltas++;
+        resumen.trozos += r.hijas.length;
+      } catch (err) {
+        console.error('aligerar: pieza sin trocear', o.name, err);
+      }
+    }
+    zonas.raiz.updateMatrixWorld(true);
+    zonasCopias.raiz.updateMatrixWorld(true);
+    resumen.zonas = zonas.lista.length;
+    resumen.zonasCopias = zonasCopias.lista.length;
+    base = NaN;   // las bolas de las losetas nuevas, a su altura en el próximo fotograma
+    resumen.ms += Math.round(performance.now() - t1);
+  };
 
   let base = NaN, repaso = 29, zonasFijas = true, hayFuera = false;
   const verTodas = () => {

@@ -15,6 +15,8 @@ import { ParkedCars } from './parked.js';
 // la ciudad está partida por barrios: cada barrio construye lo suyo en su carpeta
 // (src/barrios/<barrio>/index.js). Ver BARRIOS.md para el índice.
 import { prepararBarrios, construirBarriosAlPrincipio, construirBarrios, construirBarriosConLocales } from './barrios/index.js';
+import { zonasAlAbrir, zonaDeSitio } from './zonas.js';
+import { crearLevantador } from './levantarZonas.js';
 import { modelName, prewarmCars, makeCar } from './carModels.js';
 import { calentarVista, compilarProgramas } from './calentarVista.js';
 import { montajesHechos } from './montajes.js';
@@ -215,8 +217,11 @@ async function init() {
   const skyEnv = new SkyEnvironment(renderer, scene, sky);
   const postfx = new PostFX(renderer, scene, camera);
 
+  // (carga por zonas, zonas.js) al abrir solo se levanta la zona donde se empieza (el último sitio elegido o el de
+  // ?start=); las demás, al acercarse (levantarZonas.js). Los datos de toda la isla sí están ya leídos
+  const zonasHechas = zonasAlAbrir(new URLSearchParams(location.search), store.get('lava.start'));
   const { colliders, roadNames, animate, streetHeadMat, streetGlowMat, noAO, streetlights } =
-    buildWorld(scene, map, setProgress, renderer);
+    buildWorld(scene, map, setProgress, renderer, { zonas: zonasHechas });
   postfx.excludeFromAO(sky, stars, clouds, ...noAO);
   const landmarks = buildLandmarks(scene, map, setProgress);
   const streetPhotos = null;   // sin paneles de fotos flotando (los pidio quitar José Manuel, Version 73)
@@ -235,12 +240,16 @@ async function init() {
   if (qualityIdx < 0) qualityIdx = 2;
   // si el aparato no llega, la calidad baja sola (ver frame); al elegirla con Q (o con ?q=) ya no se toca
   let autoQuality = !params.get('q');
+  // (Version 238) por debajo de la baja hay una mínima (quality.js) que no se elige: entra sola en el móvil que en
+  // baja sigue sin llegar (ver frame). Con ?q=minima se fuerza, para las pruebas
+  let minima = params.get('q') === 'minima';
+  if (minima) qualityIdx = 0;
   let gameMinutes = params.has('t') ? Number(params.get('t')) * 60 : 11 * 60 + 30;
   // el sol dibujado, la luna con sus fases y la lluvia (con ?lluvia llueve siempre)
   let gameDay = 0;
   const cielo = new Cielo(scene, params.has('lluvia'));
   const applyQ = () => {
-    const q = applyQuality(QUALITY_ORDER[qualityIdx], { renderer, sun, streetPhotos, facadePhotos, postfx });
+    const q = applyQuality(minima ? 'minima' : QUALITY_ORDER[qualityIdx], { renderer, sun, streetPhotos, facadePhotos, postfx });
     dayNight.allowShadows = q.shadows;
     return q;
   };
@@ -347,8 +356,8 @@ async function init() {
 
   // los barrios: cada uno construye lo suyo en su carpeta (src/barrios/). Índice en BARRIOS.md
   // la costa (compartido) va primero, para que lo demás se dibuje encima
-  const barrios = construirBarriosAlPrincipio({ scene, map, colliders, story });
-  construirBarrios({ scene, map, colliders, touch, story }, barrios);
+  const barrios = construirBarriosAlPrincipio({ scene, map, colliders, story, zonas: zonasHechas });
+  construirBarrios({ scene, map, colliders, touch, story, zonas: zonasHechas }, barrios);
   const centro = barrios['arrecife-centro'];
   const valterra = barrios.valterra;
   const comun = barrios.compartido;
@@ -369,7 +378,7 @@ async function init() {
   });
   // segunda fase de los barrios: lo que necesita los locales ya creados
   // (terrazas con sus mesas, el alcalde en el Ayuntamiento, el tanatorio y su oficina)
-  await construirBarriosConLocales({ scene, map, colliders, touch, locales, salida: barrios });
+  await construirBarriosConLocales({ scene, map, colliders, touch, locales, salida: barrios, zonas: zonasHechas });
   // los nombres de siempre para el resto de main.js
   const { office } = valterra;
   const { maccheroni, buganvillas, farmacia, escuelaZerolo, esquinaMillares, terrace, mayor } = centro;
@@ -514,7 +523,9 @@ async function init() {
   soundBtn.addEventListener('click', () => { toggleSound(); soundBtn.blur(); });
   input.on('q', () => {
     autoQuality = false;
-    qualityIdx = (qualityIdx + 1) % QUALITY_ORDER.length;
+    // desde la mínima, lo primero es volver a la baja
+    if (minima) minima = false;
+    else qualityIdx = (qualityIdx + 1) % QUALITY_ORDER.length;
     toast(applyQ().label);
   });
 
@@ -694,6 +705,31 @@ async function init() {
   // y las formas grandes, fuera de la memoria en cuanto estén en la tarjeta gráfica
   const freedMB = touch ? Math.round(freeBigGeometry(scene)) : 0;
   let slimTimer = 4;
+  // (carga por zonas) lo que levanta las zonas que faltan, ya jugando o al elegir empezar en una de ellas
+  let cargandoZona = false;
+  let trasCargarZona = () => {};   // (el reloj del juego aún no existe si se levanta desde el menú)
+  const levantador = crearLevantador({
+    scene, camera, renderer, map, hechas: zonasHechas, touch,
+    ctx: { map, colliders, roadNames, touch, story, locales, barrios },
+    pantalla: {
+      on: (msg) => {
+        cargandoZona = true;
+        input.paused = true;
+        input.keys.clear();
+        $('start-pick').classList.remove('on');
+        $('start-btn').style.display = 'none';
+        $('loader').classList.remove('hidden');
+        setProgress(msg, 0);
+      },
+      progreso: (msg, pct) => setProgress(msg, pct),
+      off: () => {
+        cargandoZona = false;
+        input.paused = false;
+        $('loader').classList.add('hidden');
+        trasCargarZona();
+      },
+    },
+  });
   setProgress('Listo', 100);
   $('start-btn').style.display = 'inline-block';
   $('load-status').textContent = 'Arrecife cargado — ' + map.meta.roads + ' calles reales · ' + map.meta.buildings + ' edificios';
@@ -798,13 +834,19 @@ async function init() {
   const autoStart = params.has('auto');
   await new Promise(resolve => {
     if (autoStart) {
-      begin(findStart(params.get('start'), places, map), params.has('demo'));
-      $('loader').classList.add('hidden');
-      $('hud').classList.add('on');
-      resolve();
+      const sitio = findStart(params.get('start'), places, map);
+      // (carga por zonas) si el sitio cae en una zona que no se levantó al abrir, se levanta antes de empezar
+      levantador.levantar(zonaDeSitio(sitio)).finally(() => {
+        begin(sitio, params.has('demo'));
+        $('loader').classList.add('hidden');
+        $('hud').classList.add('on');
+        resolve();
+      });
       return;
     }
-    const go = () => {
+    let yendo = false;
+    const go = async () => {
+      if (yendo) return;
       const typed = $('start-where').value.trim();
       const target = typed ? findStart(typed, places, map) : places.find(p => p.id === pickId);
       if (!target) {
@@ -814,6 +856,9 @@ async function init() {
         $('load-status').textContent = `No encuentro «${typed}»: prueba con otra calle o elige un sitio`;
         return;
       }
+      yendo = true;
+      // (carga por zonas) si se empieza en una zona que no está levantada (se eligió otra que la última vez), antes se levanta
+      await levantador.levantar(zonaDeSitio(target));
       const noPolice = $('start-nopolice').checked;
       if (!typed) prefs.set('lava.start', pickId);
       prefs.set('lava.demo', noPolice ? '1' : '0');
@@ -963,6 +1008,7 @@ async function init() {
   const GAUGE_LEN = 100; // pathLength del arco
 
   const clock = new THREE.Clock();
+  trasCargarZona = () => clock.getDelta();   // lo parado mientras se levantaba una zona no cuenta como un salto de tiempo
 
   // cuestas: el cielo y el volcán del fondo no se tocan; la regata flota al nivel del mar (terrain.js)
   for (const o of [sky, stars, clouds, volcano.group]) setTerrainMode(o, 'none');
@@ -1479,14 +1525,18 @@ async function init() {
       fpsFrames = 0;
       fpsT0 = now;
       slowSecs = fps < 24 && !bigMap.isOpen && !document.hidden ? slowSecs + 1 : 0;
-      if (autoQuality && slowSecs >= 8 && qualityIdx > 0) {
-        qualityIdx--;
+      // (Version 238) y en el móvil, si en la baja sigue sin llegar, entra la mínima
+      if (autoQuality && slowSecs >= 8 && (qualityIdx > 0 || (touch && !minima))) {
+        if (qualityIdx > 0) qualityIdx--;
+        else minima = true;
         slowSecs = -20;
         toast(applyQ().label + ' · bajada sola para que vaya fluido (Q para cambiarla)');
       }
     }
     try {
-      if (!bigMap.isOpen && !pausa) stepFrame(dt);
+      if (!bigMap.isOpen && !pausa && !cargandoZona) stepFrame(dt);
+      // (carga por zonas) al acercarse a una zona que falta, se levanta (levantarZonas.js)
+      if (!cargandoZona) { const a = active(); levantador.vigilar(dt, a.pos.x, a.pos.y); }
       // los interiores y los coches nuevos se montan sobre la marcha: se aligeran también
       if (touch && (slimTimer -= dt) < 0) { slimTimer = 4; slimTextures(scene); }
       errRun = 0;
@@ -1534,7 +1584,11 @@ async function init() {
   // (Version 234) antes de pintar nada, lo que se monta al existir el juego (puentes, añadidos, fachadas): si llega
   // después, la tarjeta gráfica tiene que preparar todos sus programas dos veces (montajes.js)
   const calentar = !autoStart && !touch;
-  if (calentar) {
+  // (PRUEBA arranque) en el móvil la vista no se calienta (memoria), pero los programas de la tarjeta gráfica sí se
+  // encargan todos a la vez con la pantalla de carga puesta: sin esto el primer fotograma los prepara uno a uno y el
+  // juego se queda helado nada más pulsar Empezar. ?programas=0 lo deja como estaba
+  const programasAntes = calentar || (!autoStart && touch && params.get('programas') !== '0');
+  if (programasAntes) {
     $('start-pick').classList.remove('on');
     $('start-btn').style.display = 'none';
     $('loader').classList.remove('hidden');
@@ -1542,16 +1596,17 @@ async function init() {
   }
   await montajesHechos();
   // (Version 236) con todo ya montado: las piezas que cubren la isla, en losetas, y fuera lo que no llega a un punto
-  aligerar({ scene, camera, renderer, touch });
-  if (calentar) {
+  // (carga por zonas) y lo que se levante después, también a losetas (levantarZonas.js)
+  levantador.aligerado = aligerar({ scene, camera, renderer, touch });
+  if (programasAntes) {
     try {
       // (Version 234) primero los programas de la tarjeta gráfica, todos a la vez (calentarVista.js)
       const programas = await compilarProgramas({
         renderer, scene, pintar: () => stepFrame(1 / 60),
-        onProgress: (i, n) => setProgress('Preparando la ciudad…', (60 * i) / n),
+        onProgress: (i, n) => setProgress('Preparando la ciudad…', ((calentar ? 60 : 100) * i) / n),
       });
       window.__arranque = { ...window.__arranque, programas };
-      await calentarVista({
+      if (calentar) await calentarVista({
         camera, render: () => postfx.render(), extras: [onFoot.mesh],
         onProgress: (i, n) => setProgress('Preparando la ciudad…', 60 + (40 * i) / n),
       });

@@ -59,11 +59,20 @@ export function prepararBarrios(map) {
 }
 
 /**
+ * (Carga por zonas, zonas.js) la zona de cada barrio: los de fuera se levantan al acercarse. Los de Arrecife y
+ * `compartido` van con la base (compartido, con el mapa entero: lo suyo de fuera también se levanta al abrir).
+ */
+const ZONA_DE_BARRIO = { 'puerto-del-carmen': 'oeste', 'costa-teguise': 'este', tahiche: 'tahiche' };
+export const zonaDeBarrio = (id) => ZONA_DE_BARRIO[id] || 'base';
+/** los barrios que tocan con estas zonas (`ctx.zonas`; sin él, todos) */
+const deLasZonas = (ctx) => Object.entries(BARRIOS).filter(([id]) => !ctx.zonas || ctx.zonas.has(zonaDeBarrio(id)));
+
+/**
  * Antes que nada: lo que tiene que estar por debajo del resto. Hoy es solo la costa
  * (los muros de la orilla), que se dibujaba antes que toda la ciudad.
  */
 export function construirBarriosAlPrincipio(ctx, salida = {}) {
-  for (const [id, barrio] of Object.entries(BARRIOS)) {
+  for (const [id, barrio] of deLasZonas(ctx)) {
     if (!barrio.construirPrimero) continue;
     salida[id] = Object.assign(salida[id] || {}, barrio.construirPrimero(ctx));
   }
@@ -75,7 +84,7 @@ export function construirBarriosAlPrincipio(ctx, salida = {}) {
  * Devuelve un objeto por barrio con lo que hay que actualizar en cada fotograma.
  */
 export function construirBarrios(ctx, salida = {}) {
-  for (const [id, barrio] of Object.entries(BARRIOS)) {
+  for (const [id, barrio] of deLasZonas(ctx)) {
     if (!barrio.construir) continue;
     salida[id] = Object.assign(salida[id] || {}, barrio.construir(ctx));
   }
@@ -87,9 +96,9 @@ export function construirBarrios(ctx, salida = {}) {
  * el alcalde en la puerta del Ayuntamiento, el tanatorio con la oficina del cliente).
  */
 export async function construirBarriosConLocales(ctx) {
-  for (const [id, barrio] of Object.entries(BARRIOS)) {
+  for (const [id, barrio] of deLasZonas(ctx)) {
     if (!barrio.construirConLocales) continue;
-    Object.assign(ctx.salida[id], await barrio.construirConLocales(ctx));
+    ctx.salida[id] = Object.assign(ctx.salida[id] || {}, await barrio.construirConLocales(ctx));
   }
 
   // último repaso al resumen del mapa: los locales y las terrazas mueven carteles,
