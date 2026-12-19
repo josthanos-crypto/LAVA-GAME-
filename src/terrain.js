@@ -258,7 +258,7 @@ function smoothSanJose(grid, meta) {
 async function relieveNorteReal(grid, meta) {
   const Z_REAL = -2760, Z_VIEJO = -2710;
   try {
-    const n = await (await fetch('map/terreno-norte.json')).json();
+    const n = await relieveJSON('map/terreno-norte.json');
     if (!n?.b64 || n.nx !== meta.nx || n.cell !== meta.cell || Math.abs(n.x0 - meta.x0) > 0.01 || Math.abs(n.z0 - meta.z0) > 0.01) return false;
     const bin = atob(n.b64), bytes = new Uint8Array(bin.length);
     for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
@@ -292,7 +292,7 @@ async function relieveNorteReal(grid, meta) {
 const FUNDIDO_OESTE = 50;
 async function relieveOeste(grid, meta, bordeViejo) {
   try {
-    const o = await (await fetch('map/terreno-oeste.json')).json();
+    const o = await relieveJSON('map/terreno-oeste.json');
     const cell = meta.cell;
     const dx = (meta.x0 - o.x0) / cell, dz = (meta.z0 - o.z0) / cell;
     if (!o?.b64 || o.cell !== cell || Math.abs(dx - Math.round(dx)) > 1e-3 || Math.abs(dz - Math.round(dz)) > 1e-3) return grid;
@@ -337,7 +337,7 @@ async function relieveOeste(grid, meta, bordeViejo) {
  */
 async function relieveEste(grid, meta, borde) {
   try {
-    const o = await (await fetch('map/terreno-este.json')).json();
+    const o = await relieveJSON('map/terreno-este.json');
     const cell = meta.cell;
     const dx = (meta.x0 - o.x0) / cell, dz = (meta.z0 - o.z0) / cell;
     if (!o?.b64 || o.cell !== cell || Math.abs(dx - Math.round(dx)) > 1e-3 || Math.abs(dz - Math.round(dz)) > 1e-3) return grid;
@@ -388,7 +388,7 @@ async function relieveEste(grid, meta, borde) {
  */
 async function relieveTahiche(grid, meta, borde) {
   try {
-    const o = await (await fetch('map/terreno-tahiche.json')).json();
+    const o = await relieveJSON('map/terreno-tahiche.json');
     const cell = meta.cell;
     const di = (o.x0 - meta.x0) / cell, dj = (o.z0 - meta.z0) / cell;
     if (!o?.b64 || o.cell !== cell || Math.abs(di - Math.round(di)) > 1e-3 || Math.abs(dj - Math.round(dj)) > 1e-3) return false;
@@ -458,9 +458,30 @@ export function relieveReal({ xNada, xLleno }) {
   return n;
 }
 
+/**
+ * (Version 244) Los cinco archivos del relieve se piden todos a la vez al abrir (adelantarRelieve, desde main.js) en
+ * vez de uno detrás de otro: en el móvil cada petición espera la ida y vuelta de la red. Se usan igual y en el mismo
+ * orden que antes; si alguno falla, falla donde fallaba (al leerlo) y el juego sigue como antes sin él.
+ */
+const RELIEVE = ['map/terreno.json', 'map/terreno-norte.json', 'map/terreno-oeste.json', 'map/terreno-este.json', 'map/terreno-tahiche.json'];
+const relievePedido = new Map();
+export function adelantarRelieve() {
+  for (const url of RELIEVE) {
+    if (relievePedido.has(url)) continue;
+    const p = fetch(url).then(r => r.json());
+    p.catch(() => {});
+    relievePedido.set(url, p);
+  }
+}
+function relieveJSON(url) {
+  const p = relievePedido.get(url);
+  relievePedido.delete(url);
+  return p || fetch(url).then(r => r.json());
+}
+
 export async function loadTerrain(map) {
   try {
-    const meta = await (await fetch('map/terreno.json')).json();
+    const meta = await relieveJSON('map/terreno.json');
     // las alturas van en el mismo JSON, en base64 (Uint16 en centímetros)
     const bin = atob(meta.b64);
     const bytes = new Uint8Array(bin.length);

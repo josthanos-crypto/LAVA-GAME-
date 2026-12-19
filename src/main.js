@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 // primero el terreno: deja preparados todos los materiales para seguir las cuestas
-import { loadTerrain, terrainY, realHeight, terrainUniforms, wrapScene, setTerrainMode, tessellateFlat, waterAt } from './terrain.js';
+import { loadTerrain, adelantarRelieve, terrainY, realHeight, terrainUniforms, wrapScene, setTerrainMode, tessellateFlat, waterAt } from './terrain.js';
 import { loadMap, buildWorld, setupLights } from './world.js';
 import { PlayerCar } from './car.js';
 import { Roofs } from './tejados.js';
@@ -137,6 +137,12 @@ const setProgress = (msg, pct) => {
   $('load-status').textContent = msg;
   $('load-bar').style.width = pct + '%';
 };
+// (Version 244) pone el mensaje y deja a la pantalla pintarlo antes de seguir: levantar la ciudad no suelta el
+// navegador y, sin esto, en el móvil se quedaba «Descargando mapa…» todo el rato aunque ya no descargaba nada
+const pintarProgreso = (msg, pct) => {
+  setProgress(msg, pct);
+  return new Promise((r) => { requestAnimationFrame(() => setTimeout(r, 0)); setTimeout(r, 60); });
+};
 
 function findSpawn(map) {
   let best = null, bestD = Infinity;
@@ -204,7 +210,9 @@ async function init() {
 
   // (Version 242) las cuestas ya suavizadas, a la vez que el mapa (cuestasGuardadas.js; ?grabarCuestas=1 rehace el archivo)
   const cuestas = cargarCuestas({ grabar: new URLSearchParams(location.search).get('grabarCuestas') === '1' });
+  adelantarRelieve();
   const map = await loadMap(setProgress);
+  await pintarProgreso('Preparando el relieve…', 14);
   // las alturas del terreno (IGN): si no se pueden leer, el juego sigue llano
   await loadTerrain(map);
   // relieve exagerado x2 tierra adentro para que las cuestas se vean (la costa queda a su altura); ?relieve=1 = real
@@ -215,6 +223,7 @@ async function init() {
   buildWalkIndex(map.roads);
   // cada barrio retoca el mapa antes de levantar la ciudad (fachadas, alturas, quitar lo que sobra)
   await cuestas;
+  await pintarProgreso('Preparando los barrios…', 20);
   prepararBarrios(map);
   terminarCuestas();
   const { sun, hemi, fill, sky, stars, clouds, cloudsMat } = setupLights(scene, map.meta.bounds);
@@ -225,6 +234,7 @@ async function init() {
   // (carga por zonas, zonas.js) al abrir solo se levanta la zona donde se empieza (el último sitio elegido o el de
   // ?start=); las demás, al acercarse (levantarZonas.js). Los datos de toda la isla sí están ya leídos
   const zonasHechas = zonasAlAbrir(new URLSearchParams(location.search), store.get('lava.start'));
+  await pintarProgreso('Levantando Arrecife…', 32);
   const { colliders, roadNames, animate, streetHeadMat, streetGlowMat, noAO, streetlights } =
     buildWorld(scene, map, setProgress, renderer, { zonas: zonasHechas });
   postfx.excludeFromAO(sky, stars, clouds, ...noAO);
@@ -260,8 +270,7 @@ async function init() {
   };
   applyQ();
 
-  setProgress('Sacando el coche del garaje…', 88);
-  await new Promise(r => setTimeout(r, 30));
+  await pintarProgreso('Sacando el coche del garaje…', 50);
 
   // todos los coches y sus rótulos listos antes de arrancar (sin tirones al aparecer uno nuevo)
   prewarmCars();
@@ -361,6 +370,7 @@ async function init() {
 
   // los barrios: cada uno construye lo suyo en su carpeta (src/barrios/). Índice en BARRIOS.md
   // la costa (compartido) va primero, para que lo demás se dibuje encima
+  await pintarProgreso('Levantando los barrios…', 58);
   const barrios = construirBarriosAlPrincipio({ scene, map, colliders, story, zonas: zonasHechas });
   construirBarrios({ scene, map, colliders, touch, story, zonas: zonasHechas }, barrios);
   const centro = barrios['arrecife-centro'];
@@ -383,6 +393,7 @@ async function init() {
   });
   // segunda fase de los barrios: lo que necesita los locales ya creados
   // (terrazas con sus mesas, el alcalde en el Ayuntamiento, el tanatorio y su oficina)
+  await pintarProgreso('Abriendo bares y tiendas…', 80);
   await construirBarriosConLocales({ scene, map, colliders, touch, locales, salida: barrios, zonas: zonasHechas });
   // los nombres de siempre para el resto de main.js
   const { office } = valterra;
@@ -703,6 +714,7 @@ async function init() {
 
   // calzadas, aceras y plazas en trozos pequeños para que sigan las cuestas sin que asome el suelo
   const flatT0 = performance.now();
+  await pintarProgreso('Últimos retoques…', 94);
   const flatAdded = tessellateFlat(scene, touch ? 8 : 6);
   const flatMs = Math.round(performance.now() - flatT0);
   // en el móvil, rótulos y suelos dibujados a la mitad de tamaño (memoria.js): si no, se queda sin memoria

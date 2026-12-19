@@ -4013,3 +4013,16 @@ Version 243 (19-12-2026) - Arranque mas rapido otra vez: doce repasos que se hac
 - Comprobado: las 436 piezas del mapa (relieve y mar incluidos) salen igual que en la 241, en PC y en movil; la escena
   igual salvo lo que ya cambia en cada carga (lo que se pone al azar); las fotos de las cuatro zonas como antes.
 - Copias de antes en _copia_antes_v243/.
+
+Version 244 (19-12-2026) - La pantalla de carga dice lo que esta haciendo
+- Jose Manuel lo probo en su movil desde el servidor de casa: se quedaba en «Descargando mapa de Arrecife…» y parecia
+  que bajaba el mapa entero. En realidad la descarga acaba enseguida; lo que tarda es levantar la ciudad, y mientras
+  tanto la pantalla no se refrescaba.
+- Ahora entre fase y fase la pantalla se pinta: Preparando el relieve, Preparando los barrios, Levantando Arrecife,
+  Sacando el coche del garaje, Levantando los barrios, Abriendo bares y tiendas, Ultimos retoques (main.js).
+- Los cinco archivos del relieve se piden a la vez al abrir, no uno detras de otro (terrain.js: adelantarRelieve).
+- Mismo resultado: mapa y relieve identicos a la 241 en PC y movil; escena igual salvo lo que va al azar.
+- Medido con movil simulado (procesador 4 veces mas lento y 4G de 9 Mb/s): menu en unos 70 s, igual que la 243.
+  De eso, unos 25 s son bajar el juego y los datos y unos 45 s levantar Arrecife (4.678 calles, 42.504 edificios).
+  Los datos de las otras zonas son unos 3 MB de los 11 MB que baja (3 s en 4G): dejarlos para luego ganaria poco.
+- Copias de antes en _copia_antes_v244/.
