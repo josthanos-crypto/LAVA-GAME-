@@ -103,10 +103,17 @@
   const cerca = (a, b, d = 1) => Math.abs(a[0] - b[0]) < d && Math.abs(a[1] - b[1]) < d;
   const asfalto = r => !r.ped && !r.dirt && r.p.length > 1;
   /** si la punta q cae en medio de otra calle asfaltada, esa calle se parte ahí (el tráfico enlaza por las puntas) */
+  // (Version 243) una calle cuya caja (más 2 m) no llega a q no tiene ningún tramo a menos de 1 m: se salta sin medir
+  // tramo a tramo. La caja se saca en el momento (las calles se van partiendo y alargando mientras tanto)
+  const lejos = (r, q) => {
+    let x0 = Infinity, x1 = -Infinity, z0 = Infinity, z1 = -Infinity;
+    for (const [x, z] of r.p) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); z0 = Math.min(z0, z); z1 = Math.max(z1, z); }
+    return q[0] < x0 - 2 || q[0] > x1 + 2 || q[1] < z0 - 2 || q[1] > z1 + 2;
+  };
   function partir(roads, q, self) {
     for (let n = 0; n < roads.length; n++) {
       const r = roads[n];
-      if (r === self || !asfalto(r)) continue;
+      if (r === self || !asfalto(r) || lejos(r, q)) continue;
       for (let i = 0; i < r.p.length - 1; i++) {
         const [ax, az] = r.p[i], [bx, bz] = r.p[i + 1], dx = bx - ax, dz = bz - az, l2 = dx * dx + dz * dz;
         const u = l2 ? Math.max(0, Math.min(1, ((q[0] - ax) * dx + (q[1] - az) * dz) / l2)) : 0;

@@ -100,7 +100,17 @@ export function buildAparcamientos(scene, map, { nombre, solares, autoservicios 
   (map.firmesAparcamiento ||= []).push(...solares.map(s => ({ centro: s.centro, eje: s.eje, largo: s.largo, ancho: s.ancho })));
   // los edificios de la zona (también los que rehace otra pieza: su planta sigue ocupando el sitio)
   const cerca = (map.buildings || []).filter(b => b.p?.length > 3 && b.p.some(([x, z]) => x > zona[0] && x < zona[1] && z > zona[2] && z < zona[3]));
-  const enEdificio = (x, z, margen = 1.2) => cerca.some(b => dentroDe(b.p, x, z) || alBorde(b.p, x, z) < margen);
+  // (Version 243) con la caja de cada edificio: si el punto queda fuera de ella (más el margen y 1 m de holgura) ni está
+  // dentro ni a menos del margen de su borde, y no hace falta recorrer el contorno (era medio segundo en el móvil)
+  const cajas = cerca.map(b => {
+    let x0 = Infinity, x1 = -Infinity, z0 = Infinity, z1 = -Infinity;
+    for (const [x, z] of b.p) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); z0 = Math.min(z0, z); z1 = Math.max(z1, z); }
+    return { b, x0, x1, z0, z1 };
+  });
+  const enEdificio = (x, z, margen = 1.2) => {
+    const h = Math.max(0, margen) + 1;
+    return cajas.some(({ b, x0, x1, z0, z1 }) => !(x < x0 - h || x > x1 + h || z < z0 - h || z > z1 + h) && (dentroDe(b.p, x, z) || alBorde(b.p, x, z) < margen));
+  };
   const libre = (x, z) => !calz.roadAt(x, z, 2.8) && !enEdificio(x, z);
   const tex = asfalto();
   const pintura = new THREE.MeshStandardMaterial({ color: BLANCO, roughness: 0.85, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });

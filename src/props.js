@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { sound } from './sound.js';
-import { casilla } from './casillas.js';
+import { CasillasMarcadas } from './casillas.js';
 
 /**
  * Mobiliario urbano que se puede atropellar: sillas, mesas y sombrillas de las
@@ -428,7 +428,7 @@ export function propLayout(map) {
   const sea = map.sea;
   const wet = (x, z) => !!sea && inPoly(sea.outer, x, z) && !sea.holes.some(h => inPoly(h, x, z));
   // ni cafeterías ni bancos en medio de la carretera: rejilla de la calzada (3 m) para descartarlos
-  const CGRID = 3, carGrid = new Set();
+  const CGRID = 3, carGrid = new CasillasMarcadas();   // (Version 243) como un Set de casillas, más rápido
   for (const r of map.roads || []) {
     if (r.ped || r.dirt || r.p.length < 2) continue;
     const half = r.w / 2 + 0.3;
@@ -439,13 +439,13 @@ export function propLayout(map) {
         const x = ax + (bx - ax) * (t / steps), z = az + (bz - az) * (t / steps);
         for (let dx = -half; dx <= half + 0.1; dx += 1.5) {
           for (let dz = -half; dz <= half + 0.1; dz += 1.5) {
-            carGrid.add(casilla(Math.round((x + dx) / CGRID), Math.round((z + dz) / CGRID)));
+            carGrid.add(Math.round((x + dx) / CGRID), Math.round((z + dz) / CGRID));
           }
         }
       }
     }
   }
-  const onRoad = (x, z) => carGrid.has(casilla(Math.round(x / CGRID), Math.round(z / CGRID)));
+  const onRoad = (x, z) => carGrid.has(Math.round(x / CGRID), Math.round(z / CGRID));
   const CHAIR = [0xb8bcc0, 0x2b2f33, 0xd8d2c4, 0x5a4636, 0x8a9096, 0xb03a2e];
   const SHADE = [0xe8e2d0, 0x2a4d6e, 0xd8cdb4, 0x8c2f2a, 0x3c6e47];
   (map.signs || []).filter(s => s.k === 'food').forEach((s, si) => {

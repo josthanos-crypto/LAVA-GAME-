@@ -61,19 +61,20 @@ function pbrMaps(c, { rough = 0.85, roughVar = 0.12, glass = null, aniso = 8, bu
   const [bc, bctx] = canvas(w, h);
   const orm = octx.createImageData(w, h);
   const bump = bctx.createImageData(w, h);
+  const od = orm.data, bd = bump.data;   // (Version 243) los arreglos a mano, sin buscarlos en cada píxel
   for (let i = 0; i < src.length; i += 4) {
     const r = src[i], g = src[i + 1], b = src[i + 2];
     const lum = (r * 0.299 + g * 0.587 + b * 0.114) / 255;
     let ro = rough + (0.5 - lum) * roughVar * 2;
     let me = 0;
     if (glass && glass(r, g, b, lum)) { ro = 0.04; me = 0.55; }
-    orm.data[i] = 255;
-    orm.data[i + 1] = Math.max(0, Math.min(255, ro * 255));
-    orm.data[i + 2] = me * 255;
-    orm.data[i + 3] = 255;
+    od[i] = 255;
+    od[i + 1] = Math.max(0, Math.min(255, ro * 255));
+    od[i + 2] = me * 255;
+    od[i + 3] = 255;
     const bv = lum * 255;
-    bump.data[i] = bump.data[i + 1] = bump.data[i + 2] = bv;
-    bump.data[i + 3] = 255;
+    bd[i] = bd[i + 1] = bd[i + 2] = bv;
+    bd[i + 3] = 255;
   }
   octx.putImageData(orm, 0, 0);
   bctx.putImageData(bump, 0, 0);
@@ -257,14 +258,26 @@ export function waterNormalTexture(size = 512) {
     waves.push([fx, fy, 1 / (1 + Math.hypot(fx, fy) * 0.55), Math.random() * Math.PI * 2]);
   }
   const TAU = Math.PI * 2;
+  // (Version 243) cos(α + β) = cos α · cos β − sin α · sin β: los senos y cosenos de cada ola, por columna (α, con su
+  // fase) y por fila (β), se sacan una vez y no en cada píxel (eran siete millones de cosenos al abrir). Sale la misma
+  // ola salvo el último decimal (la textura ya es al azar en cada carga)
+  const nw = waves.length, cu = new Float64Array(nw * size), su = new Float64Array(nw * size);
+  const cv = new Float64Array(nw * size), sv = new Float64Array(nw * size);
+  const WX = waves.map(o => o[0]), WY = waves.map(o => o[1]), WA = waves.map(o => o[2]);
+  waves.forEach(([fx, fy, , ph], w) => {
+    for (let t = 0; t < size; t++) {
+      const al = TAU * fx * (t / size) + ph, be = TAU * fy * (t / size);
+      cu[w * size + t] = Math.cos(al); su[w * size + t] = Math.sin(al);
+      cv[w * size + t] = Math.cos(be); sv[w * size + t] = Math.sin(be);
+    }
+  });
   for (let y = 0; y < size; y++) {
     for (let x = 0; x < size; x++) {
       let dx = 0, dy = 0;
-      const u = x / size, v = y / size;
-      for (const [fx, fy, a, ph] of waves) {
-        const k = Math.cos(TAU * (fx * u + fy * v) + ph) * a;
-        dx += k * fx;
-        dy += k * fy;
+      for (let w = 0, iu = x, iv = y; w < nw; w++, iu += size, iv += size) {
+        const k = (cu[iu] * cv[iv] - su[iu] * sv[iv]) * WA[w];
+        dx += k * WX[w];
+        dy += k * WY[w];
       }
       const nx = -dx * 0.045, ny = -dy * 0.045;
       const inv = 1 / Math.hypot(nx, ny, 1);

@@ -269,6 +269,23 @@ function cajaYBola(ng) {
   ng.boundingSphere = new THREE.Sphere(new THREE.Vector3(cx, cy, cz), Math.sqrt(r2));
 }
 
+/**
+ * (Version 243) copia a `out`, seguidos, los trozos de `paso` cifras de A que dice `lista` (de `ini` a `fin`). Los que
+ * van seguidos también en A (lo normal: las losetas guardan el orden de la pieza) se copian de una vez.
+ */
+function copiarTramos(A, out, lista, ini, fin, paso) {
+  let w = 0;
+  for (let q = ini; q < fin;) {
+    let q1 = q + 1;
+    while (q1 < fin && lista[q1] === lista[q1 - 1] + 1) q1++;
+    const r = lista[q] * paso, n = (q1 - q) * paso;
+    if (n >= 64) out.set(A.subarray(r, r + n), w);
+    else for (let c = 0; c < n; c++) out[w + c] = A[r + c];
+    w += n;
+    q = q1;
+  }
+}
+
 /** una pieza gigante, en losetas: ella se queda con la primera y las demás van a las zonas */
 function trocearMalla(o, { touch, usos, zonas, losetas }) {
   const g = o.geometry, pos = g.attributes.position, idx = g.index ? g.index.array : null;
@@ -306,12 +323,8 @@ function trocearMalla(o, { touch, usos, zonas, losetas }) {
     }
     for (const nm of nombres) {
       const a = g.attributes[nm], s = a.itemSize, A = a.array, out = new A.constructor(nv * s);
-      if (idx) {
-        for (let i = 0, w = 0; i < nv; i++) { const r = viejos[i] * s; for (let c = 0; c < s; c++) out[w++] = A[r + c]; }
-      } else {
-        const paso = 3 * s;
-        for (let q = t0, w = 0; q < t1; q++) { const r = orden[q] * paso; for (let c = 0; c < paso; c++) out[w++] = A[r + c]; }
-      }
+      if (idx) copiarTramos(A, out, viejos, 0, nv, s);
+      else copiarTramos(A, out, orden, t0, t1, 3 * s);
       const na = new THREE.BufferAttribute(out, s, a.normalized);
       if (soltar) na.onUpload(function () { this.array = null; });
       ng.setAttribute(nm, na);

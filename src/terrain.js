@@ -38,12 +38,23 @@ export const terrainUniforms = {
 /** rasteriza el agua (mar menos islotes, y el Charco) en una malla: 1 = agua */
 function rasterWater(map, nx, nz, x0, z0, cell) {
   const mark = new Uint8Array(nx * nz);
+  // (Version 243) en cada fila solo se miran los lados que pueden cruzarla (los que empiezan por debajo y aún no han
+  // acabado), con la misma cuenta y el mismo orden después de ordenar: antes cada fila repasaba toda la costa
   const fill = (poly, v) => {
+    const lados = [];
+    for (let i = 0, k = poly.length - 1; i < poly.length; k = i++) {
+      const [ax, az] = poly[k], [bx, bz] = poly[i];
+      const lo = Math.min(az, bz), hi = Math.max(az, bz);
+      if (lo === lo && hi === hi) lados.push({ ax, az, bx, bz, lo, hi });   // con NaN nunca cruza una fila
+    }
+    lados.sort((p, q) => p.lo - q.lo);
+    let sig = 0, vivos = [];
     for (let j = 0; j < nz; j++) {
       const z = z0 + (j + 0.5) * cell;
+      while (sig < lados.length && lados[sig].lo <= z) vivos.push(lados[sig++]);
+      if (vivos.some(l => l.hi <= z)) vivos = vivos.filter(l => l.hi > z);
       const xs = [];
-      for (let i = 0, k = poly.length - 1; i < poly.length; k = i++) {
-        const [ax, az] = poly[k], [bx, bz] = poly[i];
+      for (const { ax, az, bx, bz } of vivos) {
         if ((az > z) !== (bz > z)) xs.push(ax + (z - az) / (bz - az) * (bx - ax));
       }
       xs.sort((a, b) => a - b);

@@ -3990,3 +3990,26 @@ Version 242 (19-12-2026) - Arranque mas rapido: cuestas guardadas y cinco repaso
 - Nuevo: src/cuestasGuardadas.js y public/map/cuestas.bin (900 KB). Cambiados: src/desniveles/comun.js, src/main.js,
   src/puenteRayas.js, src/interiorKit.js, src/paradasGuagua.js, src/piraguas.js, src/aligerar.js, MAPA_CODIGO.md.
   Copia de antes en _copia_antes_v242.
+
+Version 243 (19-12-2026) - Arranque mas rapido otra vez: doce repasos que se hacian de mas
+- Pedido de Jose Manuel: seguir mejorando la carga sin parar.
+- Todo da el mismo resultado que antes; solo se hace menos trabajo para llegar a el:
+  - Al echar atras una fachada solo se miran los rotulos de alrededor, no todos los del mapa (ajusteCalles.js).
+  - Las rejillas de «¿aqui hay calzada?» guardan un bit por casilla en vez de un Set de millones de numeros
+    (casillas.js: CasillasMarcadas; main.js, props.js, naturaleza.js).
+  - La mascara del mar: en cada fila solo los lados de la costa que la cruzan (terrain.js).
+  - Las olas del mar: los senos y cosenos por fila y por columna, no en cada pixel (textures.js; mismos bytes).
+  - Paseo del Charco y Calle Real: las calles cercanas por casillas y la caja de la linea antes de medir (zones.js).
+  - Senales de stop y ceda: solo las calles que acaban cerca (senales.js).
+  - Aparcamientos: la caja de cada edificio antes de mirar su contorno (aparcamientosTenderete.js).
+  - Las terrazas del Charco leen el suelo directamente del arreglo (piraguas.js).
+  - Las calles del norte: la caja de cada calle antes de medirla tramo a tramo (public/extras/arrecife-mapa.js).
+  - El suelo de las trincheras se escribe directamente en los arreglos (suelos.js) y el troceado de las losetas
+    copia de golpe los tramos seguidos (aligerar.js).
+  - La letra del rotulo de Maccheroni (Yellowtail) se empieza a bajar al abrir; antes la carga se paraba a esperarla
+    a mitad (maccheroni.js). Si al abrir no estaba lista, se pide como antes.
+- Medido en un movil lento simulado (procesador 4 veces mas lento), hasta que sale el menu: 52,5 s con la 242 y
+  44,5 s con la 243. En el PC: 14 s antes, 12 s ahora. Tras pulsar Empezar: unos 13 s, igual que antes.
+- Comprobado: las 436 piezas del mapa (relieve y mar incluidos) salen igual que en la 241, en PC y en movil; la escena
+  igual salvo lo que ya cambia en cada carga (lo que se pone al azar); las fotos de las cuatro zonas como antes.
+- Copias de antes en _copia_antes_v243/.

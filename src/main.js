@@ -22,7 +22,7 @@ import { calentarVista, compilarProgramas } from './calentarVista.js';
 import { cargarCuestas, terminarCuestas } from './cuestasGuardadas.js';
 import { montajesHechos } from './montajes.js';
 import { aligerar } from './aligerar.js';
-import { casilla } from './casillas.js';
+import { CasillasMarcadas } from './casillas.js';
 import { swingDoor, closeDoorNow, updateDoors, addCockpit, addDoor, showCarCard, blinkTick, blinkPhase } from './carKit.js';
 import { buildWalkIndex, walkRise } from './aceras.js';
 import { Contramano } from './contramano.js';
@@ -290,7 +290,7 @@ async function init() {
   const onFoot = new OnFoot(scene);
   // rejilla de 6 m con todas las calles, paseos y puentes: encima de ellos se está en seco
   // aunque debajo haya mar (el Puente de las Bolas, la calzada del castillo)
-  const dryGrid = new Set();
+  const dryGrid = new CasillasMarcadas();
   for (const r of map.roads) {
     const half = r.w / 2 + 2.5;
     for (let i = 0; i + 1 < r.p.length; i++) {
@@ -300,7 +300,7 @@ async function init() {
         const x = ax + (bx - ax) * (t / steps), z = az + (bz - az) * (t / steps);
         for (let dx = -half; dx <= half + 0.1; dx += 3) {
           for (let dz = -half; dz <= half + 0.1; dz += 3) {
-            dryGrid.add(casilla(Math.round((x + dx) / 6), Math.round((z + dz) / 6)));
+            dryGrid.add(Math.round((x + dx) / 6), Math.round((z + dz) / 6));
           }
         }
       }
@@ -309,7 +309,7 @@ async function init() {
   /** agua de verdad en (x, z): mar o Charco, y sin calle, puente ni pantalán encima */
   function overWater(x, z) {
     if (!waterAt(x, z)) return false;
-    if (dryGrid.has(casilla(Math.round(x / 6), Math.round(z / 6)))) return false;
+    if (dryGrid.has(Math.round(x / 6), Math.round(z / 6))) return false;
     // el pantalán de la Escuela de Pesca (escuelaMar.js)
     const du = (x - 766.4) * 0.55 + (z + 26.2) * 0.835, dv = -(x - 766.4) * 0.835 + (z + 26.2) * 0.55;
     if (du > -8 && du < 37 && Math.abs(dv) < 4.5) return false;
@@ -317,7 +317,7 @@ async function init() {
   }
   onFoot.waterAt = overWater;   // en el mar o en el Charco se nada (character.js)
   // rejilla fina de la calzada (sin margen): los peatones no se paran en medio de la calle
-  const carGrid = new Set();
+  const carGrid = new CasillasMarcadas();   // (Version 243) como un Set de casillas, más rápido (casillas.js)
   for (const r of map.roads) {
     if (r.ped || r.dirt || r.p.length < 2) continue;
     const half = r.w / 2 + 0.2;
@@ -328,13 +328,13 @@ async function init() {
         const x = ax + (bx - ax) * (t / steps), z = az + (bz - az) * (t / steps);
         for (let dx = -half; dx <= half + 0.1; dx += 1.5) {
           for (let dz = -half; dz <= half + 0.1; dz += 1.5) {
-            carGrid.add(casilla(Math.round((x + dx) / 3), Math.round((z + dz) / 3)));
+            carGrid.add(Math.round((x + dx) / 3), Math.round((z + dz) / 3));
           }
         }
       }
     }
   }
-  peds.onRoad = (x, z) => carGrid.has(casilla(Math.round(x / 3), Math.round(z / 3)));
+  peds.onRoad = (x, z) => carGrid.has(Math.round(x / 3), Math.round(z / 3));
   const headlamps = makeHeadlamps();
   peds.colliders = colliders;
   // peatones y tráfico se ven: la gente espera a que paren los coches y los coches ceden en los pasos

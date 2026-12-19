@@ -395,11 +395,8 @@ export function sobreSuelo(scene, pts) {
     const inv = new THREE.Matrix4().copy(o.matrixWorld).invert(), lb = new THREE.Box3(), q = new THREE.Vector3();
     for (const x of [px0, px1]) for (const z of [pz0, pz1]) for (const y of [-500, 500]) lb.expandByPoint(q.set(x, y, z).applyMatrix4(inv));
     const fuera = (a, b, c, lo, hi) => (a < lo && b < lo && c < lo) || (a > hi && b > hi && c > hi);
-    for (let t = 0; t < n; t += 3) {
-      const ia = idx ? idx.getX(t) : t, ib = idx ? idx.getX(t + 1) : t + 1, ic = idx ? idx.getX(t + 2) : t + 2;
-      if (fuera(pos.getX(ia), pos.getX(ib), pos.getX(ic), lb.min.x, lb.max.x)) continue;
-      if (fuera(pos.getY(ia), pos.getY(ib), pos.getY(ic), lb.min.y, lb.max.y)) continue;
-      if (fuera(pos.getZ(ia), pos.getZ(ib), pos.getZ(ic), lb.min.z, lb.max.z)) continue;
+    // el triángulo (ia, ib, ic) que pasa el descarte: la altura del suelo en los puntos que caen dentro
+    const probar = (ia, ib, ic) => {
       [ia, ib, ic].forEach((i, c) => v[c].fromBufferAttribute(pos, i).applyMatrix4(o.matrixWorld));
       const [A, B, C] = v;
       const minX = Math.min(A.x, B.x, C.x), maxX = Math.max(A.x, B.x, C.x), minZ = Math.min(A.z, B.z, C.z), maxZ = Math.max(A.z, B.z, C.z);
@@ -414,6 +411,26 @@ export function sobreSuelo(scene, pts) {
         const surf = l1 * alto(A.x, A.y, A.z) + l2 * alto(B.x, B.y, B.z) + l3 * alto(C.x, C.y, C.z);
         out[k] = Math.max(out[k], surf - terrainY(x, z));
       });
+    };
+    // (Version 243) con las cifras leídas directamente del arreglo cuando se puede (lo mismo que getX, sin la llamada)
+    if (!pos.isInterleavedBufferAttribute && !pos.normalized && pos.itemSize === 3 && (!idx || !idx.normalized)) {
+      const P = pos.array, I = idx ? idx.array : null;
+      const x0 = lb.min.x, x1 = lb.max.x, y0 = lb.min.y, y1 = lb.max.y, z0 = lb.min.z, z1 = lb.max.z;
+      for (let t = 0; t < n; t += 3) {
+        const a = (I ? I[t] : t) * 3, b = (I ? I[t + 1] : t + 1) * 3, c = (I ? I[t + 2] : t + 2) * 3;
+        if (fuera(P[a], P[b], P[c], x0, x1)) continue;
+        if (fuera(P[a + 1], P[b + 1], P[c + 1], y0, y1)) continue;
+        if (fuera(P[a + 2], P[b + 2], P[c + 2], z0, z1)) continue;
+        probar(a / 3, b / 3, c / 3);
+      }
+      return;
+    }
+    for (let t = 0; t < n; t += 3) {
+      const ia = idx ? idx.getX(t) : t, ib = idx ? idx.getX(t + 1) : t + 1, ic = idx ? idx.getX(t + 2) : t + 2;
+      if (fuera(pos.getX(ia), pos.getX(ib), pos.getX(ic), lb.min.x, lb.max.x)) continue;
+      if (fuera(pos.getY(ia), pos.getY(ib), pos.getY(ic), lb.min.y, lb.max.y)) continue;
+      if (fuera(pos.getZ(ia), pos.getZ(ib), pos.getZ(ic), lb.min.z, lb.max.z)) continue;
+      probar(ia, ib, ic);
     }
   });
   return out;
