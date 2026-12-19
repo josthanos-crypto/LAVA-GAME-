@@ -15,7 +15,7 @@ import { nivelCharco, fondoCharco } from './marea.js';
 
 const PAVE_Y = 0.16;
 // [casco, franja]: cascos blancos con franja de color y algunos pintados enteros (vídeo 10:45, 17:30, 19:45)
-const HULLS = [
+export const HULLS = [
   [0xf2f0ea, 0x2f5f8a], [0xf2f0ea, 0x2f6b4f], [0x2a5f9e, 0xf2f0ea], [0xf2f0ea, 0xb03a2e],
   [0x3e8a4f, 0xf2f0ea], [0xf2f0ea, 0x1f3f6a], [0xf2f0ea, 0xe0b520], [0x1f4f7a, 0xe8e2d4],
 ];
@@ -39,7 +39,7 @@ function paint(g, hex) {
 }
 
 /** barquillo de 4,5 m: casco, franja de color, interior de madera y dos bancos */
-function boatGeometry([hull, band]) {
+export function boatGeometry([hull, band]) {
   const s = new THREE.Shape();
   s.moveTo(0, 2.25);
   s.quadraticCurveTo(0.85, 1.0, 0.8, -1.5);

@@ -29,6 +29,7 @@ import { buildEscuelaZerolo } from '../../escuelaZerolo.js';
 import { buildEsquinaMillares } from '../../esquinaMillares.js';
 import { buildTerrace } from '../../terrace.js';
 import { buildMayor } from '../../mayor.js';
+import { buildSedeVox } from '../../sedeVox.js';
 import { tuneAparcamientoGinory, buildAparcamientoGinory, buildGorrillasGinory } from '../../aparcamientoGinory.js';
 import { tuneCharcoVivo, buildCharcoVivo } from '../../charcoVivo.js';
 import { buildPiraguas, buildPiraguasOrilla } from '../../piraguas.js';
@@ -37,6 +38,9 @@ import { tuneLocalesCharco, buildLocalesCharco } from '../../localesCharco.js';
 import { tuneRestaurantesCharco, buildRestaurantesCharco } from '../../restaurantesCharco.js';
 import { tuneRestaurantesCharco2, buildRestaurantesCharco2 } from '../../restaurantesCharco2.js';
 import { tuneGranHotel, buildGranHotel } from '../../granHotel.js';
+import { tuneCasinoNautico, buildCasinoNautico } from '../../casinoNautico.js';
+import { buildMollito } from '../../mollito.js';
+import { tuneParqueIslasCanarias, buildParqueIslasCanarias } from '../../parqueIslasCanarias.js';
 import { tuneElAlmacen, buildElAlmacen } from '../../elAlmacen.js';
 import { tuneHotelLancelot, buildHotelLancelot } from '../../hotelLancelot.js';
 import { tuneMasLugares, buildMasLugares } from './masLugares.js';
@@ -77,6 +81,9 @@ export function prepararMapa(map) {
   tuneRestaurantesCharco2(map);
   // el Arrecife Gran Hotel: se apunta la torre del mapa para ponerle la piel de las fotos
   tuneGranHotel(map);
+  // (Version 202) el Real Casino Club Náutico y el Parque Islas Canarias como están ahora
+  tuneCasinoNautico(map);
+  tuneParqueIslasCanarias(map);
   // El Almacén de César Manrique: la manzana a una planta encalada y fuera sus rótulos genéricos
   tuneElAlmacen(map);
   // el Hotel Lancelot: fuera su rótulo genérico (lleva el suyo en la fachada)
@@ -92,46 +99,65 @@ export function prepararMapa(map) {
 }
 
 /** primera fase: antes de crear los locales */
-export function construir({ scene, map, colliders, touch }) {
+export function* construir({ scene, map, colliders, touch }) {
   // la playa del Reducto con su gente
   const beach = buildBeach(scene, map, { few: touch });
+  yield;
   // la explanada de la antigua discoteca se quitó (Version 101f): era una losa flotando sobre el mar. Va dentro de la
   // isla; cuando José Manuel diga dónde, se vuelve a montar con explanadaDisco.js (el archivo se conserva)
   const explanadaDisco = null;
   // regata de vela latina delante del Reducto
   const regatta = new Regatta(scene, { touch });
+  yield;
   // zona piloto del Charco de San Ginés: barquillos amarrados (fachadas y muretes en world.js y coast.js)
   const charco = buildCharco(scene, map, { touch });
+  yield;
   // la marea del Charco: llena a las 10 y a las 22, vacía a las 4 y a las 16 (fango, piedras y barquillos varados)
   const marea = buildMarea(scene, map, charco, { touch });
+  yield;
   // los chavales de las piraguas remando por el Charco detrás del monitor (se mueven con el update del Charco)
   buildPiraguas(scene, { charco, touch });
+  yield;
   // Calle Real según el vídeo de referencia: losas grises de fachada a fachada, farolas y bancos
   const calleReal = buildCalleReal(scene, map);
+  yield;
   // la iglesia de San Ginés y su entorno
   buildSanGines(scene, map, colliders);
+  yield;
   // las calles de la iglesia empedradas como en la postal, con la cruz y los laureles de la plaza
   buildPlazaPalmas(scene, map, colliders);
+  yield;
   // parque José Ramírez Cerdá: kiosco de la música, kiosco verde, suelo de ladrillo en espiga y farolas de bola
   const parqueRamirez = buildParqueRamirez(scene);
+  yield;
   // la estatua del Pollo de Arrecife (Heraclio Niz Mesa), al final de la Calle Real
   buildEstatuas(scene, colliders);
+  yield;
   // la Casa Amarilla, con su fachada de azulejo y el reloj
   buildCasaAmarilla(scene, map);
+  yield;
   buildDisaJuanNegrin(scene, colliders);
+  yield;
   // el edificio Atlántida (Multicines, C/ León y Castillo 42) como en la foto
   const atlantida = buildAtlantida(scene);
+  yield;
   buildFajardo(scene);
+  yield;
   // la entrada del Charco: estanque con muros de piedra volcánica, puente azul, esqueleto de ballena y farolas mástil
   const charcoEntrada = buildCharcoEntrada(scene, colliders);
+  yield;
   // la fachada del Ayuntamiento como en la foto (portada de cantería, letras, faroles y la torrecilla)
   const ayuntamiento = buildAyuntamiento(scene);
+  yield;
   // el Castillo de San Gabriel y el Puente de las Bolas
   const fortBridge = buildFortBridge(scene, map, colliders);
+  yield;
   // el aparcamiento grande de enfrente de la Casa Ginory (foto): asfalto, plazas, farolas con guirnaldas y el paso de cebra
   buildAparcamientoGinory(scene, colliders);
+  yield;
   // el Charco Vivo como en la foto: fachada encalada, puertas azules, toldos, rótulo, terraza, farola y árboles
   buildCharcoVivo(scene, colliders, map);
+  yield;
 
   return {
     beach, explanadaDisco, regatta, charco, marea, calleReal, parqueRamirez,
@@ -157,6 +183,8 @@ export async function construirConLocales({ scene, map, colliders, locales, touc
   const terrace = buildTerrace(scene, map, colliders, { locales, touch });
   // el alcalde, en la puerta del Ayuntamiento (se habla con él con T)
   const mayor = buildMayor(map, locales);
+  // (Version 213) la sede de VOX de la Calle Doctor Fleming, con su cartel luminoso y el hombre de la puerta
+  buildSedeVox(scene, map, locales);
   // los gorrillas del aparcamiento de enfrente de la Casa Ginory, con su chaleco amarillo (se habla con ellos con T)
   const gorrillas = buildGorrillasGinory(locales);
   // el grupo de las piraguas en el paseo del Charco, preparándose (se habla con ellos con T)
@@ -170,6 +198,10 @@ export async function construirConLocales({ scene, map, colliders, locales, touc
   const restaurantesCharco2 = buildRestaurantesCharco2(scene, colliders, map, locales);
   // el Arrecife Gran Hotel como en las fotos: la torre de cristal con las franjas blancas y la entrada del norte
   const granHotel = buildGranHotel(scene, colliders, map);
+  // (Version 202) el casino, el mollito de enfrente de la Delegación con sus barquitas y el Parque Islas Canarias
+  buildCasinoNautico(scene, colliders);
+  buildMollito(scene, colliders, { touch });
+  buildParqueIslasCanarias(scene, colliders, { touch });
   // El Almacén como en las fotos: la fachada encalada con la carpintería verde, la celosía y los faroles
   const elAlmacen = buildElAlmacen(scene, colliders, map);
   // el Hotel Lancelot como en la foto: las logias blancas de la fachada de la playa y el paño con el logo

@@ -169,116 +169,170 @@ export function tuneRamblaMedular(map) {
 }
 
 /** se monta con lo demás de Valterra */
-export function buildRamblaMedular(scene, colliders, map) {
-  return {
-    // el Open Mall (vistas de la calle de julio de 2025): el muro granate, el parterre de piedra y la torre de la entrada
-    openMall: buildOpenMall(scene, colliders, map),
-    // el Centro Comercial Arrecife y el Aerofit (vistas de la calle de julio de 2025): la marquesina morada, la escalera y los mástiles
-    ccArrecife: buildCcArrecife(scene, colliders, map),
-    // el Conservatorio y el Teatro El Salinero (vistas de la calle de julio de 2025): la balaustrada, las placas beis y las letras
-    conservatorioTeatro: buildConservatorioTeatro(scene, colliders, map),
-    // el IES Blas Cabrera (vistas de la calle de julio de 2025): el edificio blanco, el muro con la reja y la marquesina azul
-    iesBlasCabrera: buildIesBlasCabrera(scene, colliders, map),
-    // el IES Las Maretas
-    iesLasMaretas: buildIesLasMaretas(scene, colliders, map),
-    // las paradas de guagua de la Rambla
-    paradasRambla: buildParadasRambla(scene, colliders, map),
-    // el cuartel Marqués de Herrera
-    cuartelHerrera: buildCuartelHerrera(scene, colliders, map),
-    // el recinto del cuartel
-    cuartelRecinto: buildCuartelRecinto(scene, colliders, map),
-    // el paso de la calle de Pereyra Galviaty por encima de la circunvalación, que baja en trinchera (se monta cuando
-    // el juego ya está en marcha, porque engancha el sombreador del terreno)
-    trincheras: montarTrincheras(scene, colliders),
-    // las empresas del Grupo Tiagua
-    grupoTiagua: buildGrupoTiagua(scene, colliders, map),
-    // el Bar Picoteros Los Arrieros
-    losArrieros: buildLosArrieros(scene, colliders, map),
-    // la Cafetería - Salón Recreativo Altavista: el edificio entero, las casas de los lados, la terraza y el paseo
-    salonAltavista: buildSalonAltavista(scene, colliders, map),
-    // la gasolinera Plenergy: la explanada, la marquesina, la caseta, las vallas y el jardín de la punta
-    plenergyAltavista: buildPlenergyAltavista(scene, colliders, map),
-    // Las Rapaduras sur: la manzana de Palencia, las casas de la calle Cádiz, la casa 176, los solares de tierra y la grava de la Petroprix
-    rapadurasSur: buildRapadurasSur(scene, colliders, map),
-    // Las Rapaduras norte: el edificio de los balcones, las casas viejas de León y Castillo y de la calle Cádiz, el edificio gris, el jardín, las ruinas y el solar
-    rapadurasNorte: buildRapadurasNorte(scene, colliders, map),
-    // el campo de tierra: la tierra con piedras, escombros y matojos, el aparcamiento de tierra del norte y el muro de la obra de Palencia
-    campoCadiz: buildCampoCadiz(scene, colliders, map),
-    // las casas de la calle Valladolid: los pisos color melocotón, la casa de LOGOS, la casa crema, las terreras y la trasera blanca
-    valladolidOeste: buildValladolidOeste(scene, colliders, map),
-    // el Asadero Jonay: la casa de tres plantas de la esquina, con el bajo de ladrillo, el cartel, los balcones y las persianas de madera
-    asaderoJonay: buildAsaderoJonay(scene, colliders, map),
-    // Confecciones Altavista: la casa de la esquina con los escaparates amarillos y los balcones, y el solar con el portón verde
-    confeccionesAltavista: buildConfeccionesAltavista(scene, colliders, map),
-    // el autolavado: el patio, la valla amarilla, la marquesina de LIMPIEZA DE INTERIORES, la nave con los carteles y el edificio del norte
-    autolavadoParque: buildAutolavadoParque(scene, colliders, map),
-    // la Shell y la cafetería: la marquesina, los surtidores, la tienda, el poste, la explanada y la casa de la terraza roja
-    shellAltavista: buildShellAltavista(scene, colliders, map),
-    // la Hamburguesería Tentempié: la casa rosa de dos plantas, la terraza cerrada, el balcón de aspas y las persianas
-    tentempie: buildTentempie(scene, colliders, map),
-    // el solar de Virgilio Cabrera: la tierra, las rodadas, los escombros, los muros rotos y el matorral
-    solarVirgilio: buildSolarVirgilio(scene, colliders, map),
-    // el solar de Enrique Suárez Lubary: la tierra con hierba y piedras, y el cuarto viejo de bloques con el portón de madera
-    solarLubary: buildSolarLubary(scene, colliders, map),
-    // el IES en Altavista: el edificio de cuatro plantas, los pabellones, el patio, las palmeras, el muro con la cancela y la cafetería de enfrente
-    iesAltavista: buildIesAltavista(scene, colliders, map),
-    // Fran en Peña del Espino 24: la casa de la puerta verde abierta y Fran, que sale, entra y habla
-    franPenaEspino: buildFranPenaEspino(scene, colliders, map),
-    // el Eurospar: la fachada blanca con la franja y las letras rojas, el aparcamiento asfaltado con las plazas en espiga, los pasos de cebra y los coches
-    eurosparAltavista: buildEurosparAltavista(scene, colliders, map),
-    // El Túnel: la casa crema del bar (portón abierto, CaixaBank, balaustradas) y la de la esquina (Hobby Arte, Floristería El Trébol, la esquina redonda)
-    tunelAltavista: buildTunelAltavista(scene, colliders, map),
-    // Donde Yani: la casa canaria blanca de la esquina (pilastras grises, balaustrada, Boutique del Pan, Donde Yani y la cara de Juan Sebastián El Cano)
-    dondeYani: buildDondeYani(scene, colliders, map),
-    // Ca'Mario: el edificio blanco con los chaflanes, los rótulos rojos, la terraza cerrada roja, los locales de Mosta y las caras de La Majada y Peña del Espino
-    caMario: buildCaMario(scene, colliders, map),
-    // Los Geranios: la casa salmón del 23, la blanca del 25 con el bar y la terraza, la vieja del 27 y el solar con el cartel de EN VENTA
-    losGeranios: buildLosGeranios(scene, colliders, map),
-    // el Locutorio: el edificio blanco de tres plantas con la tienda y el toldo, y las dos adosadas crema hasta el solar
-    locutorioAltavista: buildLocutorioAltavista(scene, colliders, map),
-    // la calle Mina al sur: las adosadas crema con la planta de arriba metida, la casa azul y el edificio de las ventanas verdes
-    minaSur: buildMinaSur(scene, colliders, map),
-    // el Bodegón Los Mencey: la casa blanca con el toldo, las mesas, el balcón y el letrero de madera, y la casa alta de las ventanas verdes
-    bodegonMencey: buildBodegonMencey(scene, colliders, map),
-    // Canary-Tel 2 y Suntelco: el edificio crema con la cristalera, los carteles de placas solares, los letreros rojos y las lamas
-    canaryTel: buildCanaryTel(scene, colliders, map),
-    // la esquina de Cervantes: la casa vieja blanca de las persianas verdes y la casa crema de la torre de los ojos de buey, la peluquería y el balcón de madera
-    esquinaCervantes: buildEsquinaCervantes(scene, colliders, map),
-    // la Farmacia y Énalta: la casa del toldo azul, el letrero y la cruz verde, y la casa del letrero lila con el azulejo marrón
-    farmaciaEnalta: buildFarmaciaEnalta(scene, colliders, map),
-    // Suntelco y Endesa: la casa del balcón oscuro con las puertas azuladas, la escalonada del escaparate azul y la del portón verde
-    suntelcoEndesa: buildSuntelcoEndesa(scene, colliders, map),
-    // el 173 y el 175 de León y Castillo
-    almudena175: buildAlmudena175(scene, colliders, map),
-    // el aparcamiento de Padre Claret: el asfalto, los coches y el monumento
-    aparcamientoPadreClaret: buildAparcamientoPadreClaret(scene, colliders, map),
-    // las adosadas de León y Castillo: las casas blancas de la esquina, los porches, las celosías, las ventanas y los dos pasajes
-    adosadasLyC: buildAdosadasLyC(scene, colliders, map),
-    // el Snack Bar Los Picachos: la persiana ocre, la puerta abierta, los letreros verdes y la cara de Fasnia con la ventanilla y el toldo
-    snackLosPicachos: buildSnackLosPicachos(scene, colliders, map),
-    // el 169, el 165, el 163 metido y Compafric
-    compafricLyC: buildCompafricLyC(scene, colliders, map),
-    // el 159 de la terraza, el 157 de la espadaña, OTIS, el callejón, la Cafetería Churrería El Colorao y el solar
-    coloraoLyC: buildColoraoLyC(scene, colliders, map),
-    // la mediana de pitas y matas granate de León y Castillo, de El Salvador a la Rambla
-    medianaLyC: buildMedianaLyC(scene),
-    // el 46 y el 44 de Fray Luis de León
-    frayLuisNorte: buildFrayLuisNorte(scene, colliders, map),
-    // el 42, las traseras de Compafric, del 157, de OTIS y de El Colorao por Fray Luis de León
-    frayLuisSur: buildFrayLuisSur(scene, colliders, map),
-    // las adosadas crema de Fasnia y Marcia
-    fasniaCrema: buildFasniaCrema(scene, colliders, map),
-    // las adosadas crema por la calle de atrás, los dos pasajes y el patio del muro de piedra
-    adosadasVonBuch: buildAdosadasVonBuch(scene, colliders, map),
-    // la acera del oeste de Fray Luis de León
-    frayLuisOeste: buildFrayLuisOeste(scene, colliders, map),
-    // el 25 de Telésforo Bravo y el patio de los garajes
-    telesforoBravo: buildTelesforoBravo(scene, colliders, map),
-    // el aparcamiento de tierra de Guillermo Topham
-    aparcamientoTopham: buildAparcamientoTopham(scene, colliders, map),
-    // la Escuela de Arte Pancho Lasso (vistas de la calle de julio de 2025): el cuerpo rojo con las letras, la verja y la torre roja
-    escuelaArte: buildEscuelaArte(scene, colliders, map),
-    // la parroquia de Altavista (vista de la calle de julio de 2025): el muro encalado, el pretil de curvas y la puerta marrón
-    iglesiaAltavista: buildIglesiaAltavista(scene, colliders, map),
-  };
+export function* buildRamblaMedular(scene, colliders, map) {
+  const r = {};
+  // el Open Mall (vistas de la calle de julio de 2025): el muro granate, el parterre de piedra y la torre de la entrada
+  r.openMall = buildOpenMall(scene, colliders, map);
+  yield;
+  // el Centro Comercial Arrecife y el Aerofit (vistas de la calle de julio de 2025): la marquesina morada, la escalera y los mástiles
+  r.ccArrecife = buildCcArrecife(scene, colliders, map);
+  yield;
+  // el Conservatorio y el Teatro El Salinero (vistas de la calle de julio de 2025): la balaustrada, las placas beis y las letras
+  r.conservatorioTeatro = buildConservatorioTeatro(scene, colliders, map);
+  yield;
+  // el IES Blas Cabrera (vistas de la calle de julio de 2025): el edificio blanco, el muro con la reja y la marquesina azul
+  r.iesBlasCabrera = buildIesBlasCabrera(scene, colliders, map);
+  yield;
+  // el IES Las Maretas
+  r.iesLasMaretas = buildIesLasMaretas(scene, colliders, map);
+  yield;
+  // las paradas de guagua de la Rambla
+  r.paradasRambla = buildParadasRambla(scene, colliders, map);
+  yield;
+  // el cuartel Marqués de Herrera
+  r.cuartelHerrera = buildCuartelHerrera(scene, colliders, map);
+  yield;
+  // el recinto del cuartel
+  r.cuartelRecinto = buildCuartelRecinto(scene, colliders, map);
+  yield;
+  // el paso de la calle de Pereyra Galviaty por encima de la circunvalación, que baja en trinchera (se monta cuando
+  // el juego ya está en marcha, porque engancha el sombreador del terreno)
+  r.trincheras = montarTrincheras(scene, colliders);
+  yield;
+  // las empresas del Grupo Tiagua
+  r.grupoTiagua = buildGrupoTiagua(scene, colliders, map);
+  yield;
+  // el Bar Picoteros Los Arrieros
+  r.losArrieros = buildLosArrieros(scene, colliders, map);
+  yield;
+  // la Cafetería - Salón Recreativo Altavista: el edificio entero, las casas de los lados, la terraza y el paseo
+  r.salonAltavista = buildSalonAltavista(scene, colliders, map);
+  yield;
+  // la gasolinera Plenergy: la explanada, la marquesina, la caseta, las vallas y el jardín de la punta
+  r.plenergyAltavista = buildPlenergyAltavista(scene, colliders, map);
+  yield;
+  // Las Rapaduras sur: la manzana de Palencia, las casas de la calle Cádiz, la casa 176, los solares de tierra y la grava de la Petroprix
+  r.rapadurasSur = buildRapadurasSur(scene, colliders, map);
+  yield;
+  // Las Rapaduras norte: el edificio de los balcones, las casas viejas de León y Castillo y de la calle Cádiz, el edificio gris, el jardín, las ruinas y el solar
+  r.rapadurasNorte = buildRapadurasNorte(scene, colliders, map);
+  yield;
+  // el campo de tierra: la tierra con piedras, escombros y matojos, el aparcamiento de tierra del norte y el muro de la obra de Palencia
+  r.campoCadiz = buildCampoCadiz(scene, colliders, map);
+  yield;
+  // las casas de la calle Valladolid: los pisos color melocotón, la casa de LOGOS, la casa crema, las terreras y la trasera blanca
+  r.valladolidOeste = buildValladolidOeste(scene, colliders, map);
+  yield;
+  // el Asadero Jonay: la casa de tres plantas de la esquina, con el bajo de ladrillo, el cartel, los balcones y las persianas de madera
+  r.asaderoJonay = buildAsaderoJonay(scene, colliders, map);
+  yield;
+  // Confecciones Altavista: la casa de la esquina con los escaparates amarillos y los balcones, y el solar con el portón verde
+  r.confeccionesAltavista = buildConfeccionesAltavista(scene, colliders, map);
+  yield;
+  // el autolavado: el patio, la valla amarilla, la marquesina de LIMPIEZA DE INTERIORES, la nave con los carteles y el edificio del norte
+  r.autolavadoParque = buildAutolavadoParque(scene, colliders, map);
+  yield;
+  // la Shell y la cafetería: la marquesina, los surtidores, la tienda, el poste, la explanada y la casa de la terraza roja
+  r.shellAltavista = buildShellAltavista(scene, colliders, map);
+  yield;
+  // la Hamburguesería Tentempié: la casa rosa de dos plantas, la terraza cerrada, el balcón de aspas y las persianas
+  r.tentempie = buildTentempie(scene, colliders, map);
+  yield;
+  // el solar de Virgilio Cabrera: la tierra, las rodadas, los escombros, los muros rotos y el matorral
+  r.solarVirgilio = buildSolarVirgilio(scene, colliders, map);
+  yield;
+  // el solar de Enrique Suárez Lubary: la tierra con hierba y piedras, y el cuarto viejo de bloques con el portón de madera
+  r.solarLubary = buildSolarLubary(scene, colliders, map);
+  yield;
+  // el IES en Altavista: el edificio de cuatro plantas, los pabellones, el patio, las palmeras, el muro con la cancela y la cafetería de enfrente
+  r.iesAltavista = buildIesAltavista(scene, colliders, map);
+  yield;
+  // Fran en Peña del Espino 24: la casa de la puerta verde abierta y Fran, que sale, entra y habla
+  r.franPenaEspino = buildFranPenaEspino(scene, colliders, map);
+  yield;
+  // el Eurospar: la fachada blanca con la franja y las letras rojas, el aparcamiento asfaltado con las plazas en espiga, los pasos de cebra y los coches
+  r.eurosparAltavista = buildEurosparAltavista(scene, colliders, map);
+  yield;
+  // El Túnel: la casa crema del bar (portón abierto, CaixaBank, balaustradas) y la de la esquina (Hobby Arte, Floristería El Trébol, la esquina redonda)
+  r.tunelAltavista = buildTunelAltavista(scene, colliders, map);
+  yield;
+  // Donde Yani: la casa canaria blanca de la esquina (pilastras grises, balaustrada, Boutique del Pan, Donde Yani y la cara de Juan Sebastián El Cano)
+  r.dondeYani = buildDondeYani(scene, colliders, map);
+  yield;
+  // Ca'Mario: el edificio blanco con los chaflanes, los rótulos rojos, la terraza cerrada roja, los locales de Mosta y las caras de La Majada y Peña del Espino
+  r.caMario = buildCaMario(scene, colliders, map);
+  yield;
+  // Los Geranios: la casa salmón del 23, la blanca del 25 con el bar y la terraza, la vieja del 27 y el solar con el cartel de EN VENTA
+  r.losGeranios = buildLosGeranios(scene, colliders, map);
+  yield;
+  // el Locutorio: el edificio blanco de tres plantas con la tienda y el toldo, y las dos adosadas crema hasta el solar
+  r.locutorioAltavista = buildLocutorioAltavista(scene, colliders, map);
+  yield;
+  // la calle Mina al sur: las adosadas crema con la planta de arriba metida, la casa azul y el edificio de las ventanas verdes
+  r.minaSur = buildMinaSur(scene, colliders, map);
+  yield;
+  // el Bodegón Los Mencey: la casa blanca con el toldo, las mesas, el balcón y el letrero de madera, y la casa alta de las ventanas verdes
+  r.bodegonMencey = buildBodegonMencey(scene, colliders, map);
+  yield;
+  // Canary-Tel 2 y Suntelco: el edificio crema con la cristalera, los carteles de placas solares, los letreros rojos y las lamas
+  r.canaryTel = buildCanaryTel(scene, colliders, map);
+  yield;
+  // la esquina de Cervantes: la casa vieja blanca de las persianas verdes y la casa crema de la torre de los ojos de buey, la peluquería y el balcón de madera
+  r.esquinaCervantes = buildEsquinaCervantes(scene, colliders, map);
+  yield;
+  // la Farmacia y Énalta: la casa del toldo azul, el letrero y la cruz verde, y la casa del letrero lila con el azulejo marrón
+  r.farmaciaEnalta = buildFarmaciaEnalta(scene, colliders, map);
+  yield;
+  // Suntelco y Endesa: la casa del balcón oscuro con las puertas azuladas, la escalonada del escaparate azul y la del portón verde
+  r.suntelcoEndesa = buildSuntelcoEndesa(scene, colliders, map);
+  yield;
+  // el 173 y el 175 de León y Castillo
+  r.almudena175 = buildAlmudena175(scene, colliders, map);
+  yield;
+  // el aparcamiento de Padre Claret: el asfalto, los coches y el monumento
+  r.aparcamientoPadreClaret = buildAparcamientoPadreClaret(scene, colliders, map);
+  yield;
+  // las adosadas de León y Castillo: las casas blancas de la esquina, los porches, las celosías, las ventanas y los dos pasajes
+  r.adosadasLyC = buildAdosadasLyC(scene, colliders, map);
+  yield;
+  // el Snack Bar Los Picachos: la persiana ocre, la puerta abierta, los letreros verdes y la cara de Fasnia con la ventanilla y el toldo
+  r.snackLosPicachos = buildSnackLosPicachos(scene, colliders, map);
+  yield;
+  // el 169, el 165, el 163 metido y Compafric
+  r.compafricLyC = buildCompafricLyC(scene, colliders, map);
+  yield;
+  // el 159 de la terraza, el 157 de la espadaña, OTIS, el callejón, la Cafetería Churrería El Colorao y el solar
+  r.coloraoLyC = buildColoraoLyC(scene, colliders, map);
+  yield;
+  // la mediana de pitas y matas granate de León y Castillo, de El Salvador a la Rambla
+  r.medianaLyC = buildMedianaLyC(scene);
+  yield;
+  // el 46 y el 44 de Fray Luis de León
+  r.frayLuisNorte = buildFrayLuisNorte(scene, colliders, map);
+  yield;
+  // el 42, las traseras de Compafric, del 157, de OTIS y de El Colorao por Fray Luis de León
+  r.frayLuisSur = buildFrayLuisSur(scene, colliders, map);
+  yield;
+  // las adosadas crema de Fasnia y Marcia
+  r.fasniaCrema = buildFasniaCrema(scene, colliders, map);
+  yield;
+  // las adosadas crema por la calle de atrás, los dos pasajes y el patio del muro de piedra
+  r.adosadasVonBuch = buildAdosadasVonBuch(scene, colliders, map);
+  yield;
+  // la acera del oeste de Fray Luis de León
+  r.frayLuisOeste = buildFrayLuisOeste(scene, colliders, map);
+  yield;
+  // el 25 de Telésforo Bravo y el patio de los garajes
+  r.telesforoBravo = buildTelesforoBravo(scene, colliders, map);
+  yield;
+  // el aparcamiento de tierra de Guillermo Topham
+  r.aparcamientoTopham = buildAparcamientoTopham(scene, colliders, map);
+  yield;
+  // la Escuela de Arte Pancho Lasso (vistas de la calle de julio de 2025): el cuerpo rojo con las letras, la verja y la torre roja
+  r.escuelaArte = buildEscuelaArte(scene, colliders, map);
+  yield;
+  // la parroquia de Altavista (vista de la calle de julio de 2025): el muro encalado, el pretil de curvas y la puerta marrón
+  r.iglesiaAltavista = buildIglesiaAltavista(scene, colliders, map);
+  yield;
+  return r;
 }

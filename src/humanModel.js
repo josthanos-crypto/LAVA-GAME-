@@ -208,7 +208,8 @@ export function buildHuman(opts = {}) {
     add(ell(1, Math.max(rx * 0.8, 0.12), 0.06, 0.06, 0, neckY - 0.085, -(rz + 0.075), 12, 7), shade(top, 0.8), B.spine);
     if (!lo) {
       for (const sx of [-1, 1]) add(box(0.012, 0.16, 0.012, sx * 0.04, neckY - 0.16, rz * 0.93), cloth(0xe8e4da), B.spine);
-      add(box(rx * 1.05, 0.15, 0.03, 0, hem - 0.12, rz * 0.97), shade(top, 0.9), B.spine);
+      const [, wx, wz] = ringAt(cutRings, hem + 0.1);
+      add(box(wx * 1.1, 0.13, 0.02, 0, hem + 0.1, wz * 1.0), shade(top, 0.9), B.spine);
     }
   }
   // cuello de la camiseta (canalé)

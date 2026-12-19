@@ -129,80 +129,117 @@ export function prepararMapa(map) {
 }
 
 /** primera fase: antes de crear los locales */
-export function construir({ scene, map, colliders }) {
+export function* construir({ scene, map, colliders }) {
   // los locales de la calle del tanatorio (fotos): la Taquería Dichell Fusión's, el Oishi y la correduría Graciplus
   buildLocalesTanatorio(scene, colliders, map);
+  yield;
   // el parque de piedra entre el Hospital Insular y la Escuela de Pesca
   buildParqueHospital(scene, colliders);
+  yield;
   // el Hospital Insular (fotos): el jardín que sube a la puerta, el porche, el aparcamiento y el cartel con el buzón
   buildHospitalInsular(scene, colliders);
+  yield;
   buildEscuelaPesca(scene, colliders);
+  yield;
   // el parking de los médicos del Hospital Insular
   buildParkingMedicos(scene, colliders);
+  yield;
   // la trasera de la Escuela de Pesca, con el pantalán y los barcos naranjas, y el paseo de Olof Palme
   buildEscuelaMar(scene, colliders);
+  yield;
   // la Comisaría de Policía Nacional, pasado el tanatorio (bandas de ventanas, marquesina y valla)
   buildComisaria(scene, colliders);
+  yield;
   // el parque infantil del dinosaurio, frente al tanatorio, junto a la avenida
   buildParqueDino(scene, colliders);
+  yield;
   // el Castillo de San José con su explanada de esculturas (terrain.js alisa la loma)
   buildCastilloSanJose(scene, colliders);
+  yield;
   // el Bar Cafetería La Estación (foto de la calle): la nave blanca, la entrada del bar y la valla verde
   buildLaEstacion(scene, colliders, map);
+  yield;
   // La Vela Café (foto de noviembre de 2025): la fachada gris con el logo redondo, la cristalera y la terraza de mamparas
   buildLaVela(scene, colliders, map);
+  yield;
   // la bombonería La Corona (foto de mayo de 2021): el panel gris con el logo de la corona y la cristalera
   buildLaCorona(scene, colliders, map);
+  yield;
   // el paseo de losas de la Marina Lanzarote, de las tiendas al borde del agua (antes se veía como agua)
   buildPaseoMarina(scene);
+  yield;
   // la zapatería Terali (foto de abril de 2022): el frente azul con ZAPATOS · TERALI · SHOES y sus escaparates
   buildTerali(scene, colliders, map);
+  yield;
   // los pantalanes de la Marina Lanzarote, de la A a la L, con sus fingers, sus tomas y los barcos amarrados
   buildPantalanesMarina(scene);
+  yield;
   // la plaza del norte de la Marina: el borde del muelle de losas y las letras «marina lanzarote»
   buildPlazaMarina(scene, map);
+  yield;
   // Karma (foto de septiembre de 2025): la terraza de lamas con luz verde, el murete de plantas y las letras de cobre
   buildKarma(scene, colliders, map);
+  yield;
   // Intrigo (foto de mayo de 2023): la banda negra con INTRIGO, la cristalera con el bar dentro y el ficus
   buildIntrigo(scene, colliders, map);
+  yield;
   // la pasarela peatonal de la Marina sobre el agua, y el monolito con el mástil en la esquina de la plaza
   buildPasarelaMarina(scene, colliders, map);
+  yield;
   // el varadero del sur de la Marina: los barcos en sus cunas, la grúa pórtico y los dos muelles de la grúa
   buildVaraderoMarina(scene, colliders, map);
+  yield;
   // el dique de la Marina: el muro blanco, las farolas de dos brazos y los bloques de la escollera
   buildDiqueMarina(scene, colliders, map);
+  yield;
   // los aparcamientos de la Marina: las rayas de las plazas en batería (los coches los pone parked.js)
   buildAparcamientosMarina(scene, map);
+  yield;
   // el Bar Bahía de Nao (fotos de 2024 y 2025): la puerta azul, el letrero con el timón y la terraza de las sombrillas blancas
   buildBahiaDeNao(scene, colliders, map);
+  yield;
   // el Bar El Telamon (vista de la calle de julio de 2025): el hueco de chapa marrón, los barriles y el letrero del barco
   buildElTelamon(scene, colliders, map);
+  yield;
   // Ali's Kebab (vista de la calle de julio de 2025): el granito gris y negro, las ventanas de los platos y el letrero del doner
   buildAlisKebab(scene, colliders, map);
+  yield;
   // el Pasa Pa Dentro (vista de la calle de julio de 2025): el bajo rosado, la pérgola negra y las casas viejas de los lados
   buildPasaPaDentro(scene, colliders, map);
+  yield;
   // el Bar Tarragona (vista de la calle de julio de 2025): la entrada con escalones, el letrero negro y el edificio de encima
   buildBarTarragona(scene, colliders, map);
+  yield;
   // el bar del 83 de Pérez Galdós (vista de la calle de julio de 2025): las dos terreras y el edificio de la farmacia
   buildBarNoray(scene, colliders, map);
+  yield;
   // el edificio del Costa Azul Sushi (vistas de la calle de julio de 2025): la fachada de la Rambla y las dos puntas
   buildCostaAzulSushi(scene, colliders, map);
+  yield;
   // el Centro de Salud de Valterra (vistas de la calle de julio de 2025): las dos alas, la plaza de la entrada y el fondo
   buildCentroSaludValterra(scene, colliders, map);
+  yield;
   // la cara de Urgencias por Clavijo y Fajardo (vistas de la calle de julio de 2025): tres plantas y la entrada
   buildUrgenciasValterra(scene, colliders, map);
+  yield;
   // la esquina de Cáceres con Clavijo y Fajardo (vistas de la calle de julio de 2025): el amarillo, el crema y el blanco
   buildEsquinaCaceres(scene, colliders, map);
+  yield;
   // la cara de Pérez Galdós (vistas de la calle de julio de 2025): el bloque de pisos blanco y el amarillo de la esquina
   buildPerezGaldos94(scene, colliders, map);
+  yield;
   // las casas de enfrente de Urgencias (vistas de la calle de julio de 2025): la fila encalada con sus patios
   buildCasasMarina(scene, colliders, map);
+  yield;
   // los dúplex de Clavijo y Fajardo (vistas de la calle de julio de 2025): la esquina, la fila y la casa del 34
   buildCasasClavijo(scene, colliders, map);
+  yield;
   // el bloque de pisos blanco por Clavijo y Fajardo (vistas de la calle de julio de 2025): portales y balcones
   buildClavijoNorte(scene, colliders, map);
+  yield;
   // lo de la Rambla Medular (desde el 09/11/2026), que va en ramblaMedular.js
-  buildRamblaMedular(scene, colliders, map);
+  yield* buildRamblaMedular(scene, colliders, map);
+  yield;
 
   return {};
 }

@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { asphaltTexture, sidewalkTexture } from './textures.js';
+import { asphaltTexture, sidewalkTexture, compartida } from './textures.js';
 
 /**
  * ROTONDA DEL CABILDO (Arrecife): la glorieta grande por la que pasa la Avenida
@@ -29,7 +29,7 @@ const R_BORDE = R_EJE + ANCHO / 2;       // 36,94: borde exterior de la calzada
 const R_ACERA = 39.8;                    // borde exterior de la acera de la rotonda
 const Y_CALZADA = 0.185;                 // 2,5 cm por encima de las calzadas del mundo (0,16)
 const Y_PINTURA = 0.196;
-const Y_ACERA = 0.268;                   // 8 mm por encima de las aceras del mundo (0,26)
+const Y_ACERA = 0.285;                   // (Version 193) 2,5 cm por encima de las aceras del mundo (0,26): con 8 mm se pisaban y salían cuadros
 const TAU = Math.PI * 2;
 
 /** redondeces: la máscara circular que borra lo viejo dentro del anillo */
@@ -256,13 +256,13 @@ export function buildRotondaCabildo(scene, map) {
   grupo.name = 'rotondaCabildo';
 
   // 2. calzada: un anillo limpio y circular encima del anterior
-  const asfaltoTex = asphaltTexture(8);
+  const asfaltoTex = compartida(asphaltTexture, 8);
   const asfalto = new THREE.Mesh(anilloGeo(R_IN, R_BORDE + 0.02, 0, TAU, Y_CALZADA, 'asfalto'), pbr(asfaltoTex));
   asfalto.receiveShadow = true;
   grupo.add(asfalto);
 
   // 3. acera alrededor, con un hueco en cada salida
-  const aceraTex = sidewalkTexture(8);
+  const aceraTex = compartida(sidewalkTexture, 8);
   const aceraMat = pbr(aceraTex, 1.4);
   aceraMat.side = THREE.DoubleSide;
   const piedra = new THREE.MeshStandardMaterial({ color: 0xd8d4cc, roughness: 0.8 });

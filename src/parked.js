@@ -28,6 +28,8 @@ export class ParkedCars {
     const avoid = [
       ...(map.signs || []).filter(s => s.k === 'food').map(s => [s.x + s.nx * 2.6, s.z + s.nz * 2.6]),
       ...(map.benches || []).map(([x, z]) => [x, z]),
+      // (Version 211) ni encima de las paradas de taxi (taxisPuertoDelCarmen.js)
+      ...(map.taxiSpots || []).map(([x, z]) => [x, z]),
     ];
     let id = 0;
     (map.roads || []).forEach((r, ri) => {
@@ -110,6 +112,18 @@ export class ParkedCars {
       const { type, color } = pickModel(hash(id * 5.7), hash(id * 9.1));
       if (type === 'taxi') continue;
       const spot = { id, x, z, heading, roll: 0, type, color, brand: hash(id * 4.7) < BRAND_SHARE, taken: false, cx: x, cz: z, lot: true };
+      this.spots.push(spot);
+      const k = Math.floor(x / CELL) + ',' + Math.floor(z / CELL);
+      if (!this.grid.has(k)) this.grid.set(k, []);
+      this.grid.get(k).push(spot);
+    }
+    // (Version 211) las paradas de taxi de Puerto del Carmen (map.taxiSpots: [x, z, rumbo]): taxis de Tías, y casi
+    // siempre hay alguno fuera haciendo una carrera
+    // (Version 216) la plaza puede decir su modelo de taxi (las de Costa Teguise: el taxi de siempre)
+    for (const [x, z, heading, tipo] of map.taxiSpots || []) {
+      id++;
+      if (hash(id * 3.1) > 0.8) continue;
+      const spot = { id, x, z, heading, roll: 0, type: tipo || 'taxiTias', color: 0xf2f2f2, brand: false, taken: false, cx: x, cz: z, lot: true };
       this.spots.push(spot);
       const k = Math.floor(x / CELL) + ',' + Math.floor(z / CELL);
       if (!this.grid.has(k)) this.grid.set(k, []);

@@ -146,14 +146,18 @@ export function paveMaterial(tex, color = 0xffffff) {
 
 /** triángulos planos a la altura y, con la textura por metros del mundo y la cara hacia arriba */
 function flatGeometry(tris, y, mpt) {
-  const pos = [], uv = [];
+  // (Version 243) directamente en los arreglos de 32 bits, sin listas intermedias (lo mismo que pasar las listas)
+  const pos = new Float32Array(tris.length * 9), uv = new Float32Array(tris.length * 6);
+  let p = 0, u = 0;
+  const poner = (x, z) => { pos[p++] = x; pos[p++] = y; pos[p++] = z; uv[u++] = x / mpt; uv[u++] = -z / mpt; };
   for (const [P, Q, R] of tris) {
     const up = ((Q[0] - P[0]) * (R[1] - P[1]) - (Q[1] - P[1]) * (R[0] - P[0])) < 0;
-    for (const [x, z] of (up ? [P, Q, R] : [P, R, Q])) { pos.push(x, y, z); uv.push(x / mpt, -z / mpt); }
+    poner(P[0], P[1]);
+    if (up) { poner(Q[0], Q[1]); poner(R[0], R[1]); } else { poner(R[0], R[1]); poner(Q[0], Q[1]); }
   }
   const g = new THREE.BufferGeometry();
-  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
-  g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
+  g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  g.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
   g.computeVertexNormals();
   return g;
 }

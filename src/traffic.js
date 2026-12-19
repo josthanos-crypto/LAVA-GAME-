@@ -1,8 +1,11 @@
+import { carrilDerecho } from './circunvalacion.js';
 import * as THREE from 'three';
-import { randomTrafficCar } from './carModels.js';
+import { randomTrafficCar, makeCar } from './carModels.js';
 import { roadSigns, lightState } from './senales.js';
+import { partirEnCruces } from './trafficCruces.js';
 import { addIndicators, blinkPhase } from './carKit.js';
 import { makeGuagua, GUAGUA_LEN } from './guaguas.js';
+import { makeGuaguaInterurbana, GUAGUA_INTER_LEN } from './guaguasInterurbanas.js';
 
 const N_CARS = 26;
 const STOP_LINE = 3.6;      // dónde se para el coche antes del cruce (m)
@@ -14,8 +17,9 @@ const CAR_LEN = 4.5;        // largo de un coche normal: las guaguas (guaguas.js
 function endKey(p) { return Math.round(p[0]) + ',' + Math.round(p[1]); }
 
 /** las guaguas van por las avenidas, las calles anchas (con su anchura de antes de ajustarla a las fachadas) y
- *  las calles que tienen parada (paradasGuagua.js) */
-function busRoad(r) { return !!r.major || (r.wOsm || r.w) >= 8 || !!r._paradas; }
+ *  las calles que tienen parada (paradasGuagua.js); en Puerto del Carmen, además, por toda la calle que tiene alguna
+ *  parada (r.guagua, Version 211: la Avenida de las Playas entera, que es estrecha y de un sentido) */
+function busRoad(r) { return !!r.major || (r.wOsm || r.w) >= 8 || !!r._paradas || !!r.guagua; }
 
 const PARADA_S = 8;   // segundos que la guagua se queda en cada parada
 
@@ -49,13 +53,17 @@ function cruise(car, road) {
  * Van en su propia lista (this.buses): así no se roban (jackNearest) ni salen despedidas en los
  * choques de arrecifeExtras.js, que solo miran this.cars; los coches sí las respetan y el jugador
  * choca con ellas en todo su largo.
+ * (Version 211) En Puerto del Carmen (calles con r.pdc) cada uno lleva la pinta de allí (vestir): las guaguas son las
+ * interurbanas blancas (guaguasInterurbanas.js) y los taxis, los de Tías, blancos con el techo beige (carModels.js);
+ * además tres coches del tráfico (taxiPdc) se vuelven taxi de Tías al aparecer allí, que es zona de mucho taxi.
  */
 export class Traffic {
   constructor(scene, roads, { count = N_CARS } = {}) {
     roadSigns(roads);
+    this.scene = scene;
     this.nodes = roads._nodes;
     // (por los caminos de tierra del campo no pasan coches)
-    this.roads = roads.filter(r => !r.ped && !r.dirt && r.p.length >= 2);
+    this.roads = partirEnCruces(roads.filter(r => !r.ped && !r.dirt && r.p.length >= 2));
     // graph: endpoint key -> [{road, fromStart}]
     this.graph = new Map();
     for (const r of this.roads) {
@@ -83,6 +91,7 @@ export class Traffic {
       scene.add(group);
       this.cars.push({
         mesh: group, type, color, brand, road: null, seg: 0, t: 0, reverse: false,
+        base: type, clave: type, meshes: { [type]: { group, type, color, brand } }, taxiPdc: i >= 3 && i <= 5,
         speed: 8, v: 0, x: 0, z: 0, heading: 0, stopped: 0, wait: 0, cleared: false,
         next: null, turn: null, blinkT: 0,
       });
@@ -96,6 +105,7 @@ export class Traffic {
       scene.add(group);
       this.buses.push({
         mesh: group, type: 'guagua', color: null, brand: false, bus: true, len: GUAGUA_LEN,
+        clave: 'arrecife', meshes: { arrecife: { group, len: GUAGUA_LEN } },
         road: null, seg: 0, t: 0, reverse: false,
         speed: 6, v: 0, x: 0, z: 0, heading: 0, stopped: 0, wait: 0, cleared: false,
         next: null, turn: null, blinkT: 0,
@@ -129,12 +139,16 @@ export class Traffic {
       const r = this.roads[Math.floor(Math.random() * this.roads.length)];
       if (r.glorieta) continue;   // dentro de una rotonda no aparece nadie
       if (car.bus && !busRoad(r)) continue;
-      const [x, z] = r.p[0];
+      // (Version 211) las guaguas, en cualquier punto de la calle y no solo en su principio: las calles con parada de
+      // Puerto del Carmen son tramos de un kilómetro y su principio casi nunca cae cerca
+      const rev = r.ow ? r.ow < 0 : Math.random() < 0.5;
+      const seg = car.bus ? Math.floor(Math.random() * (r.p.length - 1)) : 0;
+      const [x, z] = seg ? (rev ? r.p[r.p.length - 1 - seg] : r.p[seg]) : r.p[0];
       const d = Math.hypot(x - px, z - pz);
       if (d > 120 && d < 450) {
         car.road = r;
-        car.reverse = r.ow ? r.ow < 0 : Math.random() < 0.5;
-        car.seg = 0;
+        car.reverse = rev;
+        car.seg = seg;
         car.t = Math.random();
         car.speed = cruise(car, r);
         car.v = car.speed;
@@ -145,12 +159,47 @@ export class Traffic {
         car.turn = null;
         car.blinkT = 0;
         car.fresh = true;
+        this.vestir(car);
         car.mesh.visible = true;
         return;
       }
     }
     car.mesh.visible = false;
     car.road = null;
+  }
+
+  /**
+   * (Version 211) cada vehículo, con la pinta de donde aparece: en Puerto del Carmen (r.pdc) las guaguas son las
+   * interurbanas y los taxis, los de Tías; fuera, lo de siempre. Los modelos de allí se hacen la primera vez que
+   * hacen falta y se guardan (car.meshes).
+   */
+  vestir(car) {
+    const pdc = !!car.road.pdc;
+    let clave;
+    // (Version 212) por Las Caletas y Costa Teguise (r.este) también pasan las interurbanas; los taxis de Tías, no
+    // (Version 215) y por la LZ-1 y Tahíche (r.tahiche)
+    if (car.bus) clave = pdc || car.road.este || car.road.tahiche ? 'inter' : 'arrecife';
+    else if (car.base === 'taxi' || car.taxiPdc) clave = pdc ? 'taxiTias' : car.base;
+    else return;
+    if (clave === car.clave) return;
+    let v = car.meshes[clave];
+    if (!v) {
+      if (car.bus) v = { group: makeGuaguaInterurbana().group, len: GUAGUA_INTER_LEN };
+      else {
+        const m = makeCar('taxiTias', 0xf2f2f2, { brand: false, rider: true });
+        addIndicators(m.group);
+        v = { group: m.group, type: 'taxiTias', color: 0xf2f2f2, brand: false };
+      }
+      v.group.visible = false;
+      this.scene.add(v.group);
+      v.group.userData.setLights?.((this.busLights || 0) / 3.05);
+      car.meshes[clave] = v;
+    }
+    car.mesh.visible = false;
+    car.mesh = v.group;
+    car.clave = clave;
+    if (car.bus) car.len = v.len;
+    else { car.type = v.type; car.color = v.color; car.brand = v.brand; }
   }
 
   pathPoint(car, segIdx) {
@@ -325,7 +374,10 @@ export class Traffic {
     const a = this.pathPoint(car, car.seg);
     const b = this.pathPoint(car, car.seg + 1);
     // sentido único de un carril: por el centro; si no, por el carril de la derecha
-    const lane = car.road.ow && car.road.w < 9 ? 0 : car.road.w * 0.22;
+    // (Version 201) en la circunvalación, por el centro del carril de la derecha de los pintados (circunvalacion.js)
+    // (en Puerto del Carmen, las de un sentido con dos carriles pintados: por el de la derecha)
+    const dosCarriles = (car.road.pdc || car.road.este || car.road.tahiche) && car.road.lanes >= 2 && car.road.lm !== 0 && car.road.w >= 6.5;
+    const lane = car.road.autovia ? carrilDerecho(car.road) : car.road.ow && car.road.w < 9 && !dosCarriles ? 0 : car.road.w * 0.22;
     const dx = b[0] - a[0], dz = b[1] - a[1];
     const len = Math.hypot(dx, dz) || 0.001;
     // por la derecha (en España): la derecha de quien va de a a b es (−dz, dx)
@@ -355,7 +407,7 @@ export class Traffic {
     const lit = ref ? ref.mesh.userData.headlights[0].emissiveIntensity : 0;
     if (lit !== this.busLights) {
       this.busLights = lit;
-      for (const b of this.buses) b.mesh.userData.setLights?.(lit / 3.05);
+      for (const b of this.buses) for (const k in b.meshes) b.meshes[k].group.userData.setLights?.(lit / 3.05);
     }
     for (const list of this.lists) for (const car of list) {
       if (!car.road) { this.spawnNear(car, px, pz); continue; }

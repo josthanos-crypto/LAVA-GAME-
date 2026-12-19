@@ -301,9 +301,16 @@ function lights(k, a, b, sag = 0.35) {
 }
 
 /** espera a la letra de mano de los vinilos (Google Fonts), como mucho 2,5 s */
+// (Version 243) la letra se empieza a bajar al abrir el juego y no al montar la fachada: antes la carga se quedaba
+// parada esperándola (un segundo en el móvil). Se sigue esperando como mucho 2,5 s al montar. Si al abrir la hoja de
+// las letras aún no estaba (no encuentra ninguna Yellowtail), se pide otra vez al montar, como antes
+const yellowtail = typeof document !== 'undefined' && document.fonts?.load ? document.fonts.load('48px "Yellowtail"').catch(() => {}) : null;
 async function scriptFont() {
   if (!document.fonts?.load) return;
-  await Promise.race([document.fonts.load('48px "Yellowtail"').catch(() => {}), new Promise(r => setTimeout(r, 2500))]);
+  const espera = new Promise(r => setTimeout(r, 2500));
+  const caras = await Promise.race([yellowtail, espera]);
+  if (Array.isArray(caras) && caras.length) return;
+  await Promise.race([document.fonts.load('48px "Yellowtail"').catch(() => {}), espera]);
 }
 
 /**

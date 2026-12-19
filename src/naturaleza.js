@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { waterAt } from './terrain.js';
+import { CasillasMarcadas } from './casillas.js';
 
 /**
  * Más naturaleza y más tierra (lo pidió José Manuel): por los solares y rincones
@@ -24,7 +25,7 @@ export function buildNaturaleza(scene, map, { count = 200 } = {}) {
   const b = map.meta?.bounds;
   if (!b) return;
   // la calzada y las aceras, en una rejilla gruesa
-  const roadGrid = new Set();
+  const roadGrid = new CasillasMarcadas();   // (Version 243) como un Set de casillas, más rápido (casillas.js)
   for (const r of map.roads || []) {
     if (r.p.length < 2) continue;
     const half = r.w / 2 + 2.5;
@@ -35,7 +36,7 @@ export function buildNaturaleza(scene, map, { count = 200 } = {}) {
         const x = ax + (bx - ax) * (t / steps), z = az + (bz - az) * (t / steps);
         for (let dx = -half; dx <= half + 0.1; dx += 2) {
           for (let dz = -half; dz <= half + 0.1; dz += 2) {
-            roadGrid.add(Math.round((x + dx) / CGRID) + ',' + Math.round((z + dz) / CGRID));
+            roadGrid.add(Math.round((x + dx) / CGRID), Math.round((z + dz) / CGRID));
           }
         }
       }
@@ -62,7 +63,7 @@ export function buildNaturaleza(scene, map, { count = 200 } = {}) {
     addBox(Math.min(...xs), Math.min(...zs), Math.max(...xs), Math.max(...zs));
   }
   const blocked = (x, z) => {
-    if (roadGrid.has(Math.round(x / CGRID) + ',' + Math.round(z / CGRID))) return true;
+    if (roadGrid.has(Math.round(x / CGRID), Math.round(z / CGRID))) return true;
     for (const [x0, z0, x1, z1] of bldGrid.get(Math.floor(x / 20) + ',' + Math.floor(z / 20)) || []) {
       if (x >= x0 && x <= x1 && z >= z0 && z <= z1) return true;
     }

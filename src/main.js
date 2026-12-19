@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 // primero el terreno: deja preparados todos los materiales para seguir las cuestas
-import { loadTerrain, terrainY, realHeight, terrainUniforms, wrapScene, setTerrainMode, tessellateFlat, waterAt } from './terrain.js';
+import { loadTerrain, adelantarRelieve, terrainY, realHeight, terrainUniforms, wrapScene, setTerrainMode, tessellateFlat, waterAt } from './terrain.js';
 import { loadMap, buildWorld, setupLights } from './world.js';
 import { PlayerCar } from './car.js';
 import { Roofs } from './tejados.js';
@@ -15,7 +15,15 @@ import { ParkedCars } from './parked.js';
 // la ciudad está partida por barrios: cada barrio construye lo suyo en su carpeta
 // (src/barrios/<barrio>/index.js). Ver BARRIOS.md para el índice.
 import { prepararBarrios, construirBarriosAlPrincipio, construirBarrios, construirBarriosConLocales } from './barrios/index.js';
+import { ARRECIFE, salidaDe } from './zonas.js';
+import { crearLevantador, unidadesCerca, RADIO, RADIO_BARRIO } from './levantarZonas.js';
+import { montarTrincheras } from './trinchera.js';
 import { modelName, prewarmCars, makeCar } from './carModels.js';
+import { calentarVista, compilarProgramas } from './calentarVista.js';
+import { cargarCuestas, terminarCuestas } from './cuestasGuardadas.js';
+import { montajesHechos } from './montajes.js';
+import { aligerar } from './aligerar.js';
+import { CasillasMarcadas } from './casillas.js';
 import { swingDoor, closeDoorNow, updateDoors, addCockpit, addDoor, showCarCard, blinkTick, blinkPhase } from './carKit.js';
 import { buildWalkIndex, walkRise } from './aceras.js';
 import { Contramano } from './contramano.js';
@@ -47,6 +55,7 @@ import { Skaters } from './skaters.js';
 import { Volcano } from './volcano.js';
 import { LavaStones } from './stones.js';
 import { startPlaces, findStart, carSpot } from './startPlaces.js';
+import { AERONAVES_APARCADAS } from './aeropuertoExtras.js';
 import { store, DEMO } from './save.js';
 // añadidos del PC de Arrecife (norte de Arrecife, Repsol, McDonald's, Cabildo, choques...): se montan solos sobre window.__game
 import './arrecifeExtras.js';
@@ -129,6 +138,37 @@ const setProgress = (msg, pct) => {
   $('load-status').textContent = msg;
   $('load-bar').style.width = pct + '%';
 };
+// (Version 244) pone el mensaje y deja a la pantalla pintarlo antes de seguir: levantar la ciudad no suelta el
+// navegador y, sin esto, en el móvil se quedaba «Descargando mapa…» todo el rato aunque ya no descargaba nada
+const pintarProgreso = (msg, pct) => {
+  setProgress(msg, pct);
+  return new Promise((r) => { requestAnimationFrame(() => setTimeout(r, 0)); setTimeout(r, 60); });
+};
+
+/**
+ * (Version 245) «¿Dónde sales?»: las cuatro zonas de Arrecife (zonas.js, ARRECIFE), antes de levantar nada; mientras
+ * se elige, los datos ya se van bajando. Solo se levanta la zona elegida; las otras, al acercarse.
+ */
+function elegirZona() {
+  const caja = $('zona-pick'), chips = caja.querySelector('.chips');
+  const ultima = store.get('lava.zona');
+  $('load-status').textContent = 'Elige dónde sales: solo se carga esa zona';
+  return new Promise((resolve) => {
+    for (const [k, z] of Object.entries(ARRECIFE)) {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.textContent = z.nombre;
+      b.classList.toggle('sel', k === ultima);
+      b.addEventListener('click', () => {
+        store.set('lava.zona', k);
+        caja.classList.remove('on');
+        resolve(k);
+      });
+      chips.append(b);
+    }
+    caja.classList.add('on');
+  });
+}
 
 function findSpawn(map) {
   let best = null, bestD = Infinity;
@@ -194,7 +234,17 @@ async function init() {
   document.addEventListener('fullscreenchange', () => setTimeout(fitScreen, 120));
   setInterval(fitScreen, 1200);
 
-  const map = await loadMap(setProgress);
+  // (Version 242) las cuestas ya suavizadas, a la vez que el mapa (cuestasGuardadas.js; ?grabarCuestas=1 rehace el archivo)
+  const cuestas = cargarCuestas({ grabar: new URLSearchParams(location.search).get('grabarCuestas') === '1' });
+  adelantarRelieve();
+  const mapaPedido = loadMap(setProgress);
+  mapaPedido.catch(() => {});
+  // (Version 245) dónde se sale: lo elige el jugador al abrir; con ?start= (o ?auto / ?zonas=0) no se pregunta
+  const pedido = new URLSearchParams(location.search);
+  const sinPreguntar = pedido.has('start') || pedido.has('auto') || pedido.get('zonas') === '0';
+  const zonaElegida = sinPreguntar ? null : await elegirZona();
+  const map = await mapaPedido;
+  await pintarProgreso('Preparando el relieve…', 14);
   // las alturas del terreno (IGN): si no se pueden leer, el juego sigue llano
   await loadTerrain(map);
   // relieve exagerado x2 tierra adentro para que las cuestas se vean (la costa queda a su altura); ?relieve=1 = real
@@ -204,14 +254,26 @@ async function init() {
   // dónde hay acera (10 cm más alta): el coche se sube al bordillo con su suspensión
   buildWalkIndex(map.roads);
   // cada barrio retoca el mapa antes de levantar la ciudad (fachadas, alturas, quitar lo que sobra)
+  await cuestas;
+  await pintarProgreso('Preparando los barrios…', 20);
   prepararBarrios(map);
+  terminarCuestas();
   const { sun, hemi, fill, sky, stars, clouds, cloudsMat } = setupLights(scene, map.meta.bounds);
   // reflejos de entorno sacados del propio cielo (se rehacen al moverse el sol)
   const skyEnv = new SkyEnvironment(renderer, scene, sky);
   const postfx = new PostFX(renderer, scene, camera);
 
+  // (Version 247, carga por cuadros: zonas.js) al abrir solo se levanta lo de toda la isla y, si ya se sabe dónde se sale
+  // («¿Dónde sales?»), los cuadros y barrios de alrededor; lo demás, jugando y por detrás (levantarZonas.js). Con
+  // ?start= o ?auto lo de alrededor se levanta al empezar. ?zonas=0: la isla entera, como antes
+  const todaLaIsla = pedido.get('zonas') === '0';
+  const salidaElegida = salidaDe(zonaElegida);
+  const zonasHechas = todaLaIsla ? null : new Set(['base', ...(salidaElegida
+    ? unidadesCerca(salidaElegida.at[0], salidaElegida.at[1], isTouchDevice() ? RADIO.movil : RADIO.pc,
+      isTouchDevice() ? RADIO_BARRIO.movil : RADIO_BARRIO.pc).map(u => u.k) : [])]);
+  await pintarProgreso('Levantando Arrecife…', 32);
   const { colliders, roadNames, animate, streetHeadMat, streetGlowMat, noAO, streetlights } =
-    buildWorld(scene, map, setProgress, renderer);
+    buildWorld(scene, map, setProgress, renderer, { zonas: zonasHechas });
   postfx.excludeFromAO(sky, stars, clouds, ...noAO);
   const landmarks = buildLandmarks(scene, map, setProgress);
   const streetPhotos = null;   // sin paneles de fotos flotando (los pidio quitar José Manuel, Version 73)
@@ -230,19 +292,22 @@ async function init() {
   if (qualityIdx < 0) qualityIdx = 2;
   // si el aparato no llega, la calidad baja sola (ver frame); al elegirla con Q (o con ?q=) ya no se toca
   let autoQuality = !params.get('q');
+  // (Version 238) por debajo de la baja hay una mínima (quality.js) que no se elige: entra sola en el móvil que en
+  // baja sigue sin llegar (ver frame). Con ?q=minima se fuerza, para las pruebas
+  let minima = params.get('q') === 'minima';
+  if (minima) qualityIdx = 0;
   let gameMinutes = params.has('t') ? Number(params.get('t')) * 60 : 11 * 60 + 30;
   // el sol dibujado, la luna con sus fases y la lluvia (con ?lluvia llueve siempre)
   let gameDay = 0;
   const cielo = new Cielo(scene, params.has('lluvia'));
   const applyQ = () => {
-    const q = applyQuality(QUALITY_ORDER[qualityIdx], { renderer, sun, streetPhotos, facadePhotos, postfx });
+    const q = applyQuality(minima ? 'minima' : QUALITY_ORDER[qualityIdx], { renderer, sun, streetPhotos, facadePhotos, postfx });
     dayNight.allowShadows = q.shadows;
     return q;
   };
   applyQ();
 
-  setProgress('Sacando el coche del garaje…', 88);
-  await new Promise(r => setTimeout(r, 30));
+  await pintarProgreso('Sacando el coche del garaje…', 50);
 
   // todos los coches y sus rótulos listos antes de arrancar (sin tirones al aparecer uno nuevo)
   prewarmCars();
@@ -253,6 +318,10 @@ async function init() {
     const saved = JSON.parse(store.get('lava.car') || 'null');
     if (saved && modelName(saved.t)) carSel = { t: saved.t, c: saved.c >>> 0 };
   } catch { /* elección guardada rota: se ignora */ }
+  // mientras estamos de pruebas se empieza en el roadster (turbo salto con la J) para ir rápido a los sitios;
+  // poner a false para volver al coche elegido
+  const EMPEZAR_EN_ROADSTER = true;
+  if (EMPEZAR_EN_ROADSTER) carSel = { t: 'roadster', c: 0xf2f2f2 };
   const player = new PlayerCar(scene, spawn.x, spawn.z, spawn.heading, carSel.t, carSel.c);
   // los tejados, para conducir por encima (se sube con el turbo salto del roadster)
   player.roofs = new Roofs(map.buildings);
@@ -267,7 +336,7 @@ async function init() {
   const onFoot = new OnFoot(scene);
   // rejilla de 6 m con todas las calles, paseos y puentes: encima de ellos se está en seco
   // aunque debajo haya mar (el Puente de las Bolas, la calzada del castillo)
-  const dryGrid = new Set();
+  const dryGrid = new CasillasMarcadas();
   for (const r of map.roads) {
     const half = r.w / 2 + 2.5;
     for (let i = 0; i + 1 < r.p.length; i++) {
@@ -277,7 +346,7 @@ async function init() {
         const x = ax + (bx - ax) * (t / steps), z = az + (bz - az) * (t / steps);
         for (let dx = -half; dx <= half + 0.1; dx += 3) {
           for (let dz = -half; dz <= half + 0.1; dz += 3) {
-            dryGrid.add(Math.round((x + dx) / 6) + ',' + Math.round((z + dz) / 6));
+            dryGrid.add(Math.round((x + dx) / 6), Math.round((z + dz) / 6));
           }
         }
       }
@@ -286,7 +355,7 @@ async function init() {
   /** agua de verdad en (x, z): mar o Charco, y sin calle, puente ni pantalán encima */
   function overWater(x, z) {
     if (!waterAt(x, z)) return false;
-    if (dryGrid.has(Math.round(x / 6) + ',' + Math.round(z / 6))) return false;
+    if (dryGrid.has(Math.round(x / 6), Math.round(z / 6))) return false;
     // el pantalán de la Escuela de Pesca (escuelaMar.js)
     const du = (x - 766.4) * 0.55 + (z + 26.2) * 0.835, dv = -(x - 766.4) * 0.835 + (z + 26.2) * 0.55;
     if (du > -8 && du < 37 && Math.abs(dv) < 4.5) return false;
@@ -294,7 +363,7 @@ async function init() {
   }
   onFoot.waterAt = overWater;   // en el mar o en el Charco se nada (character.js)
   // rejilla fina de la calzada (sin margen): los peatones no se paran en medio de la calle
-  const carGrid = new Set();
+  const carGrid = new CasillasMarcadas();   // (Version 243) como un Set de casillas, más rápido (casillas.js)
   for (const r of map.roads) {
     if (r.ped || r.dirt || r.p.length < 2) continue;
     const half = r.w / 2 + 0.2;
@@ -305,13 +374,13 @@ async function init() {
         const x = ax + (bx - ax) * (t / steps), z = az + (bz - az) * (t / steps);
         for (let dx = -half; dx <= half + 0.1; dx += 1.5) {
           for (let dz = -half; dz <= half + 0.1; dz += 1.5) {
-            carGrid.add(Math.round((x + dx) / 3) + ',' + Math.round((z + dz) / 3));
+            carGrid.add(Math.round((x + dx) / 3), Math.round((z + dz) / 3));
           }
         }
       }
     }
   }
-  peds.onRoad = (x, z) => carGrid.has(Math.round(x / 3) + ',' + Math.round(z / 3));
+  peds.onRoad = (x, z) => carGrid.has(Math.round(x / 3), Math.round(z / 3));
   const headlamps = makeHeadlamps();
   peds.colliders = colliders;
   // peatones y tráfico se ven: la gente espera a que paren los coches y los coches ceden en los pasos
@@ -338,10 +407,15 @@ async function init() {
 
   // los barrios: cada uno construye lo suyo en su carpeta (src/barrios/). Índice en BARRIOS.md
   // la costa (compartido) va primero, para que lo demás se dibuje encima
-  const barrios = construirBarriosAlPrincipio({ scene, map, colliders, story });
-  construirBarrios({ scene, map, colliders, touch, story }, barrios);
-  const centro = barrios['arrecife-centro'];
-  const valterra = barrios.valterra;
+  await pintarProgreso('Levantando los barrios…', 58);
+  const barrios = construirBarriosAlPrincipio({ scene, map, colliders, story, zonas: zonasHechas });
+  construirBarrios({ scene, map, colliders, touch, story, zonas: zonasHechas }, barrios);
+  // (Version 247) los puentes y túneles de la circunvalación, de toda la ciudad, siempre al abrir (trinchera.js)
+  montarTrincheras(scene, colliders);
+  // (Version 245) el centro y Valterra pueden levantarse más tarde (zonas.js, ARRECIFE): se leen siempre en vivo
+  const vivo = (id) => new Proxy({}, { get: (_, k) => barrios[id]?.[k] });
+  const centro = vivo('arrecife-centro');
+  const valterra = vivo('valterra');
   const comun = barrios.compartido;
   // locales de los clientes: se entra con F y se habla con T
   const locales = new Locales({
@@ -360,10 +434,10 @@ async function init() {
   });
   // segunda fase de los barrios: lo que necesita los locales ya creados
   // (terrazas con sus mesas, el alcalde en el Ayuntamiento, el tanatorio y su oficina)
-  await construirBarriosConLocales({ scene, map, colliders, touch, locales, salida: barrios });
+  await pintarProgreso('Abriendo bares y tiendas…', 80);
+  await construirBarriosConLocales({ scene, map, colliders, touch, locales, salida: barrios, zonas: zonasHechas });
   // los nombres de siempre para el resto de main.js
-  const { office } = valterra;
-  const { maccheroni, buganvillas, farmacia, escuelaZerolo, esquinaMillares, terrace, mayor } = centro;
+  const { terrace } = centro;
   // perros salchicha (con correa y sueltos por la plaza) y gente en patineta
   const dogs = new Dachshunds(scene, peds, { leashed: touch ? 4 : 8, free: touch ? 2 : 3, plaza: terrace?.plaza, colliders });
   const skaters = new Skaters(scene, map.roads, { count: touch ? 3 : 6, loop: terrace?.loop, loopCount: touch ? 1 : 2 });
@@ -505,7 +579,9 @@ async function init() {
   soundBtn.addEventListener('click', () => { toggleSound(); soundBtn.blur(); });
   input.on('q', () => {
     autoQuality = false;
-    qualityIdx = (qualityIdx + 1) % QUALITY_ORDER.length;
+    // desde la mínima, lo primero es volver a la baja
+    if (minima) minima = false;
+    else qualityIdx = (qualityIdx + 1) % QUALITY_ORDER.length;
     toast(applyQ().label);
   });
 
@@ -513,7 +589,7 @@ async function init() {
   const doorSpot = (out) => {
     const door = swingDoor(player.mesh, out ? 0.45 : 0.3);
     const f = player.forward();
-    const side = (door?.side ?? 0.95) + (out ? 0.45 : 0.4), along = (door?.mid ?? 0.3) - 0.15;
+    const side = (door?.side ?? Math.max(0.95, (player.dims?.width || 0) / 2 + (player.FLY ? 1.6 : 0.2))) + (out ? 0.45 : 0.4), along = (door?.mid ?? 0.3) - 0.15;
     return { x: player.pos.x + f.y * side + f.x * along, z: player.pos.y - f.x * side + f.y * along };
   };
   // al subir: el personaje junto a la puerta abierta, mirando al coche, y al momento se mete dentro
@@ -678,6 +754,7 @@ async function init() {
 
   // calzadas, aceras y plazas en trozos pequeños para que sigan las cuestas sin que asome el suelo
   const flatT0 = performance.now();
+  await pintarProgreso('Últimos retoques…', 94);
   const flatAdded = tessellateFlat(scene, touch ? 8 : 6);
   const flatMs = Math.round(performance.now() - flatT0);
   // en el móvil, rótulos y suelos dibujados a la mitad de tamaño (memoria.js): si no, se queda sin memoria
@@ -685,9 +762,37 @@ async function init() {
   // y las formas grandes, fuera de la memoria en cuanto estén en la tarjeta gráfica
   const freedMB = touch ? Math.round(freeBigGeometry(scene)) : 0;
   let slimTimer = 4;
+  // (carga por zonas) lo que levanta las zonas que faltan, ya jugando o al elegir empezar en una de ellas
+  let cargandoZona = false;
+  let trasCargarZona = () => {};   // (el reloj del juego aún no existe si se levanta desde el menú)
+  const levantador = crearLevantador({
+    scene, camera, renderer, map, hechas: zonasHechas || new Set(), apagado: !zonasHechas, touch,
+    // (Version 241) en el móvil, lo levantado jugando que se queda lejos se suelta (?soltar=0 no suelta, ?soltar=1 suelta también en el ordenador)
+    soltar: params.get('soltar') ? params.get('soltar') === '1' : touch,
+    ctx: { map, colliders, roadNames, touch, story, locales, barrios },
+    pantalla: {
+      on: (msg) => {
+        cargandoZona = true;
+        input.paused = true;
+        input.keys.clear();
+        $('start-pick').classList.remove('on');
+        $('start-btn').style.display = 'none';
+        $('loader').classList.remove('hidden');
+        setProgress(msg, 0);
+      },
+      progreso: (msg, pct) => setProgress(msg, pct),
+      off: () => {
+        cargandoZona = false;
+        input.paused = false;
+        $('loader').classList.add('hidden');
+        trasCargarZona();
+      },
+    },
+  });
   setProgress('Listo', 100);
   $('start-btn').style.display = 'inline-block';
-  $('load-status').textContent = 'Arrecife cargado — ' + map.meta.roads + ' calles reales · ' + map.meta.buildings + ' edificios';
+  $('load-status').textContent = zonaElegida ? ARRECIFE[zonaElegida].nombre + ' lista · lo demás se carga al acercarte'
+    : 'Arrecife cargado — ' + map.meta.roads + ' calles reales · ' + map.meta.buildings + ' edificios';
 
   // ¿por dónde quieres empezar? (y la demo sin policía, para ir viendo la ciudad tranquilo)
   const places = startPlaces(map, locales);
@@ -700,7 +805,14 @@ async function init() {
   const asked = params.has('start') && findStart(params.get('start'), places, map);
   if (asked?.id && places.some(p => p.id === asked.id)) pickId = asked.id;
   if (!places.some(p => p.id === pickId)) pickId = 'centro';
+  // (Version 245) si se eligió zona al abrir, se sale en ella y no hay más sitios que elegir
+  const zonaTarget = salidaElegida ? { id: 'zona:' + zonaElegida, label: ARRECIFE[zonaElegida].nombre, ...salidaElegida } : null;
   const chips = document.querySelector('#start-pick .chips');
+  if (zonaElegida) {
+    chips.style.display = 'none';
+    $('start-where').style.display = 'none';
+    document.querySelector('#start-pick h3').textContent = 'Sales en ' + ARRECIFE[zonaElegida].nombre;
+  }
   for (const p of places) {
     const b = document.createElement('button');
     b.type = 'button';
@@ -769,9 +881,13 @@ async function init() {
   $('start-pick').classList.add('on');
 
   let demo = false;
+  // (carga por cuadros) dónde cae un sitio de salida: el suyo o, sin él (el centro), el de siempre
+  const puntoDe = (sitio) => (sitio?.at ? sitio.at : [spawn.x, spawn.z]);
   const begin = (target, noPolice) => {
     if (target?.at) {
-      const spot = carSpot(map, target.at, target.look, target.on);
+      // (Version 232) los sitios `libre` (el aeropuerto) no se llevan a la calzada más cercana
+      const spot = target.libre ? { x: target.at[0], z: target.at[1], heading: target.rumbo || 0, name: target.label, d: 0 }
+        : carSpot(map, target.at, target.look, target.on);
       if (spot) {
         player.placeAt(spot.x, spot.z, spot.heading);
         Object.assign(spawn, spot);
@@ -787,15 +903,21 @@ async function init() {
   const autoStart = params.has('auto');
   await new Promise(resolve => {
     if (autoStart) {
-      begin(findStart(params.get('start'), places, map), params.has('demo'));
-      $('loader').classList.add('hidden');
-      $('hud').classList.add('on');
-      resolve();
+      const sitio = findStart(params.get('start'), places, map);
+      // (carga por zonas) si el sitio cae en una zona que no se levantó al abrir, se levanta antes de empezar
+      levantador.levantarEn(...puntoDe(sitio)).finally(() => {
+        begin(sitio, params.has('demo'));
+        $('loader').classList.add('hidden');
+        $('hud').classList.add('on');
+        resolve();
+      });
       return;
     }
-    const go = () => {
+    let yendo = false;
+    const go = async () => {
+      if (yendo) return;
       const typed = $('start-where').value.trim();
-      const target = typed ? findStart(typed, places, map) : places.find(p => p.id === pickId);
+      const target = typed ? findStart(typed, places, map) : zonaTarget || places.find(p => p.id === pickId);
       if (!target) {
         $('start-where').classList.remove('bad');
         void $('start-where').offsetWidth;
@@ -803,8 +925,11 @@ async function init() {
         $('load-status').textContent = `No encuentro «${typed}»: prueba con otra calle o elige un sitio`;
         return;
       }
+      yendo = true;
+      // (carga por zonas) si se empieza en una zona que no está levantada (se eligió otra que la última vez), antes se levanta
+      await levantador.levantarEn(...puntoDe(target));
       const noPolice = $('start-nopolice').checked;
-      if (!typed) prefs.set('lava.start', pickId);
+      if (!typed && !zonaTarget) prefs.set('lava.start', pickId);
       prefs.set('lava.demo', noPolice ? '1' : '0');
       begin(target, noPolice);
       // si se escribió el sitio y se pulsó Enter, el cuadro de texto ya no se queda con las teclas
@@ -831,6 +956,10 @@ async function init() {
     quad: { color: 0xe2661b, name: 'el quad', start: [[3.3, 5.6], [-3.3, 5.6], [0, 8.5]] },
     // el premio de las piedras de lava (tecla L): no se aparca al empezar
     lava: { color: 0x0b0b0d, name: 'el coche Lava', start: [] },
+    // aeronaves (aeronaves.js): H helicóptero de guerra, Y caza, 0 (cero) avión comercial
+    heli: { color: 0x4a5230, name: 'el helicóptero', start: [], sitio: [[7, 4], [-7, 4], [0, 12], [0, -12]], hueco: 4 },
+    caza: { color: 0x8b9299, name: 'el caza', start: [], sitio: [[9, 6], [-9, 6], [0, 16], [0, -16]], hueco: 6 },
+    avion: { color: 0xf2f3f1, name: 'el avión', start: [], sitio: [[24, 10], [-24, 10], [0, 30], [0, -30]], hueco: 16 },
   };
   // el coche Lava brilla en naranja por debajo y en los bajos de las puertas
   const lavaGlowTex = (() => {
@@ -862,7 +991,8 @@ async function init() {
       group.add(s);
     }
   };
-  const parkVehicle = (type, quiet = false, start = false) => {
+  // fijo: { at: [x, z], rumbo } la deja en ese punto del mapa (las aeronaves del aeropuerto)
+  const parkVehicle = (type, quiet = false, start = false, fijo = null) => {
     const G = GARAGE[type];
     if (mode === 'car' && player.type === type) { if (!quiet) toast('Ya vas en ' + G.name); return; }
     if (locales.inside) return;
@@ -870,32 +1000,45 @@ async function init() {
       if (parkedCars[i].type === type) { scene.remove(parkedCars[i].mesh); parkedCars.splice(i, 1); }
     }
     const me = mode === 'car' ? player : onFoot;
-    const h = me.heading, fx = Math.sin(h), fz = Math.cos(h);
+    const h = fijo ? fijo.rumbo : me.heading, fx = Math.sin(h), fz = Math.cos(h);
     // al lado del coche (derecha o izquierda) o delante de ti si vas a pie; si no cabe, delante o detrás
     // (a pie, a menos de 3,8 m para que la F llegue)
-    const tries = start ? G.start : mode === 'car' ? [[3.3, 0], [-3.3, 0], [0, 7], [0, -7]] : [[0, 3.2], [2.8, 1.2], [-2.8, 1.2], [0, -3.2]];
-    const fits = (x, z) => [-1.4, 0, 1.4].every(o => !colliders.circleContacts(x + fx * o, z + fz * o, 1.05).length) &&
-      parkedCars.every(c => Math.hypot(c.x - x, c.z - z) > 2.6);
-    let at = null;
-    for (const [side, ahead] of tries) {
+    const tries = start ? G.start : G.sitio || (mode === 'car' ? [[3.3, 0], [-3.3, 0], [0, 7], [0, -7]] : [[0, 3.2], [2.8, 1.2], [-2.8, 1.2], [0, -3.2]]);
+    // las aeronaves necesitan más sitio libre alrededor (hueco, en metros)
+    const largo = G.hueco ? [-G.hueco, -G.hueco / 2, 0, G.hueco / 2, G.hueco] : [-1.4, 0, 1.4];
+    const fits = (x, z) => largo.every(o => !colliders.circleContacts(x + fx * o, z + fz * o, G.hueco ? 2.2 : 1.05).length) &&
+      parkedCars.every(c => Math.hypot(c.x - x, c.z - z) > (G.hueco || 0) + 2.6);
+    let at = fijo ? fijo.at : null;
+    if (!at) for (const [side, ahead] of tries) {
       const x = me.pos.x + fz * side + fx * ahead, z = me.pos.y - fx * side + fz * ahead;
       if (fits(x, z)) { at = [x, z]; break; }
     }
-    if (!at) { if (!quiet) toast('Aquí no cabe ' + G.name); return; }
+    if (!at) { if (!quiet) toast('Aquí no cabe ' + G.name + (G.hueco ? ': busca un sitio abierto' : '')); return; }
     const { group, body, wheels, dims } = makeCar(type, G.color);
     if (type === 'lava') lavaGlow(group, dims);
     group.position.set(at[0], 0.16, at[1]);
     group.rotation.y = h;
     scene.add(group);
-    parkedCars.push({ mesh: group, body, wheels, dims, type, color: G.color, brand: false, x: at[0], z: at[1], heading: h });
-    if (!quiet) toast('Ahí tienes ' + G.name);
+    parkedCars.push({ mesh: group, body, wheels, dims, type, color: G.color, brand: false, x: at[0], z: at[1], heading: h, reach: G.hueco ? G.hueco + 3 : undefined });
+    if (!quiet) toast('Ahí tienes ' + G.name + (G.hueco ? (touch ? ': súbete y pulsa Salto para subir' : ': súbete (F) y pulsa J para subir') : ''));
   };
   for (const type of ['roadster', 'moto', 'quad']) parkVehicle(type, true, true);
-  setTimeout(() => toast(touch ? 'Roadster al lado: súbete y pulsa Salto' : 'Roadster al lado: súbete y pulsa J'), 3900);
+  // (Version 232) el avión, el caza y el helicóptero esperan en la plataforma del aeropuerto (aeropuertoExtras.js)
+  if (map.oeste?.aeropuerto) {
+    for (const a of AERONAVES_APARCADAS) parkVehicle(a.tipo, true, false, a);
+    const [ax, az] = AERONAVES_APARCADAS[0].at;
+    if (Math.hypot(player.pos.x - ax, player.pos.y - az) < 250) {
+      setTimeout(() => toast(touch ? 'Aquí tienes el avión, el caza y el helicóptero: acércate a uno y súbete' : 'Aquí tienes el avión, el caza y el helicóptero: acércate a uno y súbete con la F'), 8200);
+    }
+  }
+  setTimeout(() => toast(touch ? 'Vas en el roadster: pulsa Salto para volar' : 'Vas en el roadster: pulsa J para volar'), 3900);
   setTimeout(() => toast('También tienes una moto y un quad al lado'), 6000);
   input.on('o', () => parkVehicle('roadster'));
   input.on('b', () => parkVehicle('moto'));
   input.on('u', () => parkVehicle('quad'));
+  input.on('h', () => parkVehicle('heli'));
+  input.on('y', () => parkVehicle('caza'));
+  input.on('0', () => parkVehicle('avion'));
   // L: el coche Lava, si ya has reunido todas las piedras
   input.on('l', () => {
     if (lavaUnlocked) { parkVehicle('lava'); return; }
@@ -904,6 +1047,12 @@ async function init() {
   // J: el turbo salto (solo el roadster lo lleva)
   input.on('j', () => {
     if (mode !== 'car' || customizer.open || locales.inside || combat.dead) return;
+    if (player.FLY) {
+      // aeronaves: cada pulsación sube 20 m; el avión y el caza necesitan velocidad de despegue
+      if (!player.climb()) toast(`Acelera hasta ${Math.round(player.TAKEOFF * 3.6)} km/h para despegar`);
+      else if (player.gap < 0.3) toast(touch ? 'Despegas: Salto sube, Freno baja' : 'Despegas: J o Mayúsculas suben, Espacio baja');
+      return;
+    }
     if (!player.JUMP) { toast('Solo salta el roadster: tecla O'); return; }
     if (player.boost()) { closeDoorNow(player.mesh); turboSound(player.jump.T); }
   });
@@ -928,10 +1077,13 @@ async function init() {
   const GAUGE_LEN = 100; // pathLength del arco
 
   const clock = new THREE.Clock();
+  trasCargarZona = () => clock.getDelta();
+  // (Version 245) si el centro se levanta jugando, su regata flota al nivel del mar como la de al abrir
+  levantador.antesDeEnvolver = () => { if (centro.regatta) setTerrainMode(centro.regatta.group, 'level'); };   // lo parado mientras se levantaba una zona no cuenta como un salto de tiempo
 
   // cuestas: el cielo y el volcán del fondo no se tocan; la regata flota al nivel del mar (terrain.js)
   for (const o of [sky, stars, clouds, volcano.group]) setTerrainMode(o, 'none');
-  setTerrainMode(centro.regatta.group, 'level');
+  if (centro.regatta) setTerrainMode(centro.regatta.group, 'level');
   wrapScene(scene);
   let terrainTick = 0;
 
@@ -978,8 +1130,9 @@ async function init() {
     renderer, scene, camera, player, traffic, peds, fotoGente, onFoot, colliders, roadNames, map, input,
     toggleFoot, getMode: () => mode, parkedCars, parked, props, minimap, dayNight, landmarks, postfx, police, combat, dialog, missions, graph, customizer, story,
     coast: comun.coast, roundabouts: comun.roundabouts, civic: comun.civic, shops: comun.shops, cityDetail: comun.cityDetail,
-    sound, engine, ambience, locales, terrace, dogs, skaters, volcano, stones, mayor,
-    regatta: centro.regatta, charco: centro.charco, calleReal: centro.calleReal, parqueRamirez: centro.parqueRamirez, senales: comun.senales, terrainY, terrainUniforms, bigMap, openMap, flatAdded, flatMs, slimMB, freedMB, facadePhotos,
+    sound, engine, ambience, locales, dogs, skaters, volcano, stones,
+    get terrace() { return centro.terrace; }, get mayor() { return centro.mayor; }, get regatta() { return centro.regatta; },
+    get charco() { return centro.charco; }, get calleReal() { return centro.calleReal; }, get parqueRamirez() { return centro.parqueRamirez; }, senales: comun.senales, terrainY, terrainUniforms, bigMap, openMap, flatAdded, flatMs, slimMB, freedMB, facadePhotos,
     setTime: (h) => { gameMinutes = h * 60; },
     setDay: (d) => { gameDay = d; },
     cielo, overWater,
@@ -1075,7 +1228,9 @@ async function init() {
         player.mesh.userData.indicate?.(false, false);
         player.detach();   // el coche se queda en el fondo (no vuelve a la lista de aparcados)
         sunkMesh.position.y = -2.6;
-        later.push({ t: 4, fn: () => scene.remove(sunkMesh) });
+        // (Version 247) los faros no se van con él: si cambia el número de luces, la tarjeta gráfica rehace todos sus
+        // programas (un parón de varios segundos)
+        later.push({ t: 4, fn: () => { if (headlamps.group.parent === sunkMesh) scene.add(headlamps.group); scene.remove(sunkMesh); } });
         onFoot.placeAt(player.pos.x, player.pos.y, player.heading);
         footPrev.set(player.pos.x, player.pos.y);
         onFoot.mesh.visible = true;
@@ -1109,6 +1264,8 @@ async function init() {
     comun.senales?.update(dt);
     traffic.update(dt, world);
     parked.update(dt, world.pos.x, world.pos.y, parkedCars);
+    // (Version 232) las aeronaves aparcadas lejos no se dibujan (son muchas piezas)
+    for (const p of parkedCars) if (p.reach > 6 && p.mesh) p.mesh.visible = Math.hypot(p.x - world.pos.x, p.z - world.pos.y) < 1400;
     const bump = combat.dead || locales.inside || flying ? 0 : parked.collide(act, mode === 'car', parkedCars);
     if (bump > 1.5) props.onHit?.(Math.min(1, bump / 14), 'car');
     if (bump > 9 && mode === 'car') act.crashPulse = 1;
@@ -1119,12 +1276,12 @@ async function init() {
     dogs.update(dt, world, crowd);
     skaters.update(dt, world, crowd);
     centro.beach?.update(dt, world.pos.x, world.pos.y);
-    centro.regatta.update(dt, now, world.pos.x, world.pos.y);
+    centro.regatta?.update(dt, now, world.pos.x, world.pos.y);
     centro.charco?.update(now, world.pos.x, world.pos.y);
     centro.calleReal?.update();
     comun.roundabouts.update(dt, world.pos.x, world.pos.y);
     comun.civic.update(dt, world.pos.x, world.pos.y);
-    centro.fortBridge.update(dt);
+    centro.fortBridge?.update(dt);
     comun.shops.update(dt);
     // la tiendita del chino: aviso al llegar a la puerta
     const atShop = mode === 'foot' && comun.shops.nearShop(onFoot.pos.x, onFoot.pos.y);
@@ -1136,19 +1293,19 @@ async function init() {
     missions.update(dt, world);
     dialog.update(dt);
     locales.update(dt, onFoot, mode, act);
-    terrace?.update();
-    office.update();
-    maccheroni.update();
-    buganvillas.update();
-    farmacia.update();
-    escuelaZerolo.update();
-    esquinaMillares.update();
-    centro.parqueRamirez.update();
-    centro.atlantida.update();
-    centro.charcoEntrada.update();
-    centro.ayuntamiento.update();
+    centro.terrace?.update();
+    valterra.office?.update();
+    centro.maccheroni?.update();
+    centro.buganvillas?.update();
+    centro.farmacia?.update();
+    centro.escuelaZerolo?.update();
+    centro.esquinaMillares?.update();
+    centro.parqueRamirez?.update();
+    centro.atlantida?.update();
+    centro.charcoEntrada?.update();
+    centro.ayuntamiento?.update();
     stones.update(now, act.pos.x, act.pos.y, { car: mode === 'car', blocked: !!locales.inside || combat.dead });
-    touchControls?.update(mode, customizer.open || combat.dead, story.waterReady(mode) ? 'Agua' : 'Disparar', locales.enterLabel, !!player.JUMP && !player.jump);
+    touchControls?.update(mode, customizer.open || combat.dead, story.waterReady(mode) ? 'Agua' : 'Disparar', locales.enterLabel, (!!player.JUMP && !player.jump) || !!player.FLY);
     // golpe fuerte contra un edificio: daño
     if (act.crashPulse > 0.9 && wasCrash <= 0.9) combat.hurt(4 + player.speed * 0.3);
     wasCrash = act.crashPulse;
@@ -1215,8 +1372,9 @@ async function init() {
     }
     // faros del jugador
     if (mode === 'car' && headlamps.group.parent !== player.mesh) player.mesh.add(headlamps.group);
-    headlamps.group.visible = mode === 'car';
-    headlamps.set(THREE.MathUtils.smoothstep(night, 0.1, 0.4), mode === 'car' && inp.throttle < 0);
+    // a pie los faros se apagan con la intensidad a 0, sin esconderlos: si cambia el número de luces de la escena,
+    // three.js rehace los shaders de toda la ciudad y al bajar del coche el juego se quedaba helado 6-12 s
+    headlamps.set(mode === 'car' ? THREE.MathUtils.smoothstep(night, 0.1, 0.4) : 0, mode === 'car' && inp.throttle < 0);
 
     // cuestas: todo se dibuja respecto a la altura del terreno bajo el jugador (terrain.js)
     // (dentro de un local, la altura del propio local: con la de la puerta de la calle el suelo de dentro se
@@ -1241,10 +1399,12 @@ async function init() {
     const lift = mode === 'car' ? player.air : 0;   // en un salto, la cámara acompaña al coche
     // en el turbo salto sube del todo, algo por encima y más atrás: se ve el coche volar y la ciudad debajo
     const boost = mode === 'car' && player.jump ? Math.min(1, player.air / 3) : 0;
-    const back = c.back + boost * 3.5;
+    // las aeronaves son grandes: la cámara, más atrás y más alta
+    const aero = mode === 'car' ? player : null;
+    const back = c.back + boost * 3.5 + (aero?.CAM_BACK || 0);
     // por los tejados la cámara sube del todo con el coche; en los saltitos de los cambios de rasante, algo menos
     const follow = Math.max(Math.min(1, 0.6 + lift * 0.2), 0.6 + 0.5 * boost);
-    const desired = new THREE.Vector3(act.pos.x - f.x * back, c.up - camSlope * c.back + lift * follow + boost * 2.5, act.pos.y - f.y * back);
+    const desired = new THREE.Vector3(act.pos.x - f.x * back, c.up - camSlope * c.back + lift * follow + boost * 2.5 + (aero?.CAM_UP || 0), act.pos.y - f.y * back);
     const stiff = (mode === 'car' && camMode === 2) ? 1 : Math.min(1, dt * (mode === 'car' ? 4.5 + boost * 4 : 6));
     // sentado a la mesa: la cámara al otro lado y algo de lado, para ver la cara y el plato
     const seated = mode === 'foot' && onFoot.sitting;
@@ -1352,17 +1512,18 @@ async function init() {
       const rise = locales.inside ? 0
         : (realHeight(act.pos.x + fw.x * 5, act.pos.y + fw.y * 5) - realHeight(act.pos.x - fw.x * 5, act.pos.y - fw.y * 5)) / 10;
       const pct = Math.round(Math.abs(rise) * 100);
-      streetZone.textContent = pct >= 3 ? `${rise > 0 ? '▲ Sube' : '▼ Baja'} un ${pct} %` : 'Arrecife · Lanzarote';
+      streetZone.textContent = pct >= 3 ? `${rise > 0 ? '▲ Sube' : '▼ Baja'} un ${pct} %` : (window.__pueblo === '' ? 'Lanzarote' : `${window.__pueblo || 'Arrecife'} · Lanzarote`);
       streetZone.classList.toggle('slope', pct >= 3);
     }
     const hh = String(Math.floor(gameMinutes / 60)).padStart(2, '0');
     const mm = String(Math.floor(gameMinutes % 60)).padStart(2, '0');
     const period = dayNight.label(gameMinutes);
     $('clock').textContent = hh + ':' + mm;
-    if (period !== lastPeriod) {
-      lastPeriod = period;
+    const pueblo = window.__pueblo === '' ? 'Lanzarote' : (window.__pueblo || 'Arrecife');
+    if (period + pueblo !== lastPeriod) {
+      lastPeriod = period + pueblo;
       const place = $('clockwrap')?.querySelector?.('.place');
-      if (place) place.textContent = period ? `Arrecife · ${period}` : 'Islas Canarias';
+      if (place) place.textContent = period ? `${pueblo} · ${period}` : 'Islas Canarias';
     }
 
     // GPS: ruta hasta el destino de la misión, encargos y policía en el minimapa
@@ -1438,14 +1599,18 @@ async function init() {
       fpsFrames = 0;
       fpsT0 = now;
       slowSecs = fps < 24 && !bigMap.isOpen && !document.hidden ? slowSecs + 1 : 0;
-      if (autoQuality && slowSecs >= 8 && qualityIdx > 0) {
-        qualityIdx--;
+      // (Version 238) y en el móvil, si en la baja sigue sin llegar, entra la mínima
+      if (autoQuality && slowSecs >= 8 && (qualityIdx > 0 || (touch && !minima))) {
+        if (qualityIdx > 0) qualityIdx--;
+        else minima = true;
         slowSecs = -20;
         toast(applyQ().label + ' · bajada sola para que vaya fluido (Q para cambiarla)');
       }
     }
     try {
-      if (!bigMap.isOpen && !pausa) stepFrame(dt);
+      if (!bigMap.isOpen && !pausa && !cargandoZona) stepFrame(dt);
+      // (carga por zonas) al acercarse a una zona que falta, se levanta (levantarZonas.js)
+      if (!cargandoZona) { const a = active(); levantador.vigilar(dt, a.pos.x, a.pos.y); }
       // los interiores y los coches nuevos se montan sobre la marcha: se aligeran también
       if (touch && (slimTimer -= dt) < 0) { slimTimer = 4; slimTextures(scene); }
       errRun = 0;
@@ -1485,6 +1650,45 @@ async function init() {
         lost.classList.add('on');
       }
       try { postfx.render(); } catch { /* este fotograma se queda sin pintar */ }
+    }
+  }
+  // antes de jugar, la ciudad se prepara mirando a los cuatro lados (calentarVista.js): sin esto, al bajar del
+  // coche o dar la vuelta el juego se quedaba helado varios segundos. En el móvil no: subir la ciudad entera de
+  // golpe puede dejarlo sin memoria
+  // (Version 234) antes de pintar nada, lo que se monta al existir el juego (puentes, añadidos, fachadas): si llega
+  // después, la tarjeta gráfica tiene que preparar todos sus programas dos veces (montajes.js)
+  const calentar = !autoStart && !touch;
+  // (PRUEBA arranque) en el móvil la vista no se calienta (memoria), pero los programas de la tarjeta gráfica sí se
+  // encargan todos a la vez con la pantalla de carga puesta: sin esto el primer fotograma los prepara uno a uno y el
+  // juego se queda helado nada más pulsar Empezar. ?programas=0 lo deja como estaba
+  const programasAntes = calentar || (!autoStart && touch && params.get('programas') !== '0');
+  if (programasAntes) {
+    $('start-pick').classList.remove('on');
+    $('start-btn').style.display = 'none';
+    $('loader').classList.remove('hidden');
+    setProgress('Preparando la ciudad…', 0);
+  }
+  await montajesHechos();
+  // (Version 236) con todo ya montado: las piezas que cubren la isla, en losetas, y fuera lo que no llega a un punto
+  // (carga por zonas) y lo que se levante después, también a losetas (levantarZonas.js)
+  levantador.aligerado = aligerar({ scene, camera, renderer, touch });
+  if (programasAntes) {
+    try {
+      // (Version 234) primero los programas de la tarjeta gráfica, todos a la vez (calentarVista.js)
+      const programas = await compilarProgramas({
+        renderer, scene, pintar: () => stepFrame(1 / 60),
+        onProgress: (i, n) => setProgress('Preparando la ciudad…', ((calentar ? 60 : 100) * i) / n),
+      });
+      window.__arranque = { ...window.__arranque, programas };
+      if (calentar) await calentarVista({
+        camera, render: () => postfx.render(), extras: [onFoot.mesh],
+        onProgress: (i, n) => setProgress('Preparando la ciudad…', 60 + (40 * i) / n),
+      });
+    } catch (err) {
+      console.error(err);
+    } finally {
+      $('loader').classList.add('hidden');
+      clock.getDelta();
     }
   }
   frame();

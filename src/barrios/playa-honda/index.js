@@ -19,6 +19,7 @@ import { tuneCapturasHonda } from './capturas.js';
 import { tuneLadosHonda, buildMurosHonda } from './lados.js';
 import { blanquear } from '../compartido/blanquear.js';
 import { buildPlayaHondaFoto } from '../../playaHondaFoto.js';
+import { tuneDeiland, buildDeiland } from '../../deilandPlaza.js';
 
 export const BARRIO = {
   id: 'playa-honda',
@@ -33,6 +34,8 @@ let bordeEntrada = null;
 export function prepararMapa(map) {
   // los bultos y las cuestas bruscas del pueblo, suavizados (antes que nada)
   map.desnivelesPlayaHonda = desnivelesPlayaHonda();
+  // (Version 232) el centro comercial Deiland lleva modelo propio (deilandPlaza.js): fuera el bloque genérico
+  tuneDeiland(map);
   // la nave de Conforama trae modelo propio: se quita la genérica
   tuneConforama(map);
   // B3RICEJ: la casa terrera de la esquina, en planta baja y sin rótulo genérico
@@ -57,21 +60,31 @@ export function prepararMapa(map) {
 }
 
 /** primera fase: antes de crear los locales */
-export function construir({ scene, colliders, map }) {
+export function* construir({ scene, colliders, map }) {
   // Conforama con su aparcamiento y el ramal de entrada desde la avenida
   buildConforama(scene, colliders);
+  yield;
   // la fachada de B3RICEJ, pegada a la casa del mapa
   buildBricej(scene);
+  yield;
   // el concesionario de vehículos de ocasión (LG Automoción, en el sitio de su ficha de Google Maps)
   buildConcesionario(scene, colliders);
+  yield;
   // las fachadas de Cash Lee, Baratíssimos y Cash Diplo en la nave grande (vistas de la calle de 2016)
   buildNaveCash(scene, colliders, map);
+  yield;
   // el quitamiedos de la LZ-301 a la entrada del pueblo
   buildEntradaHonda(scene, bordeEntrada, map);
+  yield;
   // la foto aérea oficial como suelo de Playa Honda (antes, arena pintada)
   buildPlayaHondaFoto(scene);
+  yield;
   // (Version 187) los muros de los jardines, al borde de la acera
   buildMurosHonda(scene, colliders, map);
+  yield;
+  // (Version 232) el centro comercial Deiland: galería con marquesina, entradas con arco de cristal y su nombre
+  buildDeiland(scene, colliders, map);
+  yield;
 
   return {};
 }

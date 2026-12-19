@@ -171,7 +171,7 @@ export class Peds {
       const [r, seg] = cell[Math.floor(Math.random() * cell.length)];
       // las calles peatonales (Calle Real, paseos) se llenan; las avenidas, bastante; el resto, menos
       // (y por los caminos de tierra del campo, nadie)
-      if (r.dirt || Math.random() > (r.ped ? 1 : r.major ? 0.35 : 0.12)) continue;
+      if (r.dirt || r.sinAcera || Math.random() > (r.ped ? 1 : r.major ? 0.35 : 0.12)) continue;
       const [ax, az] = r.p[seg], [bx, bz] = r.p[seg + 1];
       const t0 = Math.random();
       const qx = ax + (bx - ax) * t0, qz = az + (bz - az) * t0;

@@ -43,6 +43,31 @@ export function tuneParqueComercialPuerto(map) {
   if (Array.isArray(map.signs)) map.signs = map.signs.filter(s => !(s.name === 'Electron' && Math.hypot(s.x - 1061, s.z + 1123) < 20));
 }
 
+// (Version 226) el polígono del parque comercial (la misma caja que los rótulos de parqueComercialEmpresas.js)
+const ZONA_NAVES = [980, 1700, -1520, -1060];
+const GRIS_NAVE = [[226, 226, 222], [214, 216, 218], [232, 228, 218], [205, 208, 210]];
+
+/**
+ * (Version 226) José Manuel: «la zona del IKEA sigue sin originales». Lo que ahí sigue siendo un bloque genérico, después
+ * de las fachadas de fotos (Apple no tiene vista de calle en esas calles), se pintaba como casa de pisos con tiendas de
+ * estanterías. En un polígono de naves eso no pega: se queda como nave lisa y baja (el juego pinta ventanas de pisos
+ * en todo edificio de más de 4,5 m), con el bajo de nave y un gris claro. No inventa negocios ni rótulos.
+ */
+export function navesParqueSinFoto(map) {
+  let n = 0;
+  for (const b of map.buildings || []) {
+    if (!Array.isArray(b.p) || b.p.length < 4 || b.skip || b.ownFront || b.ownRoof || b.edificioReal || b.zone || b.ikea) continue;
+    if (b.k && b.k !== 'gen' && b.k !== 'industrial') continue;
+    const [x, z] = centroDe(b.p);
+    if (x < ZONA_NAVES[0] || x > ZONA_NAVES[1] || z < ZONA_NAVES[2] || z > ZONA_NAVES[3]) continue;
+    const g = GRIS_NAVE[Math.abs(Math.floor(x * 7 + z * 13)) % GRIS_NAVE.length];
+    b.k = 'industrial'; b.s = false; b.h = Math.min(b.h || 4.4, 4.4); b.f = g; b.c = [190, 194, 198];
+    n++;
+  }
+  map.navesParqueSinFoto = n;
+  return n;
+}
+
 function lienzo(w, h, pinta) {
   const c = document.createElement('canvas');
   c.width = w; c.height = h;

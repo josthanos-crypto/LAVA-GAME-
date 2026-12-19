@@ -7,7 +7,7 @@ import { SegmentGrid } from './collision.js';
 import {
   groundTexture, asphaltTexture, sidewalkTexture, pedestrianTexture,
   sandTexture, facadeVariants, groundStrips, barkTexture, charcoGroundStrip, charcoFacadeTexture, charcoBalconyTexture,
-  waterNormalTexture, frondTexture,
+  waterNormalTexture, frondTexture, compartida,
 } from './textures.js';
 import { buildParksAndPlazas } from './parks.js';
 import { buildSports } from './sports.js';
@@ -17,15 +17,31 @@ import { applyExtras } from './extraData.js';
 import { zone, markZones, charcoPromenade } from './zones.js';
 import { makeRoadIndex } from './roadIndex.js';
 import { caraArriba } from './caraArriba.js';
-import { anillosRotonda, anilloGeometry, anilloRayas, dentroDeAnillos, recortar, cruzaZanja, aCaballoZanja } from './rotondasCalzada.js';
+import { unirOeste, unirSentidosOeste, limitesSinOeste } from './mapaOeste.js';
+import { unirEste, unirSentidosEste } from './mapaEste.js';
+import { unirTahiche, unirSentidosTahiche } from './mapaTahiche.js';
+import { vistaDe, esCuadro, cajaDeCuadro } from './zonas.js';
+import { esAutovia, rayasAutovia } from './circunvalacion.js';
+import { anillosRotonda, anilloGeometry, anilloRayas, dentroDeAnillos, recortar, cruzaZanja, aCaballoZanja, sinZanja, caminoSinTalud, enTalud, bajoTablero } from './rotondasCalzada.js';
 
 export async function loadMap(onProgress) {
   onProgress?.('Descargando mapa de Arrecife…', 10);
-  const [res, sen, pla] = await Promise.all([fetch('map/arrecife.json'), fetch('map/sentidos.json').catch(() => null),
-    fetch('map/plantas.json').catch(() => null)]);
-  const map = applyExtras(await res.json());
+  const [res, sen, pla, pdc, est, tah] = await Promise.all([fetch('map/arrecife.json'), fetch('map/sentidos.json').catch(() => null),
+    fetch('map/plantas.json').catch(() => null), fetch('map/puerto-del-carmen.json').catch(() => null),
+    fetch('map/costa-teguise.json').catch(() => null), fetch('map/tahiche.json').catch(() => null)]);
+  const base = await res.json();
+  // (Version 209) Puerto del Carmen y la franja hasta Playa Honda, de su propio archivo (mapaOeste.js)
+  try { unirOeste(base, pdc && pdc.ok ? await pdc.json() : null); } catch (e) { console.warn('Sin Puerto del Carmen:', e.message); }
+  // (Version 212) Las Caletas y Costa Teguise, de su propio archivo (mapaEste.js)
+  try { unirEste(base, est && est.ok ? await est.json() : null); } catch (e) { console.warn('Sin Costa Teguise:', e.message); }
+  // (Version 215) la subida a Tahíche y el pueblo, de su propio archivo (mapaTahiche.js)
+  try { unirTahiche(base, tah && tah.ok ? await tah.json() : null); } catch (e) { console.warn('Sin Tahíche:', e.message); }
+  const map = applyExtras(base);
   // sentidos de las calles y pasos de peatones de OpenStreetMap (sentidos.js); sin ellos, todo doble sentido
   try { map.sentidos = sen && sen.ok ? await sen.json() : null; } catch { map.sentidos = null; }
+  unirSentidosOeste(map);
+  unirSentidosEste(map);
+  unirSentidosTahiche(map);
   // plantas reales de los edificios (Catastro, plantas.js): antes de los retoques a mano de los barrios
   try { map.plantas = aplicarPlantas(map, pla && pla.ok ? await pla.json() : null); } catch { map.plantas = null; }
   return map;
@@ -81,7 +97,9 @@ function addWindowLights(mat, onRatio = 0.5, strength = 1.6) {
 }
 
 // Flat ribbon along a polyline + discs at joints so corners don't crack open
-function roadGeometry(points, width, y) {
+// (Version 196) disco(x, z, r) false = sin disco en esa esquina: al lado de una zanja el disco (del ancho de la calzada)
+// caía dentro y el sombreador lo bajaba a la cuesta, debajo del puente (la mancha negra del puente del Cabildo)
+function roadGeometry(points, width, y, disco = null, cerca = null) {
   const half = width / 2;
   const positions = [], uvs = [], indices = [];
   let vi = 0, dist = 0;
@@ -91,6 +109,8 @@ function roadGeometry(points, width, y) {
     const dx = bx - ax, dz = bz - az;
     const len = Math.hypot(dx, dz);
     if (len < 0.01) continue;
+    // (Version 247) un cuadro solo hace lo suyo (el resto lo tiraba recortarAlCuadro); la cuenta del largo, igual
+    if (cerca && !cerca(ax, az, bx, bz)) { dist += len; continue; }
     const nx = -dz / len, nz = dx / len;
 
     positions.push(
@@ -110,6 +130,8 @@ function roadGeometry(points, width, y) {
   const DISC = 8;
   for (let i = 1; i < points.length - 1; i++) {
     const [cx, cz] = points[i];
+    if (cerca && !cerca(cx, cz, cx, cz)) continue;
+    if (disco && !disco(cx, cz, half)) continue;
     const center = vi;
     positions.push(cx, y, cz);
     uvs.push(0.5, 0);
@@ -132,12 +154,13 @@ function roadGeometry(points, width, y) {
 }
 
 /** bordillo: cara vertical de piedra entre la calzada y la acera */
-function curbGeometry(points, y0, y1) {
+function curbGeometry(points, y0, y1, cerca = null) {
   const positions = [], indices = [];
   let vi = 0;
   for (let i = 0; i < points.length - 1; i++) {
     const [ax, az] = points[i], [bx, bz] = points[i + 1];
     if (Math.hypot(bx - ax, bz - az) < 0.05) continue;
+    if (cerca && !cerca(ax, az, bx, bz)) continue;
     positions.push(ax, y0, az, bx, y0, bz, ax, y1, az, bx, y1, bz);
     indices.push(vi, vi + 1, vi + 2, vi + 1, vi + 3, vi + 2);
     vi += 4;
@@ -163,7 +186,7 @@ function offsetPolyline(points, off) {
 }
 
 // thin continuous line ribbon (edge markings)
-function lineGeometry(points, y, HW = 0.12) {
+function lineGeometry(points, y, HW = 0.12, cerca = null) {
   const positions = [], indices = [];
   let vi = 0;
   for (let i = 0; i < points.length - 1; i++) {
@@ -171,6 +194,7 @@ function lineGeometry(points, y, HW = 0.12) {
     const dx = bx - ax, dz = bz - az;
     const len = Math.hypot(dx, dz);
     if (len < 0.01) continue;
+    if (cerca && !cerca(ax, az, bx, bz)) continue;
     const nx = -dz / len, nz = dx / len;
     positions.push(
       ax + nx * HW, y, az + nz * HW, ax - nx * HW, y, az - nz * HW,
@@ -329,8 +353,7 @@ function buildBeaches(scene, map) {
     }
   });
   if (bases.length) {
-    const sand = sandTexture();
-    sand.repeat.set(0.08, 0.08);
+    const sand = arenaTex();
     const mesh = new THREE.Mesh(
       mergeGeometries(bases, false),
       matStd({ map: sand, roughness: 0.95, metalness: 0, vertexColors: true })
@@ -400,7 +423,7 @@ function buildCastles(scene, map, colliders, extra = []) {
   }
 
   // sillería volcánica: reutiliza el ruido de la acera, teñido de piedra
-  const stoneTex = sidewalkTexture(8);
+  const stoneTex = piedraTex();
   const wallMesh = new THREE.Mesh(walls.geometry(),
     matPBR(stoneTex, { vertexColors: true, side: THREE.DoubleSide }, 3));
   wallMesh.castShadow = true;
@@ -445,8 +468,69 @@ function nearestRoadPoint(map, x, z) {
   return best;
 }
 
+/**
+ * (Version 234) Lo mismo que nearestRoadPoint, sin recorrer todas las calles en cada pregunta (se hacen miles para
+ * colocar las gasolineras: más de un segundo de la carga). Los tramos van repartidos en casillas y se mira por anillos
+ * alrededor del punto hasta que lo encontrado está más cerca que lo que queda sin mirar. Da el mismo tramo que antes:
+ * entre dos igual de cerca, el primero del mapa.
+ */
+const CELDA_CALLES = 64;
+function indiceCalles(map) {
+  const tramos = [], celdas = new Map();
+  let i0 = Infinity, i1 = -Infinity, j0 = Infinity, j1 = -Infinity, raro = false;
+  for (const r of map.roads) {
+    if (r.path || r.ped || r.dirt || r.w < 6) continue;
+    for (let i = 0; i < r.p.length - 1; i++) {
+      const [ax, az] = r.p[i], [bx, bz] = r.p[i + 1], dx = bx - ax, dz = bz - az, l2 = dx * dx + dz * dz;
+      if (l2 < 1) continue;
+      if (![ax, az, bx, bz].every(Number.isFinite)) { raro = true; continue; }
+      const n = tramos.length;
+      tramos.push([ax, az, dx, dz, l2, r.w]);
+      const a0 = Math.floor(Math.min(ax, bx) / CELDA_CALLES), a1 = Math.floor(Math.max(ax, bx) / CELDA_CALLES);
+      const b0 = Math.floor(Math.min(az, bz) / CELDA_CALLES), b1 = Math.floor(Math.max(az, bz) / CELDA_CALLES);
+      for (let a = a0; a <= a1; a++) {
+        for (let b = b0; b <= b1; b++) {
+          const k = a + ',' + b;
+          if (!celdas.has(k)) celdas.set(k, []);
+          celdas.get(k).push(n);
+        }
+      }
+      i0 = Math.min(i0, a0); i1 = Math.max(i1, a1); j0 = Math.min(j0, b0); j1 = Math.max(j1, b1);
+    }
+  }
+  const visto = new Int32Array(tramos.length).fill(-1);
+  let consulta = 0;
+  return (x, z) => {
+    // con algún punto sin número en el mapa, como antes (no debería pasar)
+    if (raro || !Number.isFinite(x) || !Number.isFinite(z)) return nearestRoadPoint(map, x, z);
+    const ci = Math.floor(x / CELDA_CALLES), cj = Math.floor(z / CELDA_CALLES);
+    const tope = Math.max(ci - i0, i1 - ci, cj - j0, j1 - cj);
+    let best = null, mejor = -1;
+    consulta++;
+    for (let k = 0; k <= tope; k++) {
+      for (let a = ci - k; a <= ci + k; a++) {
+        const borde = a === ci - k || a === ci + k;
+        for (let b = cj - k; b <= cj + k; b += borde ? 1 : 2 * k || 1) {
+          for (const n of celdas.get(a + ',' + b) || []) {
+            if (visto[n] === consulta) continue;
+            visto[n] = consulta;
+            const [ax, az, dx, dz, l2, w] = tramos[n];
+            const t = Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / l2));
+            const px = ax + dx * t, pz = az + dz * t, d = Math.hypot(x - px, z - pz);
+            if (!best || d < best.d || (d === best.d && n < mejor)) { best = { px, pz, d, w }; mejor = n; }
+          }
+        }
+      }
+      // lo que queda sin mirar está a más de k casillas
+      if (best && best.d <= k * CELDA_CALLES) break;
+    }
+    return best;
+  };
+}
+
 function buildFuelStations(scene, map, colliders) {
   if (!map.fuel?.length) return;
+  const calleCerca = indiceCalles(map);
   const group = new THREE.Group();
   const POST = new THREE.MeshStandardMaterial({ color: 0xd8d8d8, metalness: 0.6, roughness: 0.35 });
   const DARKM = new THREE.MeshStandardMaterial({ color: 0x15181c, roughness: 0.15, metalness: 0.2 });
@@ -478,7 +562,7 @@ function buildFuelStations(scene, map, colliders) {
       for (let r = 6; r <= 48 && !best; r += 3) {
         for (let k = 0; k < 24 && !best; k++) {
           const t = k / 24 * Math.PI * 2, x = f.x + Math.cos(t) * r, z = f.z + Math.sin(t) * r;
-          const n = nearestRoadPoint(map, x, z);
+          const n = calleCerca(x, z);
           if (!n || n.d < n.w / 2 + 8.5 || n.d > n.w / 2 + 16) continue;
           const a = Math.atan2(n.px - x, n.pz - z);
           if (fitsAt(x, z, a) && !placed.some(([ox, oz]) => Math.hypot(ox - x, oz - z) < 16)) best = [x, z, a];
@@ -715,32 +799,57 @@ const SIGN_STYLE = {
   gen: ['#3f5666', '#eef2f0'],
 };
 
-// real business names from OSM painted onto facade signs — one atlas, one mesh
-function buildSigns(map, scene) {
-  const signs = map.signs || [];
-  if (!signs.length) return;
+// real business names from OSM painted onto facade signs
+// (Version 215) antes iban todos en UNA textura de 2048 px de ancho: con ~1.400 rótulos medía 2048x25344 y la
+// tarjeta gráfica la encogía (rótulos borrosos; en el móvil mucho peor). Ahora se reparten en páginas de como
+// mucho 4096 px por lado (o el máximo de la tarjeta si es menor), con una malla por página: 4 mallas en el PC.
+// Cada rótulo conserva su casilla de 512x72 en el PC. En el móvil la casilla es de 256x36 (la mitad, como
+// la dejaba la tarjeta del móvil antes de la Versión 214) para no comerse la memoria: así cabe en 1 página.
+const SIGN_CELL = { w: 512, h: 72 };
+const SIGN_TEX_MAX = 4096;
 
-  const COLS = 4, CW = 512, CH = 72;
-  const rows = Math.ceil(signs.length / COLS);
+function buildSigns(map, scene, renderer) {
+  if (!(map.signs || []).length) return;
+  // ordenados de oeste a este: cada página es una franja del mapa y la cámara descarta las que no ve
+  const signs = map.signs.slice().sort((a, b) => a.x - b.x);
+  const k = isTouchDevice() ? 0.5 : 1;
+  const cw = SIGN_CELL.w * k, ch = SIGN_CELL.h * k;
+  const maxTex = Math.min(SIGN_TEX_MAX, renderer ? renderer.capabilities.maxTextureSize : SIGN_TEX_MAX);
+  const cols = Math.max(1, Math.floor(maxTex / cw));
+  const rowsMax = Math.max(1, Math.floor(maxTex / ch));
+  // mismo reparto en todas las páginas (franjas parecidas, sin una última casi vacía)
+  const pages = Math.ceil(signs.length / (cols * rowsMax));
+  const perPage = Math.ceil(signs.length / pages);
+  for (let i = 0; i < signs.length; i += perPage) {
+    const page = signs.slice(i, i + perPage);
+    // si caben en menos columnas (pocas), la página se estrecha
+    const pc = Math.min(cols, page.length);
+    const tex = signPageTexture(page, pc, Math.ceil(page.length / pc), cw, ch, k);
+    scene.add(signPageMesh(page, pc, tex));
+  }
+}
+
+// pinta una página de rótulos: cada uno en su casilla (se dibuja a tamaño 512x72 y se escala con k)
+function signPageTexture(page, cols, rows, cw, ch, k) {
+  const CW = SIGN_CELL.w, CH = SIGN_CELL.h;
   const canvas = document.createElement('canvas');
-  canvas.width = COLS * CW;
-  canvas.height = rows * CH;
+  canvas.width = cols * cw;
+  canvas.height = rows * ch;
   const ctx = canvas.getContext('2d');
-
-  signs.forEach((s, i) => {
-    const x = (i % COLS) * CW, y = Math.floor(i / COLS) * CH;
+  page.forEach((s, i) => {
+    ctx.setTransform(k, 0, 0, k, (i % cols) * cw, Math.floor(i / cols) * ch);
     const [bg, fg] = SIGN_STYLE[s.k] || SIGN_STYLE.gen;
-    const grad = ctx.createLinearGradient(0, y, 0, y + CH);
+    const grad = ctx.createLinearGradient(0, 0, 0, CH);
     grad.addColorStop(0, bg);
     grad.addColorStop(1, shade(bg, -0.25));
     ctx.fillStyle = grad;
-    ctx.fillRect(x + 2, y + 2, CW - 4, CH - 4);
+    ctx.fillRect(2, 2, CW - 4, CH - 4);
     ctx.fillStyle = 'rgba(255,255,255,0.18)';
-    ctx.fillRect(x + 2, y + 2, CW - 4, 6);
+    ctx.fillRect(2, 2, CW - 4, 6);
     ctx.fillStyle = fg;
     let size = 38;
     let name = s.name.toUpperCase();
-    if (name.length > 26) name = name.slice(0, 25) + '…';
+    if (name.length > 36) name = name.slice(0, 35) + '…';      // la letra ya se encoge hasta caber (Version 210)
     ctx.font = `bold ${size}px "Arial Narrow", Arial, sans-serif`;
     while (ctx.measureText(name).width > CW - 40 && size > 16) {
       size -= 2;
@@ -749,58 +858,66 @@ function buildSigns(map, scene) {
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     ctx.shadowColor = 'rgba(0,0,0,0.35)';
-    ctx.shadowBlur = 3;
-    ctx.fillText(name, x + CW / 2, y + CH / 2 + 2);
+    ctx.shadowBlur = 3 * k;
+    ctx.fillText(name, CW / 2, CH / 2 + 2);
     ctx.shadowBlur = 0;
   });
-
   const tex = new THREE.CanvasTexture(canvas);
   tex.colorSpace = THREE.SRGBColorSpace;
   tex.anisotropy = 8;
+  return tex;
+}
 
-  // cajón de rótulo con grosor (no una pegatina plana)
-  const W = 3.6, H = 0.55, Y = 2.62, D = 0.12;
+// la malla de una página: cajón de rótulo con grosor (no una pegatina plana), 12 vértices por rótulo
+function signPageMesh(page, cols, tex) {
+  const rows = Math.ceil(page.length / cols);
+  const pw = tex.image.width, ph = tex.image.height;
+  const sx = pw / cols / SIGN_CELL.w, sy = ph / rows / SIGN_CELL.h;   // escala de la casilla (1 en el PC, 0,5 en el móvil)
+  // (Version 214) D = 0.30: el frente del rótulo queda a 0,35 m de la pared, por delante de las fachadas dibujadas
+  // (fachadasDibujadas/index.js las pega a 0,05 m, o a 0,15 m por delante de la cornisa) para que no lo tapen.
+  const W = 3.6, H = 0.55, Y = 2.62, D = 0.30;
   const positions = [], uvs = [], normals = [], indices = [];
   let vi = 0;
   const quad = (p, uv, n) => {
     positions.push(...p);
     uvs.push(...uv);
-    for (let k = 0; k < 4; k++) normals.push(...n);
+    for (let q = 0; q < 4; q++) normals.push(...n);
     indices.push(vi, vi + 1, vi + 2, vi + 1, vi + 3, vi + 2);
     vi += 4;
   };
-  signs.forEach((s, i) => {
+  page.forEach((s, i) => {
     const tx = s.nz, tz = -s.nx;
     const ox = s.x + s.nx * (0.05 + D), oz = s.z + s.nz * (0.05 + D);
     const bx = s.x + s.nx * 0.05, bz = s.z + s.nz * 0.05;
-    const u0 = (i % COLS) / COLS, u1 = u0 + 1 / COLS;
-    const v1 = 1 - Math.floor(i / COLS) / rows, v0 = v1 - 1 / rows;
+    const u0 = (i % cols) / cols, u1 = u0 + 1 / cols;
+    const v1 = 1 - Math.floor(i / cols) / rows, v0 = v1 - 1 / rows;
     quad([
       ox - tx * W / 2, Y - H / 2, oz - tz * W / 2,
       ox + tx * W / 2, Y - H / 2, oz + tz * W / 2,
       ox - tx * W / 2, Y + H / 2, oz - tz * W / 2,
       ox + tx * W / 2, Y + H / 2, oz + tz * W / 2,
     ], [u0, v0, u1, v0, u0, v1, u1, v1], [s.nx, 0, s.nz]);
-    // canto superior e inferior (color del borde de la textura)
-    const ue = u0 + 0.002;
+    // canto superior e inferior (color del borde de la casilla, unos píxeles hacia dentro)
+    const ue = u0 + 6 * sx / pw, vt = v1 - 16 * sy / ph, vb = v0 + 6 * sy / ph;
     quad([
       bx - tx * W / 2, Y + H / 2, bz - tz * W / 2,
       bx + tx * W / 2, Y + H / 2, bz + tz * W / 2,
       ox - tx * W / 2, Y + H / 2, oz - tz * W / 2,
       ox + tx * W / 2, Y + H / 2, oz + tz * W / 2,
-    ], [ue, v1 - 0.001, ue, v1 - 0.001, ue, v1 - 0.001, ue, v1 - 0.001], [0, 1, 0]);
+    ], [ue, vt, ue, vt, ue, vt, ue, vt], [0, 1, 0]);
     quad([
       ox - tx * W / 2, Y - H / 2, oz - tz * W / 2,
       ox + tx * W / 2, Y - H / 2, oz + tz * W / 2,
       bx - tx * W / 2, Y - H / 2, bz - tz * W / 2,
       bx + tx * W / 2, Y - H / 2, bz + tz * W / 2,
-    ], [ue, v0 + 0.001, ue, v0 + 0.001, ue, v0 + 0.001, ue, v0 + 0.001], [0, -1, 0]);
+    ], [ue, vb, ue, vb, ue, vb, ue, vb], [0, -1, 0]);
   });
   const g = new THREE.BufferGeometry();
   g.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
   g.setAttribute('normal', new THREE.Float32BufferAttribute(normals, 3));
   g.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
   g.setIndex(indices);
+  g.computeBoundingSphere();
   // rótulos retroiluminados: brillan solos por la noche
   const mat = new THREE.MeshStandardMaterial({
     map: tex, emissive: 0xffffff, emissiveMap: tex, emissiveIntensity: 0.12,
@@ -813,8 +930,9 @@ function buildSigns(map, scene) {
       .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance *= 1.0 + uGlow * 9.0;');
   };
   const mesh = new THREE.Mesh(g, mat);
+  mesh.name = 'rotulos';
   mesh.castShadow = true;
-  scene.add(mesh);
+  return mesh;
 }
 
 function shade(hex, k) {
@@ -841,7 +959,8 @@ function buildStreetlights(map) {
         const off = (r.w / 2 + 1.1) * side;
         // ángulo hacia la calzada para el brazo de la farola
         const lx = ax + dx * t + (-dz / len) * off, lz = az + dz * t + (dx / len) * off;
-        if (!calz.roadAt(lx, lz, 0.3, r)) spots.push([lx, lz, Math.atan2(dx / len * side, dz / len * side)]);
+        // (Version 196) ni debajo del tablero de un puente (la farola lo atravesaba) ni en la cuesta de una zanja
+        if (!calz.roadAt(lx, lz, 0.3, r) && !bajoTablero(lx, lz) && !enTalud(lx, lz, 0.5, true)) spots.push([lx, lz, Math.atan2(dx / len * side, dz / len * side)]);
         side = -side;
         d += 28;
       }
@@ -943,10 +1062,11 @@ function buildStreetlights(map) {
   group.userData.headMat = headMat;
   group.userData.glowMat = glowMat;
   group.userData.spots = spots;
+  group.userData.lampPos = lampPos;   // (Version 215) para que un barrio añada sus farolas a las de los focos (tahicheFarolas.js)
   return group;
 }
 
-function dashGeometry(points, y) {
+function dashGeometry(points, y, cerca = null) {
   const positions = [], indices = [];
   let vi = 0;
   const DASH = 3, GAP = 4, HW = 0.07;
@@ -955,6 +1075,7 @@ function dashGeometry(points, y) {
     const dx = bx - ax, dz = bz - az;
     const len = Math.hypot(dx, dz);
     if (len < DASH) continue;
+    if (cerca && !cerca(ax, az, bx, bz)) continue;
     const ux = dx / len, uz = dz / len;
     const nx = -uz, nz = ux;
     for (let d = 1; d + DASH < len; d += DASH + GAP) {
@@ -1023,7 +1144,8 @@ class WallBatch {
   }
 }
 
-function buildBuildings(map, colliders, scene) {
+/** (Version 247) a pasos (pasosMundo): un `yield` cada 40 edificios */
+function* buildBuildings(map, colliders, scene) {
   const roofGeoms = [];
   // plantas de ventanas: tres fachadas distintas (verde con balcón, azul con reja, madera) repartidas
   // por manzana, para que la ciudad no salga con la misma ventana en todas partes
@@ -1047,7 +1169,9 @@ function buildBuildings(map, colliders, scene) {
     const [hx, hz] = centroid(h);
     return Math.hypot(hx - SG[0], hz - SG[1]) < 250;
   });
+  let nEdif = 0;
   for (const b of map.buildings) {
+    if (++nEdif % 15 === 0) yield 'edificios';
     const pts = b.p;
     colliders.addPolygon(pts);
     if (b.skip) continue;   // tiene su propio modelo (la iglesia de San Ginés)
@@ -1149,7 +1273,7 @@ function buildBuildings(map, colliders, scene) {
     roofGeoms.push(rg.toNonIndexed());
   }
 
-  const facades = facadeVariants();
+  const facades = fachadasTex();
   uppers.forEach((batch, i) => {
     if (!batch.vi) return;
     const upperMat = matPBR(facades[i], { vertexColors: true, side: THREE.DoubleSide, emissive: 0x000000 }, 2.2);
@@ -1177,7 +1301,7 @@ function buildBuildings(map, colliders, scene) {
   }
 
   if (zoneUpper.k.vi) {
-    const m = new THREE.Mesh(zoneUpper.k.geometry(), matPBR(charcoBalconyTexture(charco.carpentry), { vertexColors: true, side: THREE.DoubleSide, emissive: 0x000000 }, 2.2));
+    const m = new THREE.Mesh(zoneUpper.k.geometry(), matPBR(charcoBalconTex(charco.carpentry), { vertexColors: true, side: THREE.DoubleSide, emissive: 0x000000 }, 2.2));
     addWindowLights(m.material, 0.45, 1.8);
     m.castShadow = m.receiveShadow = true;
     scene.add(m);
@@ -1185,20 +1309,20 @@ function buildBuildings(map, colliders, scene) {
   for (const t of ['b', 'g']) {
     const green = t === 'g';
     if (zoneBands[t].vi) {
-      const m = new THREE.Mesh(zoneBands[t].geometry(), matPBR(charcoGroundStrip(charco.carpentry, green), { vertexColors: true, side: THREE.DoubleSide, emissive: 0x000000 }, 1.6));
+      const m = new THREE.Mesh(zoneBands[t].geometry(), matPBR(charcoBajoTex(charco.carpentry, green), { vertexColors: true, side: THREE.DoubleSide, emissive: 0x000000 }, 1.6));
       addWindowLights(m.material, 0.3, 0.9);
       m.castShadow = m.receiveShadow = true;
       scene.add(m);
     }
     if (zoneUpper[t].vi) {
-      const m = new THREE.Mesh(zoneUpper[t].geometry(), matPBR(charcoFacadeTexture(charco.carpentry, green), { vertexColors: true, side: THREE.DoubleSide, emissive: 0x000000 }, 2.2));
+      const m = new THREE.Mesh(zoneUpper[t].geometry(), matPBR(charcoFachadaTex(charco.carpentry, green), { vertexColors: true, side: THREE.DoubleSide, emissive: 0x000000 }, 2.2));
       addWindowLights(m.material, 0.45, 1.8);
       m.castShadow = m.receiveShadow = true;
       scene.add(m);
     }
   }
 
-  const strips = groundStrips();
+  const strips = bajosTex();
   for (const key of ['shop', 'shop2', 'res', 'ind']) {
     if (!bands[key].vi) continue;
     const shop = key.startsWith('shop');
@@ -1212,11 +1336,11 @@ function buildBuildings(map, colliders, scene) {
   }
 
   // azoteas: grava/hormigón con algo de textura
-  const roofTex = pedestrianTexture(4);
-  roofTex.repeat.set(0.12, 0.12);
+  if (!roofGeoms.length) return isletCastles;
+  yield 'fachadas';
   const roofs = new THREE.Mesh(
     mergeGeometries(roofGeoms, false),
-    matPBR(roofTex, { vertexColors: true }, 0.8)
+    matPBR(azoteaTex(4), { vertexColors: true }, 0.8)
   );
   roofs.castShadow = true;
   roofs.receiveShadow = true;
@@ -1280,8 +1404,7 @@ function buildPalms(map) {
     tp.setZ(i, tp.getZ(i) * bulge);
   }
   trunkGeo.computeVertexNormals();
-  const bark = barkTexture();
-  bark.repeat.set(2, 5);
+  const bark = cortezaTex();
   const trunkMat = matStd({ map: bark, color: 0xd8bc94, roughness: 0.95, bumpMap: bark, bumpScale: 2 });
   const trunk = new THREE.InstancedMesh(trunkGeo, trunkMat, spots.length);
 
@@ -1306,7 +1429,7 @@ function buildPalms(map) {
   const leafGeo = mergeGeometries(leafParts, false);
   leafGeo.computeVertexNormals();
   const leafMat = matStd({
-    map: frondTexture(), alphaTest: 0.45, side: THREE.DoubleSide,
+    map: hojaTex(), alphaTest: 0.45, side: THREE.DoubleSide,
     color: 0xb8c890, roughness: 0.7, metalness: 0,
   });
   const leaves = new THREE.InstancedMesh(leafGeo, leafMat, spots.length);
@@ -1337,6 +1460,21 @@ function buildPalms(map) {
   return group;
 }
 
+/** (Version 196) los trozos seguidos de cen cuyos puntos (ni el de cen ni el de ext, su borde de fuera) no caen en la
+ * cuesta de tierra de una zanja */
+function fueraDeTalud(cen, ext) {
+  const out = [];
+  let cur = [];
+  for (let i = 0; i < cen.length; i++) {
+    if (enTalud(cen[i][0], cen[i][1], 0, true) || enTalud(ext[i][0], ext[i][1], 0, true)) { if (cur.length > 1) out.push(cur); cur = []; } else cur.push(cen[i]);
+  }
+  if (cur.length > 1) out.push(cur);
+  return out;
+}
+
+/** (Version 196) para roadGeometry: sin disco en las esquinas que quedan a caballo del borde de una zanja */
+const sinCaballo = (x, z, r) => !aCaballoZanja(x, z, r);
+
 /** la misma polilínea con puntos intermedios cada `step` metros como mucho */
 function densify(pts, step) {
   const out = [pts[0]];
@@ -1348,19 +1486,92 @@ function densify(pts, step) {
   return out;
 }
 
-export function buildWorld(scene, map, onProgress, renderer) {
-  const colliders = new SegmentGrid();
-  const roadNames = new SegmentGrid();
-  const ortho = map.meta.ortho;
+/** (Version 247) las texturas de calzada, acera y paseo, una vez: cada cuadro (zonas.js) usa las mismas */
+const unaVez = (hacer) => {
+  const hechas = new Map();
+  return (...a) => { const k = a.join('|'); if (!hechas.has(k)) hechas.set(k, hacer(...a)); return hechas.get(k); };
+};
+const asfaltoTex = unaVez((a) => { const t = compartida(asphaltTexture, a); t.repeat.set(0.3, 0.3); return t; });
+const aceraTex = unaVez((a) => { const t = compartida(sidewalkTexture, a); t.repeat.set(0.5, 0.5); return t; });
+const paseoTex = unaVez((a) => { const t = pedestrianTexture(a); t.repeat.set(0.35, 0.35); return t; });
+const azoteaTex = unaVez((a) => { const t = pedestrianTexture(a); t.repeat.set(0.12, 0.12); return t; });
+// las de las fachadas (world.js, buildBuildings): pintarlas costaba unos 100 ms por cuadro
+const fachadasTex = unaVez(() => facadeVariants());
+const bajosTex = unaVez(() => groundStrips());
+const charcoBalconTex = unaVez((c) => charcoBalconyTexture(c));
+const charcoBajoTex = unaVez((c, verde) => charcoGroundStrip(c, verde));
+const charcoFachadaTex = unaVez((c, verde) => charcoFacadeTexture(c, verde));
+const arenaTex = unaVez(() => { const t = sandTexture(); t.repeat.set(0.08, 0.08); return t; });
+const piedraTex = unaVez(() => sidewalkTexture(8));
+const cortezaTex = unaVez(() => { const t = barkTexture(); t.repeat.set(2, 5); return t; });
+const hojaTex = unaVez(() => frondTexture());
+
+/**
+ * (Version 247) Lo de las calles de un cuadro (zonas.js) se levanta con todas las calles que lo tocan y luego se queda
+ * solo con los triángulos que tienen el centro dentro del cuadro: así cada trozo encaja con el del cuadro de al lado
+ * sin pisarse ni dejar raja (las calzadas van en puntos cada 6 m: el corte no se nota). Sin cuadros, igual.
+ * @returns {THREE.BufferGeometry|null} null si no queda nada
+ */
+function recortarAlCuadro(g, cajas) {
+  if (!g || !cajas?.length) return g;
+  const src = g.index ? g.toNonIndexed() : g;
+  if (Object.values(src.attributes).some(a => a.isInterleavedBufferAttribute)) return src;
+  const p = src.getAttribute('position'), n = Math.floor(p.count / 3);
+  const quedan = [];
+  for (let t = 0; t < n; t++) {
+    const x = (p.getX(3 * t) + p.getX(3 * t + 1) + p.getX(3 * t + 2)) / 3, z = (p.getZ(3 * t) + p.getZ(3 * t + 1) + p.getZ(3 * t + 2)) / 3;
+    for (const c of cajas) if (x >= c.x0 && x < c.x1 && z >= c.z0 && z < c.z1) { quedan.push(t); break; }
+  }
+  if (quedan.length === n) return src;
+  if (!quedan.length) return null;
+  const out = new THREE.BufferGeometry();
+  for (const [nombre, a] of Object.entries(src.attributes)) {
+    const s = a.itemSize, arr = new a.array.constructor(quedan.length * 3 * s);
+    let o = 0;
+    for (const t of quedan) { arr.set(a.array.subarray(t * 3 * s, (t + 1) * 3 * s), o); o += 3 * s; }
+    out.setAttribute(nombre, new THREE.BufferAttribute(arr, s, a.normalized));
+  }
+  out.userData = { ...src.userData };
+  return out;
+}
+
+/**
+ * Levanta la ciudad: calles, aceras, edificios, carteles, parques, mar, gasolineras, palmeras y el suelo.
+ * (Carga por cuadros, zonas.js) `opc.zonas`: solo lo de esas unidades (`base` y cuadros). La primera vez
+ * (`opc.primera`, por defecto) va también lo que es de toda la isla (mar, foto aérea, suelo, farolas y los nombres de
+ * todas las calles); las siguientes, solo lo de los cuadros nuevos, con los mismos choques (`opc.colliders`).
+ */
+export function buildWorld(scene, mapEntero, onProgress, renderer, opc = {}) {
+  const pasos = pasosMundo(scene, mapEntero, onProgress, renderer, opc);
+  for (;;) {
+    const r = pasos.next();
+    if (r.done) return r.value;
+  }
+}
+
+/**
+ * (Version 247) buildWorld a pasos: cada `yield` es un buen sitio para dejar pintar un fotograma (levantarZonas.js
+ * levanta los cuadros así, por detrás, sin parar el juego).
+ */
+export function* pasosMundo(scene, mapEntero, onProgress, renderer, opc = {}) {
+  const { zonas = null, primera = true } = opc;
+  const map = zonas ? vistaDe(mapEntero, zonas) : mapEntero;
+  const colliders = opc.colliders || new SegmentGrid();
+  const roadNames = opc.roadNames || new SegmentGrid();
+  const ortho = primera ? map.meta.ortho : null;
+  const cajas = zonas ? [...zonas].filter(esCuadro).map(cajaDeCuadro) : null;
+  const recorte = (g) => recortarAlCuadro(g, cajas);
 
   onProgress?.('Asfaltando calles…', 35);
-  for (const r of map.roads) {
+  // los nombres de las calles, de toda la isla y a la primera (los cuadros no los ponen: se pisarían)
+  for (const r of primera ? mapEntero.roads : cajas?.length ? [] : map.roads) {
     if (r.name) roadNames.addPolygon(r.p, r.name);
   }
 
   applyOneWay(map);
-  const pasos = crossings(map);
-  const marks = roadMarks(map.roads, pasos, map.buildings);
+  // los pasos de peatones de las calles de estos cuadros (los del borde se recortan con lo demás)
+  const marks = roadMarks(map.roads, crossings(map), map.buildings);
+  yield 'marcas';
   const roadGeoms = [], dashGeoms = [], edgeGeoms = [], walkGeoms = [], pedGeoms = [], curbGeoms = [], kerbTops = [], gutters = [];
   // (Version 183) las rotondas, redondas: su anillo entero y sus rayas (rotondasCalzada.js); sus arcos del mapa ya no
   // se pintan y las rayas y aceras de las calles que entran se paran en el borde del anillo
@@ -1373,7 +1584,7 @@ export function buildWorld(scene, map, onProgress, renderer) {
     edgeGeoms.push(bordes);
     if (discontinua) dashGeoms.push(discontinua);
   }
-  const sinAnillo = (pts) => recortar(pts, anillos);
+  const sinAnillo = (pts) => recortar(pts, anillos).flatMap(sinZanja);
   // índice de calzadas para recortar aceras, bordillos y cunetas en los cruces: la acera de una calle
   // ya no cruza por encima del asfalto de otra (se veía en las rotondas y en los cruces grandes)
   const CCELL = 24;
@@ -1414,7 +1625,8 @@ export function buildWorld(scene, map, onProgress, renderer) {
       const q = pts[i];
       // (Version 183) ni dentro de la zanja de una trinchera que la calle cruza por encima (ver cruzaZanja)
       const a = pts[Math.max(0, i - 1)], b = pts[Math.min(pts.length - 1, i + 1)];
-      const qBad = onOtherRoad(q[0], q[1], self) || cruzaZanja(q[0], q[1], b[0] - a[0], b[1] - a[1]);
+      // (Version 196) ni en la cuesta de una zanja o de un terraplén (subía o bajaba torcido por ella)
+      const qBad = onOtherRoad(q[0], q[1], self) || cruzaZanja(q[0], q[1], b[0] - a[0], b[1] - a[1]) || enTalud(q[0], q[1], 0, true) || bajoTablero(q[0], q[1], 1.5, true);
       const midBad = !qBad && cur.length > 0 && onOtherRoad((q[0] + cur[cur.length - 1][0]) / 2, (q[1] + cur[cur.length - 1][1]) / 2, self);
       if (qBad || midBad) {
         if (cur.length > 1) out.push(cur);
@@ -1424,68 +1636,104 @@ export function buildWorld(scene, map, onProgress, renderer) {
     if (cur.length > 1) out.push(cur);
     return out;
   };
+  // (Version 247) en un cuadro, cada calle solo hace sus trozos de cerca (a 30 m del cuadro: lo más ancho de una
+  // calzada con su acera); lo de más lejos lo tiraba luego recortarAlCuadro
+  const cerca = cajas?.length ? ((M) => {
+    const bs = cajas.map(c => [c.x0 - M, c.x1 + M, c.z0 - M, c.z1 + M]);
+    return (ax, az, bx, bz) => bs.some(b => Math.max(ax, bx) >= b[0] && Math.min(ax, bx) <= b[1] && Math.max(az, bz) >= b[2] && Math.min(az, bz) <= b[3]);
+  })(30) : null;
+  const rG = (p, w, y, d) => roadGeometry(p, w, y, d, cerca), cG = (p, y0, y1) => curbGeometry(p, y0, y1, cerca);
+  const lG = (p, y, hw = 0.12) => lineGeometry(p, y, hw, cerca), dG = (p, y) => dashGeometry(p, y, cerca);
+  let nCalles = 0;
   for (const r0 of map.roads) {
+    if (++nCalles % 8 === 0) yield 'calles';
     // para dibujar, un punto cada 6 m: así la calzada se dobla con las cuestas (terrain.js)
     const r = { ...r0, p: densify(r0.p, 6) };
     if (r0.dirt) continue;   // los caminos de tierra del campo los pinta casaCampo.js, sin acera ni bordillo
     if (r.ped) {
-      pedGeoms.push(roadGeometry(r.p, r.w, 0.13));
+      // (Version 196) sin los trozos que cruzan una zanja por encima o suben por la cuesta de tierra de sus lados
+      for (const run of caminoSinTalud(r.p)) pedGeoms.push(rG(run, r.w, 0.13, sinCaballo));
       continue;
     }
     if (arcoPintado.has(r0)) continue;   // el anillo entero ya está puesto arriba
     const y = 0.14 + (r.major ? 0.02 : 0);
-    roadGeoms.push(roadGeometry(r.p, r.w, y));
+    // (Version 193) sin el trozo que cruza por encima de una zanja (lo pone el puente)
+    for (const run of sinZanja(r.p)) roadGeoms.push(rG(run, r.w, y, sinCaballo));
     // acera elevada 10 cm sobre la calzada (que se note el escalón), con bordillo de piedra clara
     // por encima y la cuneta más oscura al pie (José Manuel: «que se diferencie la acera con relieve»)
     const walkY = y + WALK_RISE;
     if (r0.glorieta) {
       // los arcos de rotonda no llevan acera (la isleta pone su bordillo: roundabouts.js); solo el
       // borde pintado, para que el anillo se lea como calzada
-      edgeGeoms.push(lineGeometry(offsetPolyline(r.p, r.w / 2 - 0.35), y + 0.01, 0.08));
-      edgeGeoms.push(lineGeometry(offsetPolyline(r.p, -r.w / 2 + 0.35), y + 0.01, 0.08));
+      edgeGeoms.push(lG(offsetPolyline(r.p, r.w / 2 - 0.35), y + 0.01, 0.08));
+      edgeGeoms.push(lG(offsetPolyline(r.p, -r.w / 2 + 0.35), y + 0.01, 0.08));
       continue;
     }
-    for (const side of [1, -1]) {
+    // (Version 201) la circunvalación es autovía: sin aceras ni bordillos, y sus rayas de carriles (circunvalacion.js)
+    if (esAutovia(r0)) {
+      const { continuas, discontinuas } = rayasAutovia(r0);
+      for (const d of continuas) for (const run of sinAnillo(offsetPolyline(r.p, d))) edgeGeoms.push(lG(run, y + 0.012, 0.08));
+      for (const d of discontinuas) for (const run of sinAnillo(offsetPolyline(r.p, d))) dashGeoms.push(dG(run, y + 0.012));
+      continue;
+    }
+    // (Version 209) las carreteras y caminos sin casas al lado (r.sinAcera: Puerto del Carmen) no llevan acera ni bordillo
+    for (const side of r0.sinAcera ? [] : [1, -1]) {
+      // (Version 211) y las que solo tienen acera a un lado (OpenStreetMap: sidewalk=left o right)
+      if (side > 0 ? r0.sinAceraD : r0.sinAceraI) continue;
       // (hasta la fachada si ajusteCalles.js la ha medido: aceraL / aceraR; si no, 2,2 m)
       const aw = (side > 0 ? r0.aceraL : r0.aceraR) || 2.2;
-      for (const run of runs(offsetPolyline(r.p, side * (r.w / 2 + aw / 2)), r0)) walkGeoms.push(roadGeometry(run, aw, walkY));
-      for (const run of runs(offsetPolyline(r.p, side * r.w / 2), r0)) curbGeoms.push(curbGeometry(side > 0 ? run : [...run].reverse(), y - 0.02, walkY));
-      for (const run of runs(offsetPolyline(r.p, side * (r.w / 2 + 0.1)), r0)) kerbTops.push(lineGeometry(run, walkY + 0.004, 0.1));
-      for (const run of runs(offsetPolyline(r.p, side * (r.w / 2 - 0.18)), r0)) gutters.push(lineGeometry(run, y + 0.004, 0.18));
+      // (Version 196) sin los trozos que se suben por la cuesta de tierra de una zanja: en la calle de abajo del puente del
+      // Cabildo la acera llega hasta las fachadas y su borde de fuera subía por el talud (desde abajo, unas barras
+      // largas en el cielo a los dos lados del puente). Ahí van los caminos de peatones del mapa, en el fondo
+      const cen = offsetPolyline(r.p, side * (r.w / 2 + aw / 2)), ext = offsetPolyline(r.p, side * (r.w / 2 + aw));
+      for (const tramo of fueraDeTalud(cen, ext)) for (const run of runs(tramo, r0)) walkGeoms.push(rG(run, aw, walkY, sinCaballo));
+      for (const run of runs(offsetPolyline(r.p, side * r.w / 2), r0)) curbGeoms.push(cG(side > 0 ? run : [...run].reverse(), y - 0.02, walkY));
+      for (const run of runs(offsetPolyline(r.p, side * (r.w / 2 + 0.1)), r0)) kerbTops.push(lG(run, walkY + 0.004, 0.1));
+      for (const run of runs(offsetPolyline(r.p, side * (r.w / 2 - 0.18)), r0)) gutters.push(lG(run, y + 0.004, 0.18));
     }
-    if (r.major) {
-      for (const s of [1, -1]) for (const run of sinAnillo(offsetPolyline(r.p, s * (r.w / 2 - 0.35)))) edgeGeoms.push(lineGeometry(run, y + 0.01, 0.08));
+    // (Version 211) las carreteras de Puerto del Carmen (r.borde: sin acera en algún lado) llevan también su raya de
+    // borde, y el arcén por fuera: la raya va al ancho de sus carriles (3,5 m cada uno; 4 m el carril único de un
+    // ramal) cuando la calzada es más ancha que eso
+    if (r.major || r0.borde) {
+      let borde = r.w / 2 - 0.35;
+      if (r0.pdc || r0.este || r0.tahiche) {
+        const n = r0.ow ? (r0.lanes || 1) : Math.max(1, (r0.lanes || 2) / 2);
+        borde = Math.min(borde, r0.ow ? (n === 1 ? 2 : n * 1.75) : n * 3.5);
+      }
+      for (const s of [1, -1]) for (const run of sinAnillo(offsetPolyline(r.p, s * borde))) edgeGeoms.push(lG(run, y + 0.01, 0.08));
     }
     // línea del medio: solo donde separa algo. En doble sentido, discontinua y continua al llegar a un
     // cruce; en sentido único solo si la calle es ancha (dos carriles), como separación de carriles
-    const twoLanes = r0.ow ? r.w >= 9 : (r.major || r.w >= 6.5);
+    // (Version 211) en Puerto del Carmen mandan los datos de la calle: sin raya donde OpenStreetMap dice que no hay
+    // rayas pintadas (lm = 0) o que es de un solo carril, y con ella en las de un sentido con dos carriles
+    const osm = r0.pdc || r0.este || r0.tahiche;   // los trozos sacados de OpenStreetMap: el oeste, el este (Version 212) y Tahíche (215)
+    const twoLanes = osm && r0.lm === 0 ? false
+      : osm && r0.lanes ? (r0.ow ? r0.lanes >= 2 && r.w >= 6.5 : r0.lanes >= 2 && (r.major || r.w >= 6.5))
+        : r0.ow ? r.w >= 9 : (r.major || r.w >= 6.5);
     if (twoLanes) {
       // (sin pintar encima de las bandas de los pasos de peatones: marks.clip)
       const { a0, a1, b0, b1 } = marks.centre(r0);
-      if (b0 - a1 > 6) for (const [s0, e0] of marks.clip(r0, a1, b0)) if (e0 - s0 > 4) for (const run of sinAnillo(cutLine(r.p, s0, e0))) dashGeoms.push(dashGeometry(run, y + 0.012));
+      if (b0 - a1 > 6) for (const [s0, e0] of marks.clip(r0, a1, b0)) if (e0 - s0 > 4) for (const run of sinAnillo(cutLine(r.p, s0, e0))) dashGeoms.push(dG(run, y + 0.012));
       if (!r0.ow) {
-        if (a1 - a0 > 2) for (const [s0, e0] of marks.clip(r0, a0, a1)) for (const run of sinAnillo(cutLine(r.p, s0, e0))) edgeGeoms.push(lineGeometry(run, y + 0.012, 0.07));
-        if (b1 - b0 > 2) for (const [s0, e0] of marks.clip(r0, b0, b1)) for (const run of sinAnillo(cutLine(r.p, s0, e0))) edgeGeoms.push(lineGeometry(run, y + 0.012, 0.07));
+        if (a1 - a0 > 2) for (const [s0, e0] of marks.clip(r0, a0, a1)) for (const run of sinAnillo(cutLine(r.p, s0, e0))) edgeGeoms.push(lG(run, y + 0.012, 0.07));
+        if (b1 - b0 > 2) for (const [s0, e0] of marks.clip(r0, b0, b1)) for (const run of sinAnillo(cutLine(r.p, s0, e0))) edgeGeoms.push(lG(run, y + 0.012, 0.07));
       }
     }
   }
+  yield 'calles';
   const maxAniso = renderer ? renderer.capabilities.getMaxAnisotropy() : 8;
-  if (pedGeoms.length) {
-    const pedTex = pedestrianTexture(maxAniso);
-    pedTex.repeat.set(0.35, 0.35);
-    const pedMesh = new THREE.Mesh(
-      mergeGeometries(pedGeoms.map(g => g.toNonIndexed()), false),
-      matPBR(pedTex, {}, 1.2)
-    );
+  // las formas de una lista, juntas en una y recortadas al cuadro (null si no queda nada)
+  const juntar = (geoms) => (geoms.length ? recorte(mergeGeometries(geoms.map(g => g.toNonIndexed()), false)) : null);
+  const pedGeo = juntar(pedGeoms);
+  if (pedGeo) {
+    const pedMesh = new THREE.Mesh(pedGeo, matPBR(paseoTex(maxAniso), {}, 1.2));
     pedMesh.receiveShadow = true;
     scene.add(pedMesh);
   }
-  const asphalt = asphaltTexture(maxAniso);
-  asphalt.repeat.set(0.3, 0.3);
-  const roadMesh = new THREE.Mesh(
-    mergeGeometries(roadGeoms.map(g => g.toNonIndexed()), false),
-    matPBR(asphalt, {}, 1.0)
-  );
+  const asphalt = asfaltoTex(maxAniso);
+  const roadGeo = juntar(roadGeoms);
+  if (roadGeo) {
+  const roadMesh = new THREE.Mesh(roadGeo, matPBR(asphalt, {}, 1.0));
   // (Version 134) en las curvas cerradas y en las bocas de las rotondas algún triángulo de la calzada quedaba del
   // revés y no se pintaba; por el agujero asomaba la foto aérea como una mancha gris borrosa (caraArriba.js)
   caraArriba(roadMesh.geometry);
@@ -1498,30 +1746,35 @@ export function buildWorld(scene, map, onProgress, renderer) {
   }
   roadMesh.receiveShadow = true;
   scene.add(roadMesh);
+  }
+  yield 'calzada';
 
-  const walkTex = sidewalkTexture(maxAniso);
-  walkTex.repeat.set(0.5, 0.5);
-  const walkMesh = new THREE.Mesh(
-    mergeGeometries(walkGeoms.map(g => g.toNonIndexed()), false),
-    matPBR(walkTex, {}, 1.4)
-  );
-  walkMesh.receiveShadow = true;
-  scene.add(walkMesh);
-  if (curbGeoms.length) {
-    const curbMesh = new THREE.Mesh(
-      mergeGeometries(curbGeoms.map(g => g.toNonIndexed()), false),
-      matStd({ color: 0xbcb8b0, roughness: 0.8, side: THREE.DoubleSide })
-    );
+  const walkGeo = juntar(walkGeoms);
+  if (walkGeo) {
+    const walkMesh = new THREE.Mesh(walkGeo, matPBR(aceraTex(maxAniso), {}, 1.4));
+    walkMesh.receiveShadow = true;
+    scene.add(walkMesh);
+  }
+  const curbGeo = juntar(curbGeoms);
+  if (curbGeo) {
+    const curbMesh = new THREE.Mesh(curbGeo, matStd({ color: 0xbcb8b0, roughness: 0.8, side: THREE.DoubleSide }));
     curbMesh.receiveShadow = true;
     scene.add(curbMesh);
-    const kerb = new THREE.Mesh(mergeGeometries(kerbTops.map(g => g.toNonIndexed()), false),
+  }
+  const kerbGeo = juntar(kerbTops), gutterGeo = juntar(gutters);
+  if (kerbGeo) {
+    const kerb = new THREE.Mesh(kerbGeo,
       matStd({ color: 0xd8d4cc, roughness: 0.75, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 }));
     kerb.receiveShadow = true;
-    const gutter = new THREE.Mesh(mergeGeometries(gutters.map(g => g.toNonIndexed()), false),
+    scene.add(kerb);
+  }
+  if (gutterGeo) {
+    const gutter = new THREE.Mesh(gutterGeo,
       matStd({ color: 0x55534f, roughness: 0.9, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 }));
     gutter.receiveShadow = true;
-    scene.add(kerb, gutter);
+    scene.add(gutter);
   }
+  yield 'aceras';
 
   // pasos de peatones (sentidos.js: los de OpenStreetMap y los de las bocas de los cruces), líneas de
   // detención, cedas y flechas de sentido: todo a ras de la calzada y siguiendo su pendiente
@@ -1539,17 +1792,18 @@ export function buildWorld(scene, map, onProgress, renderer) {
       diffuseColor.rgb = mix(diffuseColor.rgb * 0.55, diffuseColor.rgb, wear * 0.5 + 0.5);
     `);
   };
-  if (zebra.length) {
+  const zebraGeo = zebra.length ? recorte(mergeGeometries(zebra, false)) : null;
+  if (zebraGeo) {
     // una sola malla (30.000 triángulos): partirla por cuadros no compensa, porque el relieve se pone en
     // la tarjeta gráfica y el recorte por vista fallaría en las cuestas
-    const zm = new THREE.Mesh(mergeGeometries(zebra, false), paintMat);
+    const zm = new THREE.Mesh(zebraGeo, paintMat);
     zm.receiveShadow = true;
     zm.name = 'marcas-viales';
     scene.add(zm);
   }
   for (const arr of [dashGeoms, edgeGeoms]) {
-    if (!arr.length) continue;
-    const g = mergeGeometries(arr.map(x => x.toNonIndexed()), false);
+    const g = juntar(arr);
+    if (!g) continue;
     // uvs de mundo para que el desgaste no se repita
     const p = g.getAttribute('position');
     const uv = new Float32Array(p.count * 2);
@@ -1560,8 +1814,9 @@ export function buildWorld(scene, map, onProgress, renderer) {
     scene.add(mesh);
   }
 
-  const streetlights = buildStreetlights(map);
-  scene.add(streetlights);
+  // las farolas, de toda la isla y a la primera: llevan sus luces de noche (main.js, dayNight.js)
+  const streetlights = primera ? buildStreetlights(mapEntero) : null;
+  if (streetlights) scene.add(streetlights);
 
   if (ortho) {
     onProgress?.('Colocando la foto aérea…', 45);
@@ -1594,33 +1849,46 @@ export function buildWorld(scene, map, onProgress, renderer) {
     }
   }
 
+  yield 'pintura';
   onProgress?.('Levantando Arrecife…', 55);
-  const isletCastles = buildBuildings(map, colliders, scene);
-  buildSigns(map, scene);
+  const isletCastles = yield* buildBuildings(map, colliders, scene);
+  yield 'azoteas';
+  buildSigns(map, scene, renderer);
+  yield 'carteles';
   onProgress?.('Plazas, parques y canchas…', 68);
   // campos, pistas y canchas antes que los parques (que pintan lo que quede)
   buildSports(map, scene, colliders);
+  yield 'deportes';
   buildParksAndPlazas(map, scene);
+  yield 'parques';
   onProgress?.('Mar, playa y castillos…', 72);
-  const seaMat = buildSea(scene, map);
+  const seaMat = primera ? buildSea(scene, map) : null;
   buildBeaches(scene, map);
   buildCastles(scene, map, colliders, isletCastles);
+  yield 'playa';
   // los semáforos (que ahora funcionan y el tráfico respeta) los pone senales.js
   // buildTrafficLights(scene, map);
   onProgress?.('Gasolineras, bancos y jardines…', 78);
   buildFuelStations(scene, map, colliders);
   buildFountains(scene, map);
   buildShrubs(scene, map);
+  yield 'gasolineras';
 
   onProgress?.('Plantando palmeras…', 75);
   const palms = buildPalms(map);
   scene.add(palms);
+
+  // (carga por zonas) las zonas que llegan después no traen suelo ni mar: ya están puestos para toda la isla
+  if (!primera) return { colliders, roadNames, animate: () => {}, streetlights: null, noAO: [palms.userData.leaves], streetHeadMat: null, streetGlowMat: null };
 
   // suelo de alrededor de la foto aérea: debajo de ella no hace falta y, como su malla es de 60 m, con las
   // cuestas asomaba por encima de las calles. Entra 30 m bajo el borde de la foto para que no quede raja
   const b = map.meta.bounds;
   const gw = (b.maxX - b.minX) + 3000, gh = (b.maxZ - b.minZ) + 3000;
   const gx0 = (b.minX + b.maxX) / 2 - gw / 2, gz0 = (b.minZ + b.maxZ) / 2 - gh / 2;
+  const ba = limitesSinOeste(map);
+  const uw = (ba.maxX - ba.minX) + 3000, uh = (ba.maxZ - ba.minZ) + 3000;
+  const ux0 = (ba.minX + ba.maxX) / 2 - uw / 2, uz0 = (ba.minZ + ba.maxZ) / 2 - uh / 2;
   // huecos: la foto aérea y los suelos que se pintan aparte (map.groundHoles: el campo de casaCampo.js)
   const holes = [
     ...(ortho ? [{ x0: ortho.x0 + 30, x1: ortho.x1 - 30, z0: ortho.z0 + 30, z1: ortho.z1 - 30 }] : []),
@@ -1652,9 +1920,10 @@ export function buildWorld(scene, map, onProgress, renderer) {
     const g = new THREE.PlaneGeometry(x1 - x0, z1 - z0, Math.ceil((x1 - x0) / cell), Math.ceil((z1 - z0) / cell));
     g.rotateX(-Math.PI / 2);
     g.translate((x0 + x1) / 2, -0.35, (z0 + z1) / 2);
-    // la textura, como si fuera una sola pieza
+    // la textura, como si fuera una sola pieza (con la medida del mapa de antes de Puerto del Carmen: al crecer
+    // el mapa, el grano del suelo de siempre no se estira)
     const p = g.getAttribute('position'), uv = g.getAttribute('uv');
-    for (let i = 0; i < p.count; i++) uv.setXY(i, (p.getX(i) - gx0) / gw, (gz0 + gh - p.getZ(i)) / gh);
+    for (let i = 0; i < p.count; i++) uv.setXY(i, (p.getX(i) - ux0) / uw, (uz0 + uh - p.getZ(i)) / uh);
     return g;
   };
   const big = ([x0, x1, z0, z1]) => x1 - x0 > 1 && z1 - z0 > 1;

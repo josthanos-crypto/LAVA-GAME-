@@ -62,7 +62,8 @@ export class Skaters {
     // por donde se patina: calles peatonales, paseos y aceras de las avenidas
     this.cells = new Map();
     for (const r of roads) {
-      if (r.p.length < 2 || !(r.ped || r.major)) continue;
+      // (Version 201) ni por la circunvalación ni por calles de autovía (como los peatones, peds.js)
+      if (r.p.length < 2 || !(r.ped || r.major) || r.autovia || (r.w >= 13 && !r.ped)) continue;
       for (let s = 0; s < r.p.length - 1; s++) {
         const [ax, az] = r.p[s], [bx, bz] = r.p[s + 1];
         if (Math.hypot(bx - ax, bz - az) < 6) continue;

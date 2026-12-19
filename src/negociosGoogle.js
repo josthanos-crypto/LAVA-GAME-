@@ -243,14 +243,43 @@ function pared(b, calles, n) {
 }
 
 /** antes de levantar la ciudad: un cartel por negocio, en su pared */
+// (Version 241) edificios y calles en casillas, para no repasar los 42.000 edificios por cada negocio (3 s al abrir en
+// un móvil lento). Los de cada casilla van en el orden del mapa: sale lo mismo que mirándolos todos
+function porCasillas(lista, lado, puntos) {
+  const casillas = new Map();
+  lista.forEach((o, i) => {
+    let ultima = null;
+    for (const [x, z] of puntos(o)) {
+      const k = Math.floor(x / lado) + ',' + Math.floor(z / lado);
+      if (k === ultima) continue;
+      ultima = k;
+      let l = casillas.get(k);
+      if (!l) casillas.set(k, l = []);
+      if (l[l.length - 1] !== i) l.push(i);
+    }
+  });
+  /** los de las casillas que tocan el cuadrado de lado 2·r alrededor de (x, z), en el orden del mapa */
+  return (x, z, r) => {
+    const vistos = new Set();
+    for (let cx = Math.floor((x - r) / lado); cx <= Math.floor((x + r) / lado); cx++) {
+      for (let cz = Math.floor((z - r) / lado); cz <= Math.floor((z + r) / lado); cz++) {
+        for (const i of casillas.get(cx + ',' + cz) || []) vistos.add(i);
+      }
+    }
+    return [...vistos].sort((a, b) => a - b).map(i => lista[i]);
+  };
+}
+
 export function tuneNegociosGoogle(map) {
   const signs = (map.signs ||= []);
   const puestos = [];
+  const edificios = porCasillas(map.buildings || [], 260, (c) => (c.p && c.p.length >= 4 ? [c.p[0]] : []));
+  const callesCerca = porCasillas(map.roads || [], 160, (r) => r.pts || r.p || []);
   for (const n of NEGOCIOS_GOOGLE) {
     const nombre = normaliza(n.n);
     if (signs.some((s) => Math.hypot(s.x - n.x, s.z - n.z) < 80 && (normaliza(s.name).includes(nombre) || nombre.includes(normaliza(s.name)) && normaliza(s.name).length > 5))) continue;
     let b = null, db = 18;
-    for (const c of map.buildings || []) {
+    for (const c of edificios(n.x, n.z, 260)) {
       if (!c.p || c.skip || c.p.length < 4) continue;
       const [x0, z0] = c.p[0];
       if (Math.abs(x0 - n.x) > 260 || Math.abs(z0 - n.z) > 260) continue;
@@ -258,7 +287,7 @@ export function tuneNegociosGoogle(map) {
       if (d < db) { db = d; b = c; }
     }
     if (!b) continue;
-    const calles = (map.roads || []).filter((r) => { const p = r.pts || r.p; return p && p.some((q) => Math.abs(q[0] - n.x) < 160 && Math.abs(q[1] - n.z) < 160); });
+    const calles = callesCerca(n.x, n.z, 160).filter((r) => { const p = r.pts || r.p; return p && p.some((q) => Math.abs(q[0] - n.x) < 160 && Math.abs(q[1] - n.z) < 160); });
     const w = pared(b, calles, n);
     if (!w || esHecho(w.a[0], w.a[1], w.b[0], w.b[1])) continue;
     if (signs.some((s) => Math.hypot(s.x - w.x, s.z - w.z) < 5)) continue;

@@ -96,3 +96,51 @@ export async function revisar() {
   }
   return fallos.length ? fallos : ['bien: sin vallas en la calzada, coche visible, sin la caja vieja de Tenderete'];
 }
+
+/**
+ * (Version 196) cámara fija para fotos, sin esperar a que llegue la del juego (con la ventana escondida el juego va a
+ * saltos y la cámara tarda mucho): pone al jugador en (px, pz) (por defecto, donde la cámara) y la cámara en (x, z) a h m
+ * del suelo que pisa el jugador (dentro de la zanja, del fondo) mirando a (lx, lz) a lh m. Las alturas siguen el relieve
+ * del mapa pero no la zanja: con la cámara en la zanja y el punto mirado fuera (o al revés), sumar o restar la
+ * profundidad. foto(null) devuelve la cámara al juego.
+ */
+export async function foto(x, z, h = 3, lx, lz, lh = 0, fov = 60, px, pz, hora) {
+  const g = juego();
+  if (!Object.getOwnPropertyDescriptor(g, 'camOverride')?.get) {
+    Object.defineProperty(g, 'camOverride', {
+      configurable: true,
+      get() {
+        const s = g.__foto;
+        if (!s) return null;
+        const p = g.player, t0 = g.terrainY(p.pos.x, p.pos.y);
+        return { pos: [s.x, g.terrainY(s.x, s.z) - t0 + s.h, s.z], look: [s.lx, g.terrainY(s.lx, s.lz) - t0 + s.lh, s.lz], fov: s.fov };
+      },
+      set(v) { if (!v) g.__foto = null; },
+    });
+  }
+  if (x === null) { g.__foto = null; return 'cámara del juego'; }
+  if (hora !== undefined) g.setTime(hora);
+  const p = g.player;
+  p.pos.x = px ?? x; p.pos.y = pz ?? z; p.vel.x = p.vel.y = 0;
+  p.heading = Math.atan2(lx - x, lz - z);
+  if ('y' in p) p.y = g.terrainY(p.pos.x, p.pos.y);
+  if ('vy' in p) p.vy = 0;
+  g.__foto = { x, z, h, lx, lz, lh, fov };
+  await esperar(3000);
+  return [x, z];
+}
+
+/**
+ * (Version 196) foto fija de un cruce: modo 'abajo' (la calle de debajo, a 3 m del suelo) o 'arriba' (la de encima, a
+ * 3,5 m), desde un lado (lado = 1) o desde el otro (lado = -1), siempre mirando al centro del puente i del cruce k
+ */
+export async function vista(k, i = 0, modo = 'abajo', lado = 1, hora = 12) {
+  const t = (await trincheras())[k], p = t.puentes[i], tr = t.tipo === 'trinchera';
+  juego().setTime(hora);
+  if (modo === 'abajo') {
+    const d = tr ? t.u : p.c, D = tr ? p.tabX + 16 : p.tabC + 14;
+    return foto(p.o[0] - d[0] * D * lado, p.o[1] - d[1] * D * lado, 3, p.o[0], p.o[1], 1, 65);
+  }
+  const d = tr ? p.c : t.u, D = tr ? p.tabC + 18 : p.tabX + 20;
+  return foto(p.o[0] - d[0] * D * lado, p.o[1] - d[1] * D * lado, 3.5, p.o[0], p.o[1], 0, 60);
+}

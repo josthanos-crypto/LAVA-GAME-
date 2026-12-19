@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { Kit } from './interiorKit.js';
 import { Calzada } from './sentidos.js';
+import { casilla } from './casillas.js';
 
 /**
  * Las paradas de guagua de toda la ciudad, en el sitio que tienen en OpenStreetMap (highway=bus_stop, descarga del
@@ -38,24 +39,51 @@ function placa(g, x, y, nombre) {
   g.strokeStyle = '#1f4f9a'; g.lineWidth = 3; g.strokeRect(x + 1.5, y + 1.5, CW - 3, CH - 3);
 }
 
-/** la parada más cercana de cada calle con coches: proyección, lado y distancia desde el principio */
-function encajar(roads, x, z) {
-  let best = null, bd = 18;
-  for (const r of roads) {
-    if (r.ped || r.dirt || r.glorieta || r.p.length < 2) continue;
+const BUSCA = 18;          // m: lo más lejos que puede estar la calle de su parada
+const CASILLA = 64;        // m: lado de las casillas del índice de tramos
+
+/**
+ * (Version 242) Los tramos de las calles con coches, por casillas: cada tramo se apunta en todas las casillas que toca
+ * su caja agrandada BUSCA metros, así la casilla de una parada tiene todos los tramos que puede encontrar. Antes cada
+ * parada repasaba todas las calles de la isla (medio segundo en el móvil lento); el resultado es el mismo.
+ */
+function indiceTramos(roads) {
+  const casillas = new Map();
+  roads.forEach((r, ri) => {
+    if (r.ped || r.dirt || r.glorieta || r.p.length < 2) return;
     let acc = 0;
     for (let i = 0; i + 1 < r.p.length; i++) {
-      const [ax, az] = r.p[i], [bx, bz] = r.p[i + 1], dx = bx - ax, dz = bz - az, L = Math.hypot(dx, dz);
-      if (L < 0.5) { acc += L; continue; }
-      if (Math.min(ax, bx) - bd > x || Math.max(ax, bx) + bd < x || Math.min(az, bz) - bd > z || Math.max(az, bz) + bd < z) { acc += L; continue; }
-      const t = Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / (L * L)));
-      const px = ax + dx * t, pz = az + dz * t, d = Math.hypot(px - x, pz - z);
-      if (d < bd) {
-        bd = d;
-        const nx = -dz / L, nz = dx / L;   // el +lado de world.js y la derecha de quien va del principio al final
-        best = { r, px, pz, ux: dx / L, uz: dz / L, nx, nz, side: (x - px) * nx + (z - pz) * nz >= 0 ? 1 : -1, d: acc + L * t, L: acc };
+      const [ax, az] = r.p[i], [bx, bz] = r.p[i + 1], L = Math.hypot(bx - ax, bz - az);
+      if (L >= 0.5) {
+        const t = { orden: ri * 1e6 + i, r, i, acc, L };
+        for (let cx = Math.floor((Math.min(ax, bx) - BUSCA) / CASILLA); cx <= Math.floor((Math.max(ax, bx) + BUSCA) / CASILLA); cx++) {
+          for (let cz = Math.floor((Math.min(az, bz) - BUSCA) / CASILLA); cz <= Math.floor((Math.max(az, bz) + BUSCA) / CASILLA); cz++) {
+            const k = casilla(cx, cz);
+            let l = casillas.get(k);
+            if (!l) casillas.set(k, l = []);
+            l.push(t);
+          }
+        }
       }
       acc += L;
+    }
+  });
+  // los de la casilla, en el orden de antes (calle a calle y tramo a tramo): con dos igual de cerca gana el mismo
+  return (x, z) => (casillas.get(casilla(Math.floor(x / CASILLA), Math.floor(z / CASILLA))) || []).slice().sort((a, b) => a.orden - b.orden);
+}
+
+/** la parada más cercana de cada calle con coches: proyección, lado y distancia desde el principio */
+function encajar(tramosCerca, x, z) {
+  let best = null, bd = BUSCA;
+  for (const { r, i, acc, L } of tramosCerca(x, z)) {
+    const [ax, az] = r.p[i], [bx, bz] = r.p[i + 1], dx = bx - ax, dz = bz - az;
+    if (Math.min(ax, bx) - bd > x || Math.max(ax, bx) + bd < x || Math.min(az, bz) - bd > z || Math.max(az, bz) + bd < z) continue;
+    const t = Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / (L * L)));
+    const px = ax + dx * t, pz = az + dz * t, d = Math.hypot(px - x, pz - z);
+    if (d < bd) {
+      bd = d;
+      const nx = -dz / L, nz = dx / L;   // el +lado de world.js y la derecha de quien va del principio al final
+      best = { r, px, pz, ux: dx / L, uz: dz / L, nx, nz, side: (x - px) * nx + (z - pz) * nz >= 0 ? 1 : -1, d: acc + L * t, L: acc };
     }
   }
   return best;
@@ -65,13 +93,14 @@ export function buildParadasGuagua(scene, map, colliders) {
   const lista = map.sentidos?.paradas || [];
   if (!lista.length) return null;
   const calz = new Calzada(map.roads);
+  const tramosCerca = indiceTramos(map.roads);
   const k = new Kit();
   const placas = [];
   const hechas = [];
   const stats = { total: lista.length, puestas: 0, marquesinas: 0, postes: 0, aMano: 0, sinCalle: 0, sinSitio: 0 };
   for (const [x, z, nombre, techo, banco] of lista) {
     if (A_MANO.some(([ax, az]) => Math.hypot(ax - x, az - z) < 35) || NOMBRES_A_MANO.test(nombre)) { stats.aMano++; continue; }
-    const e = encajar(map.roads, x, z);
+    const e = encajar(tramosCerca, x, z);
     if (!e) { stats.sinCalle++; continue; }
     // dos paradas de OpenStreetMap casi en el mismo sitio y lado (andén y poste): una sola
     if (hechas.some(h => h.r === e.r && h.side === e.side && Math.abs(h.d - e.d) < 12)) continue;

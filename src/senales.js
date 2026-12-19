@@ -76,27 +76,45 @@ export function roadSigns(roads) {
   }
   // STOP y ceda el paso de OpenStreetMap: se los queda el extremo de la calle que llega al cruce por donde están
   // (a menos de 4 m de la calle y en sus últimos 25 m)
+  // (Version 243) los extremos de las calles por casillas: cada señal mira solo las calles que acaban a menos de 25 m,
+  // en el mismo orden que antes (calle a calle, primero el principio y luego el final). Antes cada señal repasaba
+  // todas las calles del mapa. Un extremo sin medidas finitas nunca queda a menos de 25 m: no se apunta
+  const CELDA = 32, extremos = new Map();
+  roads.forEach((r, ri) => {
+    if (r.ped || r.dirt || r.glorieta || r.p.length < 2) return;
+    for (const end of [0, 1]) {
+      const e = end ? r.p[r.p.length - 1] : r.p[0];
+      if (!Number.isFinite(e[0]) || !Number.isFinite(e[1])) continue;
+      const k = Math.floor(e[0] / CELDA) * 100003 + Math.floor(e[1] / CELDA);
+      if (!extremos.has(k)) extremos.set(k, []);
+      extremos.get(k).push({ orden: ri * 2 + end, r, end });
+    }
+  });
+  const extremosCerca = (x, z) => {
+    const out = [];
+    for (let cx = Math.floor((x - 26) / CELDA); cx <= Math.floor((x + 26) / CELDA); cx++) {
+      for (let cz = Math.floor((z - 26) / CELDA); cz <= Math.floor((z + 26) / CELDA); cz++) out.push(...(extremos.get(cx * 100003 + cz) || []));
+    }
+    return out.sort((a, b) => a.orden - b.orden);
+  };
   for (const [list, kind] of [[sen?.stop || [], 'stop'], [sen?.ceda || [], 'ceda']]) {
     for (const [x, z] of list) {
       let best = null, bd = 4;
-      for (const r of roads) {
-        if (r.ped || r.dirt || r.glorieta || r.p.length < 2) continue;
-        for (const end of [0, 1]) {
-          const e = end ? r.p[r.p.length - 1] : r.p[0];
-          if (Math.abs(e[0] - x) > 25 || Math.abs(e[1] - z) > 25) continue;
-          const n = ns.get(key(e));
-          if (!n || n.deg < 3) continue;
-          // distancia del punto a la calle, solo en sus últimos 25 m
-          let acc = 0;
-          const pts = end ? [...r.p].reverse() : r.p;
-          for (let i = 0; i + 1 < pts.length && acc < 25; i++) {
-            const [ax, az] = pts[i], [bx, bz] = pts[i + 1], dx = bx - ax, dz = bz - az, L2 = dx * dx + dz * dz;
-            if (L2 < 0.01) continue;
-            const t = Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / L2));
-            const d = Math.hypot(ax + dx * t - x, az + dz * t - z);
-            if (d < bd && acc + Math.sqrt(L2) * t < 25) { bd = d; best = [r, end]; }
-            acc += Math.sqrt(L2);
-          }
+      for (const { r, end } of extremosCerca(x, z)) {
+        const e = end ? r.p[r.p.length - 1] : r.p[0];
+        if (Math.abs(e[0] - x) > 25 || Math.abs(e[1] - z) > 25) continue;
+        const n = ns.get(key(e));
+        if (!n || n.deg < 3) continue;
+        // distancia del punto a la calle, solo en sus últimos 25 m
+        let acc = 0;
+        const pts = end ? [...r.p].reverse() : r.p;
+        for (let i = 0; i + 1 < pts.length && acc < 25; i++) {
+          const [ax, az] = pts[i], [bx, bz] = pts[i + 1], dx = bx - ax, dz = bz - az, L2 = dx * dx + dz * dz;
+          if (L2 < 0.01) continue;
+          const t = Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / L2));
+          const d = Math.hypot(ax + dx * t - x, az + dz * t - z);
+          if (d < bd && acc + Math.sqrt(L2) * t < 25) { bd = d; best = [r, end]; }
+          acc += Math.sqrt(L2);
         }
       }
       if (best) { (best[0]._osmSign ||= [null, null])[best[1]] = kind; roads._osmSigns = (roads._osmSigns || 0) + 1; }

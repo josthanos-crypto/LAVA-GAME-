@@ -25,7 +25,7 @@ const ROOF_STEP = 0.7, ROOF_SINK = 0.14, HIGH = 1.2;
 
 // la tanqueta de agua pesa: acelera poco, gira más abierto y es más ancha
 const SPECS = {
-  default: { MAX_STEER: 0.62, WHEELBASE: 2.7, ENGINE: 14, BRAKE: 22, MAX_SPEED: 47, RADIUS: 1.25, JUMP: 0, LEAN: 0 },
+  default: { MAX_STEER: 0.62, WHEELBASE: 2.7, ENGINE: 14, BRAKE: 22, MAX_SPEED: 47, RADIUS: 1.25, JUMP: 0, LEAN: 0, FLY: null, CAM_BACK: 0, CAM_UP: 0, REACH: 0 },
   tanqueta: { MAX_STEER: 0.55, WHEELBASE: 4.6, ENGINE: 7, BRAKE: 15, MAX_SPEED: 24, RADIUS: 2.1 },
 };
 
@@ -66,6 +66,7 @@ export class PlayerCar {
     this.landPulse = 0; // amortiguación al caer
     this.landed = 0;    // fuerza del aterrizaje en este fotograma (0..1), para el sonido
     this.jump = null;   // turbo salto en marcha: { t, T }
+    this.flyY = null;   // aeronaves: la altura a la que quiere ir (null = en el suelo)
   }
 
   setSpecs(type) {
@@ -102,7 +103,96 @@ export class PlayerCar {
     return h > 0 && this.y >= t + h - ROOF_SINK - ROOF_STEP ? t + h - ROOF_SINK : t;
   }
 
+  /** aeronaves: sube un escalón (el avión solo si ya corre lo bastante para despegar). Devuelve si ha podido */
+  climb(step = 20) {
+    if (!this.FLY) return false;
+    if (this.y === null) this.y = this.surfaceAt(this.pos.x, this.pos.y);
+    if (this.FLY === 'avion' && this.forwardSpeed < this.TAKEOFF) return false;
+    const suelo = terrainY(this.pos.x, this.pos.y);
+    this.flyY = Math.min(suelo + this.CEIL, Math.max(this.flyY ?? this.y, this.y) + step);
+    return true;
+  }
+
+  /**
+   * vuelo (helicóptero y aviones): W/S aceleran y frenan, A/D giran, `climb()` (tecla J) o Mayúsculas suben y el
+   * freno de mano (Espacio) baja. El helicóptero se queda quieto en el aire; el avión necesita velocidad para
+   * despegar y, si se queda sin ella, va cayendo. Por encima de las casas solo chocan los edificios más altos.
+   */
+  updateFly(dt, input, colliders, bounds) {
+    const heli = this.FLY === 'heli';
+    const th = input.throttle, st = input.steer;
+    const x0 = this.pos.x, z0 = this.pos.y;
+    const street0 = terrainY(x0, z0);
+    if (this.y === null) { this.y = this.surfaceAt(x0, z0); this.vy = 0; this.air = this.y - street0; }
+    const aire = this.y > this.surfaceAt(x0, z0) + 0.25;
+    let vf = this.vel.dot(this.forward());
+    if (heli) {
+      const quiero = aire ? (th >= 0 ? th * this.MAX_SPEED : th * 14) : 0;
+      vf += (quiero - vf) * Math.min(1, dt * (aire ? 0.7 : 3));
+      if (aire) this.heading += st * this.TURN * dt;
+    } else {
+      if (th > 0) vf += this.ENGINE * (1 - Math.max(0, vf) / this.MAX_SPEED) * dt;
+      else if (th < 0) vf -= (aire ? this.BRAKE * 0.6 : this.BRAKE) * dt;
+      else vf -= vf * (aire ? 0.03 : 0.2) * dt;
+      vf = Math.max(0, vf);
+      // en el aire gira ladeándose; rodando por la pista, como un coche pesado
+      this.heading += st * (aire ? this.TURN : 0.55 * Math.min(1, vf / 10)) * dt;
+    }
+    this.vel.copy(this.forward().multiplyScalar(vf));
+
+    // altura: subir (Mayúsculas mantenida), bajar (freno de mano) y, en el avión, la pérdida de sustentación
+    const puede = heli || vf >= this.TAKEOFF || (aire && vf >= this.STALL);
+    if (input.crouch && puede) this.flyY = Math.min(street0 + this.CEIL, (this.flyY ?? this.y) + this.CLIMB * dt);
+    if (this.flyY !== null) {
+      if (input.handbrake) this.flyY -= this.DESC * 1.2 * dt;
+      if (!heli && vf < this.STALL) this.flyY -= 14 * dt;
+      const quiero = THREE.MathUtils.clamp((this.flyY - this.y) * 1.3, -this.DESC, this.CLIMB * (heli ? 1 : Math.min(1, vf / this.TAKEOFF)));
+      this.vy += (quiero - this.vy) * Math.min(1, dt * 2.5);
+    } else this.vy = 0;
+
+    this.air = this.y - street0;
+    this.jump = aire ? (this.jump || { t: 0, T: 1e9, fly: true }) : null;
+    this.collide(dt, colliders);
+
+    const M = 120;
+    this.pos.x = THREE.MathUtils.clamp(this.pos.x, bounds.minX - M, bounds.maxX + M);
+    this.pos.y = THREE.MathUtils.clamp(this.pos.y, bounds.minZ - M, bounds.maxZ + M);
+    const x = this.pos.x, z = this.pos.y, street = terrainY(x, z), ground = this.surfaceAt(x, z);
+    this.y += this.vy * dt;
+    this.landed = 0;
+    this.landPulse = Math.max(0, this.landPulse - dt * 3.5);
+    if (this.y <= ground) {
+      if (this.flyY !== null && this.flyY < ground + 0.5) {
+        // toma tierra
+        if (aire) { this.landPulse = 0.6; this.landed = Math.min(1, 0.3 - this.vy / 12); }
+        this.flyY = null;
+      }
+      this.y = ground;
+      this.vy = Math.max(0, this.vy);
+    }
+    this.ground = ground;
+    this.slope = 0;
+    this.gap = this.y - ground;
+    this.air = this.y - street;
+    if (this.gap <= 0.25) this.jump = null;
+
+    this.mesh.position.set(x, 0.16 + this.air, z);
+    this.mesh.rotation.y = this.heading;
+    const volando = this.gap > 0.25;
+    // se ladea en los giros y levanta o baja el morro al subir o bajar (el helicóptero, además, agacha el morro al avanzar)
+    const roll = volando ? -st * (heli ? 0.28 : 0.7) : 0;
+    const nose = volando ? (heli ? vf / this.MAX_SPEED * 0.22 : 0) - THREE.MathUtils.clamp(this.vy * (heli ? 0.01 : 0.02), -0.3, 0.3) : 0;
+    this.rollVis = (this.rollVis || 0) + (roll - (this.rollVis || 0)) * Math.min(1, dt * 3);
+    this.noseVis = (this.noseVis || 0) + (nose - (this.noseVis || 0)) * Math.min(1, dt * 3);
+    this.body.rotation.z = this.rollVis;
+    this.body.rotation.x = this.noseVis;
+    this.body.position.y = -this.landPulse * 0.12;
+    this.crashPulse = Math.max(0, this.crashPulse - dt * 3);
+    this.mesh.userData.aeronave?.(dt, vf, volando, heli ? (volando || th > 0 || this.flyY !== null ? 1 : 0.25) : Math.max(0, th));
+  }
+
   update(dt, input, colliders, bounds) {
+    if (this.FLY) { this.updateFly(dt, input, colliders, bounds); return; }
     const f = this.forward();
     const right = new THREE.Vector2(f.y, -f.x);
     let vf = this.vel.dot(f);
@@ -373,7 +463,7 @@ export class PlayerCar {
       mesh: this.mesh, body: this.body, wheels: this.wheels, dims: this.dims,
       type: this.type, color: this.color, brand: this.brand,
       x: this.pos.x, z: this.pos.y, heading: this.heading,
-      reach: this.type === 'tanqueta' ? 6 : undefined,
+      reach: this.type === 'tanqueta' ? 6 : this.REACH || undefined,
     };
   }
 

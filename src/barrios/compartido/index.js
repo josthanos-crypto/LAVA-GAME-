@@ -10,7 +10,9 @@
  */
 
 import { buildCoast } from '../../coast.js';
+import { tunePaseoCosta, buildPaseoCosta } from '../../paseoCosta.js';
 import { buildAeropuerto } from '../../aeropuerto.js';
+import { buildAeropuertoReal } from '../../aeropuertoReal.js';
 import { buildNaturaleza } from '../../naturaleza.js';
 import { buildTrafficSigns } from '../../senales.js';
 import { buildRoundabouts } from '../../roundabouts.js';
@@ -22,15 +24,18 @@ import { redondearQuiebros } from '../../desniveles/quiebros.js';
 import { applyOneWay } from '../../sentidos.js';
 import { ajustarCalles } from '../../ajusteCalles.js';
 import { tuneAparcadosArgana } from '../../aparcadosArgana.js';
+import { tuneAcerasAMano } from '../../acerasAMano.js';
 import { buildExplanadaReducto } from '../../explanadaReducto.js';
 import { tuneRecorridoHonda, buildRecorridoHonda } from '../../recorridoHonda.js';
 import { tuneRecintoFerial, buildRecintoFerial } from '../../recintoFerial.js';
 import { tuneRotondaEntrada, buildRotondaEntrada } from '../../rotondaEntrada.js';
 import { tuneReductoFoto, buildReductoFoto } from '../../reductoFoto.js';
+import { tuneParqueTematico, buildParqueTematico } from '../../parqueTematico.js';
+import { suelosSinFoto } from '../../sueloSinFoto.js';
 import { tuneAvenidaFredOlsen, buildAvenidaFredOlsen } from '../../avenidaFredOlsen.js';
 import { buildWalkIndex } from '../../aceras.js';
 import { buildParadasGuagua } from '../../paradasGuagua.js';
-import { tuneParqueComercialPuerto, buildParqueComercialPuerto } from '../../parqueComercialPuerto.js';
+import { tuneParqueComercialPuerto, buildParqueComercialPuerto, navesParqueSinFoto } from '../../parqueComercialPuerto.js';
 import { buildRamblaArboles } from '../../ramblaArboles.js';
 import { buildRamblaGimnasio } from '../../ramblaGimnasio.js';
 import { buildRamblaPaseoExtras } from '../../ramblaPaseoExtras.js';
@@ -47,6 +52,7 @@ import { tuneRamblaMuroNorte, buildRamblaMuroNorte } from '../../ramblaMuroNorte
 import { tuneFachadasCasa } from './fachadasCasa.js';
 import { tuneSolares, buildSolares } from '../../solares.js';
 import { tuneAparcadosFotos } from '../../aparcadosFotos.js';
+import { tuneCircunvalacion } from '../../circunvalacion.js';
 
 export const BARRIO = {
   id: 'compartido',
@@ -56,6 +62,8 @@ export const BARRIO = {
 
 /** retoques al mapa antes de levantar la ciudad */
 export function prepararMapa(map) {
+  // (Version 201) la circunvalación: los trozos de calzada que faltaban y, como es autovía, sin aceras
+  tuneCircunvalacion(map);
   // las cuestas bruscas de lo que queda fuera de los barrios (carreteras, periferia), suavizadas
   map.desnivelesResto = desnivelesResto();
   // y los pocos picos y uves que quedaban en mitad de una calle, redondeados
@@ -74,6 +82,8 @@ export function prepararMapa(map) {
   tuneRotondaEntrada(map);
   // esa zona (Recinto Ferial, Cabildo y Parque Temático) con la foto aérea oficial como suelo, y el parque sin césped
   tuneReductoFoto(map);
+  // (Version 192) el Parque Temático en 3D, con sus palmeras
+  tuneParqueTematico(map);
   // la Avenida Fred Olsen a lo largo de la Playa del Reducto: foto aérea de suelo y las palmeras de la arena
   tuneAvenidaFredOlsen(map);
   // aceras libres: las calles se ajustan a lo que dejan las fachadas y, si no basta, la fachada se echa atrás
@@ -86,12 +96,16 @@ export function prepararMapa(map) {
   map.ajusteCalles = ajustarCalles(map);
   // Argana Alta: las calles estrechas de sentido único, con coches aparcados en línea (después de medir las aceras)
   tuneAparcadosArgana(map);
+  // (Version 191) aceras a mano donde la medida automática deja escalón o franja gris (acerasAMano.js)
+  tuneAcerasAMano(map);
   // el aparcamiento de fuera del Deiland Plaza, con sus coches (vídeo del recorrido Playa Honda → tanatorio)
   tuneRecorridoHonda(map);
   // la autovía LZ-2 hasta Playa Honda: sus palmeras (kit de vídeos del 20-11-2026)
   tuneAutoviaLZ2(map);
   // (Version 167) el palmeral de la isleta de la calle Gobernador José García Hernández
   tuneMedianaGobernador(map);
+  // (paseo de la costa, 10-12-2026) el paseo marítimo de la costa, del Cabildo a Playa Honda: sus palmeras
+  tunePaseoCosta(map);
   // (Version 167) el aparcamiento de varias plantas de Doctor Juan Negrín con Triana
   tuneParkingFajardo(map);
   // (Version 168) las palmeras de la acera norte de la Rambla Medular, a la altura del 34-36
@@ -99,6 +113,8 @@ export function prepararMapa(map) {
   buildWalkIndex(map.roads);
   // (Version 180) las fachadas que seguían genéricas, de la segunda pasada de capturas de casa: lo último
   tuneFachadasCasa(map);
+  // (Version 226) lo que sigue genérico en el polígono del IKEA (sin foto de Apple) se queda como nave, no como casa con tienda
+  navesParqueSinFoto(map);
   // (Version 187) los solares que han ido dejando las aceras de todos los barrios: qué es cada uno (tapia, murete,
   // abierto o con coches). Lo último de todo: necesita el mapa ya terminado
   tuneSolares(map);
@@ -111,13 +127,16 @@ export function prepararMapa(map) {
 export function construirPrimero({ scene, map, colliders, story }) {
   // la orilla cerrada (menos el muro de la misión, que es el que cede)
   const coast = buildCoast(scene, map, colliders, { skip: [story.site.wallLine] });
-  return { coast };
+  // (paseo de la costa, 10-12-2026) el paseo marítimo de la costa: losas, muro de piedra, farolas y bancos
+  const paseoCosta = buildPaseoCosta(scene, colliders);
+  return { coast, paseoCosta };
 }
 
 /** primera fase: antes de crear los locales */
 export function construir({ scene, map, colliders, touch, story }) {
   // aeropuerto de Lanzarote (ACE), borde suroeste de Arrecife
-  const aeropuerto = buildAeropuerto(scene);
+  // (Version 209) con Puerto del Carmen en el mapa va el de verdad, en su sitio (aeropuertoReal.js)
+  const aeropuerto = buildAeropuertoReal(scene, map) || buildAeropuerto(scene);
   // la explanada de aparcar de junto al Cabildo, al oeste del Reducto (capturas de «recursos»)
   buildExplanadaReducto(scene, map);
   // del vídeo Deiland Plaza → tanatorio: aparcamiento del Deiland, cartel del municipio, letras ARRECIFE y jardineras
@@ -137,6 +156,7 @@ export function construir({ scene, map, colliders, touch, story }) {
   // la isleta de picón de la rotonda grande de entrada (no venía en la lista de rotondas)
   buildRotondaEntrada(scene);
   buildReductoFoto(scene, colliders);
+  buildParqueTematico(scene, colliders, map, { touch });
   // la Avenida Fred Olsen: carril bici rojo, bancos, torre del socorrista y pasarelas de la playa
   buildAvenidaFredOlsen(scene, colliders);
   // las paradas de guagua reales de toda la ciudad (OpenStreetMap), con su nombre; las guaguas paran en ellas
@@ -169,6 +189,8 @@ export function construir({ scene, map, colliders, touch, story }) {
   // (Version 187) los solares vacíos: tierra, tapia de bloque, portón, matos y escombro. Al final: para entonces ya
   // se sabe dónde hay un aparcamiento hecho a mano (map.firmesAparcamiento) y no se pisa
   buildSolares(scene, colliders, map);
+  // (Version 192) el suelo de foto aérea de la ciudad, sin aspecto de foto de satélite (tierra con grano)
+  suelosSinFoto(scene, { touch });
 
   return { aeropuerto, roundabouts, civic, senales, shops, cityDetail, paradas };
 }

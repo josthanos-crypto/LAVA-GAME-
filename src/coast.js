@@ -49,6 +49,54 @@ const TOWN = { x0: -1000, x1: 760, z0: -400, z1: 900 };
 const BRIDGES = { x0: -600, x1: 400, z0: 400, z1: 870 };
 
 function pointInPolyC(poly, x, z) { return pointInPoly(poly, x, z); }
+
+/**
+ * Para nadar (character.js): la orilla de verdad, sin la rejilla de 4 m. `aguaDeVerdad` dice si (x, z) cae en el mar o en
+ * el Charco y no en la arena de una playa ni encima de un puente, una pasarela o el pantalán de la Escuela de Pesca;
+ * `muroCerca`, si hay un muro del paseo a menos de r (para salir hay que trepar), y `enPlaya`, si es arena.
+ */
+const orilla = { agua: null, playa: [], muros: new SegmentGrid(), calles: null };
+
+export const orillaLista = () => !!orilla.agua;
+
+export function enPlaya(x, z) { return orilla.playa.some(b => b(x, z)); }
+
+export function aguaDeVerdad(x, z) {
+  if (!orilla.agua || !orilla.agua(x, z) || enPlaya(x, z)) return false;
+  return !sobreTablero(x, z);
+}
+
+/** ¿(x, z) va sobre el tablero de un puente, una pasarela o el pantalán? */
+export function sobreTablero(x, z) {
+  if (!orilla.calles) return false;
+  let tablero = false;
+  orilla.calles.forEachNear(x, z, 12, (s) => {
+    if (tablero) return;
+    const dx = s.bx - s.ax, dz = s.bz - s.az, L2 = dx * dx + dz * dz;
+    const t = L2 > 0 ? Math.max(0, Math.min(1, ((x - s.ax) * dx + (z - s.az) * dz) / L2)) : 0;
+    // solo cuenta si el eje de la calle también va sobre el agua (puente o pasarela, no el paseo de la orilla)
+    const px = s.ax + dx * t, pz = s.az + dz * t;
+    if (Math.hypot(x - px, z - pz) < Math.max(s.data.w, 3) / 2 + 0.3 && orilla.agua(px, pz)) tablero = true;
+  });
+  if (tablero) return true;
+  // el pantalán de la Escuela de Pesca (escuelaMar.js; el mismo rectángulo que overWater en main.js)
+  const du = (x - 766.4) * 0.55 + (z + 26.2) * 0.835, dv = -(x - 766.4) * 0.835 + (z + 26.2) * 0.55;
+  return du > -8 && du < 37 && Math.abs(dv) < 4.5;
+}
+
+/** el lado del agua de la orilla (aunque sea encima de un puente) */
+export function ladoDelAgua(x, z) { return !!orilla.agua?.(x, z) && !enPlaya(x, z); }
+
+export function muroCerca(x, z, r) {
+  let si = false;
+  orilla.muros.forEachNear(x, z, r, (s) => {
+    if (si) return;
+    const dx = s.bx - s.ax, dz = s.bz - s.az, L2 = dx * dx + dz * dz;
+    const t = L2 > 0 ? Math.max(0, Math.min(1, ((x - s.ax) * dx + (z - s.az) * dz) / L2)) : 0;
+    if (Math.hypot(x - s.ax - dx * t, z - s.az - dz * t) < r) si = true;
+  });
+  return si;
+}
 function pointInPoly(poly, x, z) {
   let inn = false;
   for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
@@ -154,6 +202,7 @@ export function buildCoast(scene, map, colliders, { skip = [] } = {}) {
   for (const ring of rings) shore.addPolygon(ring);
   const roads = new SegmentGrid();
   for (const r of map.roads) roads.addPolygon(r.p, r);
+  Object.assign(orilla, { agua: inWater, playa: beachIn, calles: roads });
 
   // 1) huecos: cada calle o pasarela que cruza la orilla la deja abierta
   const holes = [];
@@ -211,6 +260,7 @@ export function buildCoast(scene, map, colliders, { skip = [] } = {}) {
         const o = WALL_T / 2 + 0.05;
         const cx = mx + nx * o, cz = mz + nz * o;
         (isCharco ? cBody : body).push(beam(len + 0.3, WALL_H, WALL_T, cx, WALL_H / 2, cz, ux, uz));
+        orilla.muros.addSegment(x0, z0, x1, z1);
         (isCharco ? cCaps : caps).push(beam(len + 0.36, 0.09, WALL_T + 0.14, cx, WALL_H + 0.045, cz, ux, uz));
         walls++;
       }

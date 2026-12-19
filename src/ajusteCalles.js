@@ -122,6 +122,47 @@ function catas(r, buildings, grid) {
 }
 
 /**
+ * (Version 243) los rótulos por casillas: al echar atrás una fachada solo se miran los de alrededor (antes, cada
+ * edificio movido repasaba todos los rótulos del mapa: un segundo y medio en el móvil lento). Un rótulo que se mueve
+ * se cambia de casilla, así que el siguiente edificio lo ve donde ha quedado, igual que antes.
+ */
+const CELDA_ROTULO = 16, HOLGURA_ROTULO = 1;   // la cata del rótulo llega a 0,6 m de la fachada: la holgura lo cubre
+function indiceRotulos(signs) {
+  const celdas = new Map(), casilla = new Map();
+  const clave = (s) => Math.floor(s.x / CELDA_ROTULO) * 100003 + Math.floor(s.z / CELDA_ROTULO);
+  const meter = (s) => {
+    const k = clave(s);
+    casilla.set(s, k);
+    if (!celdas.has(k)) celdas.set(k, new Set());
+    celdas.get(k).add(s);
+  };
+  // un rótulo sin posición (NaN) no se puede acercar a ninguna fachada: antes tampoco cambiaba al «moverlo»
+  for (const s of signs) if (Number.isFinite(s.x) && Number.isFinite(s.z)) meter(s);
+  return {
+    /** los rótulos cerca del contorno p */
+    cerca(p) {
+      let x0 = Infinity, x1 = -Infinity, z0 = Infinity, z1 = -Infinity;
+      for (const [x, z] of p) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); z0 = Math.min(z0, z); z1 = Math.max(z1, z); }
+      const out = [];
+      for (let cx = Math.floor((x0 - HOLGURA_ROTULO) / CELDA_ROTULO); cx <= Math.floor((x1 + HOLGURA_ROTULO) / CELDA_ROTULO); cx++) {
+        for (let cz = Math.floor((z0 - HOLGURA_ROTULO) / CELDA_ROTULO); cz <= Math.floor((z1 + HOLGURA_ROTULO) / CELDA_ROTULO); cz++) {
+          const c = celdas.get(cx * 100003 + cz);
+          if (c) out.push(...c);
+        }
+      }
+      return out;
+    },
+    /** el rótulo s se ha movido: a su casilla nueva */
+    movido(s) {
+      const k = casilla.get(s);
+      if (k === undefined || k === clave(s)) return;
+      celdas.get(k).delete(s);
+      if (Number.isFinite(s.x) && Number.isFinite(s.z)) meter(s); else casilla.delete(s);
+    },
+  };
+}
+
+/**
  * @param {{ roads: object[], buildings: object[] }} map
  * @returns {{ calles: number, estrechadas: number, edificios: number, sinArreglo: number, porBarrio: object }}
  */
@@ -217,6 +258,7 @@ export function ajustarCalles(map) {
   // (ver abajo)
   // aplicar los empujes, sin dejar el edificio con menos de 3 m de fondo
   let edificios = 0;
+  const rotulos = indiceRotulos(map.signs || []);
   for (const [bi, m] of empuje) {
     const b = buildings[bi], p = b.p;
     // edificio fino: cada cara se echa atrás solo lo que deja MIN_FONDO m de fondo (de una en una, midiendo sobre
@@ -244,7 +286,7 @@ export function ajustarCalles(map) {
     });
     // los rótulos pegados a esa fachada se van con ella (si no, quedarían flotando delante)
     const nueva = b.p;
-    for (const s of map.signs || []) {
+    for (const s of rotulos.cerca(p)) {
       for (let i = 0; i + 1 < p.length; i++) {
         const [ax, az] = p[i], [bx, bz] = p[i + 1], ex = bx - ax, ez = bz - az, L2 = ex * ex + ez * ez;
         if (L2 < 0.01) continue;
@@ -253,6 +295,7 @@ export function ajustarCalles(map) {
         const da = [nueva[i][0] - ax, nueva[i][1] - az], db = [nueva[i + 1][0] - bx, nueva[i + 1][1] - bz];
         s.x += da[0] + (db[0] - da[0]) * t;
         s.z += da[1] + (db[1] - da[1]) * t;
+        rotulos.movido(s);
         break;
       }
     }

@@ -1,0 +1,486 @@
+{
+ "seccion": "B",
+ "tramos": [
+  {
+   "nombre": "Carretera costera este (Los Pocillos hacia El Cable)",
+   "tipo": "acera-costera",
+   "borde_mar": [
+    [
+     -1480,
+     852
+    ],
+    [
+     -1490,
+     861
+    ],
+    [
+     -1500,
+     868
+    ],
+    [
+     -1510,
+     875
+    ],
+    [
+     -1520,
+     882
+    ],
+    [
+     -1540,
+     891
+    ],
+    [
+     -1560,
+     899
+    ],
+    [
+     -1600,
+     904
+    ],
+    [
+     -1640,
+     904
+    ],
+    [
+     -1660,
+     907
+    ],
+    [
+     -1680,
+     909.6
+    ],
+    [
+     -1700,
+     913
+    ],
+    [
+     -1720,
+     917
+    ],
+    [
+     -1740,
+     919.4
+    ],
+    [
+     -1760,
+     922.4
+    ]
+   ],
+   "borde_tierra": [
+    [
+     -1480,
+     841
+    ],
+    [
+     -1490,
+     849
+    ],
+    [
+     -1500,
+     857
+    ],
+    [
+     -1510,
+     864
+    ],
+    [
+     -1520,
+     872
+    ],
+    [
+     -1540,
+     882
+    ],
+    [
+     -1560,
+     889
+    ],
+    [
+     -1600,
+     891
+    ],
+    [
+     -1640,
+     895
+    ],
+    [
+     -1660,
+     898
+    ],
+    [
+     -1680,
+     900.4
+    ],
+    [
+     -1700,
+     902.4
+    ],
+    [
+     -1720,
+     907
+    ],
+    [
+     -1740,
+     911
+    ],
+    [
+     -1760,
+     914.2
+    ]
+   ],
+   "ancho_medio": 8,
+   "muro": false,
+   "notas": "Banda de pavimento de la carretera; no hay acera separada visible. Lado mar = roca/matorral oscuro, sin muro claro."
+  },
+  {
+   "nombre": "Carretera costera central (curva hacia La Bufona)",
+   "tipo": "acera-costera",
+   "borde_mar": [
+    [
+     -1760,
+     922.4
+    ],
+    [
+     -1780,
+     927
+    ],
+    [
+     -1800,
+     932
+    ],
+    [
+     -1820,
+     937
+    ],
+    [
+     -1840,
+     939.5
+    ],
+    [
+     -1860,
+     941
+    ],
+    [
+     -1880,
+     942
+    ],
+    [
+     -1890,
+     940.5
+    ],
+    [
+     -1900,
+     938
+    ],
+    [
+     -1920,
+     932
+    ],
+    [
+     -1940,
+     927
+    ],
+    [
+     -1960,
+     922
+    ]
+   ],
+   "borde_tierra": [
+    [
+     -1760,
+     914.2
+    ],
+    [
+     -1780,
+     918
+    ],
+    [
+     -1800,
+     921
+    ],
+    [
+     -1820,
+     925
+    ],
+    [
+     -1840,
+     930
+    ],
+    [
+     -1860,
+     932.4
+    ],
+    [
+     -1880,
+     934
+    ],
+    [
+     -1900,
+     931.6
+    ],
+    [
+     -1920,
+     925
+    ],
+    [
+     -1940,
+     921
+    ],
+    [
+     -1960,
+     914
+    ]
+   ],
+   "ancho_medio": 9,
+   "muro": true,
+   "notas": "Pavimento acaba en linea limpia contra roca/mar en la curva del seno."
+  },
+  {
+   "nombre": "Carretera El Cable (rodea el edificio)",
+   "tipo": "acera-costera",
+   "borde_mar": [
+    [
+     -1960,
+     922
+    ],
+    [
+     -1980,
+     920
+    ],
+    [
+     -2000,
+     914
+    ],
+    [
+     -2020,
+     907
+    ],
+    [
+     -2036,
+     900
+    ],
+    [
+     -2045,
+     893
+    ],
+    [
+     -2050,
+     880
+    ],
+    [
+     -2050,
+     868
+    ]
+   ],
+   "borde_tierra": [
+    [
+     -1960,
+     914
+    ],
+    [
+     -1980,
+     911
+    ],
+    [
+     -2000,
+     906
+    ],
+    [
+     -2020,
+     898
+    ],
+    [
+     -2028,
+     892
+    ],
+    [
+     -2031,
+     882
+    ],
+    [
+     -2034,
+     872
+    ],
+    [
+     -2040,
+     864
+    ],
+    [
+     -2046,
+     861
+    ]
+   ],
+   "ancho_medio": 9,
+   "muro": false,
+   "notas": "La calzada gira al norte pegada al edificio blanco (x -2050) y se une a la calle que va al oeste. Borde mar aqui = pared del edificio."
+  },
+  {
+   "nombre": "Calle El Cable oeste",
+   "tipo": "acera-costera",
+   "borde_mar": [
+    [
+     -2052,
+     867
+    ],
+    [
+     -2080,
+     868.5
+    ],
+    [
+     -2100,
+     870
+    ],
+    [
+     -2120,
+     871
+    ],
+    [
+     -2140,
+     871.5
+    ]
+   ],
+   "borde_tierra": [
+    [
+     -2046,
+     861
+    ],
+    [
+     -2080,
+     863.6
+    ],
+    [
+     -2100,
+     864
+    ],
+    [
+     -2120,
+     864.4
+    ],
+    [
+     -2140,
+     865
+    ]
+   ],
+   "ancho_medio": 5,
+   "muro": false,
+   "notas": "Calle interior con aparcamiento; en x=-2150 cruza una calle norte-sur (no cortar)."
+  },
+  {
+   "nombre": "Explanada El Cable (frente de edificios)",
+   "tipo": "explanada",
+   "borde_mar": [
+    [
+     -2085,
+     899
+    ],
+    [
+     -2100,
+     898.5
+    ],
+    [
+     -2120,
+     898.5
+    ],
+    [
+     -2140,
+     898.5
+    ],
+    [
+     -2155,
+     898.5
+    ]
+   ],
+   "borde_tierra": [
+    [
+     -2085,
+     894
+    ],
+    [
+     -2100,
+     894
+    ],
+    [
+     -2120,
+     894
+    ],
+    [
+     -2140,
+     894
+    ],
+    [
+     -2155,
+     894
+    ]
+   ],
+   "ancho_medio": 6,
+   "muro": true,
+   "notas": "Franja clara z 893-900 frente a edificios; al sur hay roca/mar. Estimacion, pavimento mezclado con edificios."
+  },
+  {
+   "nombre": "Muelle de El Cable",
+   "tipo": "explanada",
+   "borde_mar": [
+    [
+     -2108,
+     936
+    ],
+    [
+     -2109,
+     948
+    ],
+    [
+     -2110,
+     960
+    ],
+    [
+     -2113,
+     970
+    ],
+    [
+     -2118,
+     985
+    ],
+    [
+     -2122,
+     1000
+    ]
+   ],
+   "borde_tierra": [
+    [
+     -2098,
+     938
+    ],
+    [
+     -2099,
+     948
+    ],
+    [
+     -2101,
+     960
+    ],
+    [
+     -2105,
+     972
+    ],
+    [
+     -2109,
+     985
+    ],
+    [
+     -2113,
+     1000
+    ]
+   ],
+   "ancho_medio": 10,
+   "muro": true,
+   "notas": "Muelle: cubierta clara entre x -2108 y -2099 a z 945; el borde este es el espigon claro; continua al sur hasta z=1000 (limite de seccion)."
+  }
+ ],
+ "dudas": [
+  "No hay acera separada de la carretera en la foto: los tramos acera-costera son la banda de asfalto.",
+  "Muelle y explanada de El Cable: baja confianza (edificios y sombras).",
+  "Borde oeste de explanada no verificado mas alla de x=-2155.",
+  "Calle El Cable oeste: la zona asfaltada entre z 862 y 893 es muy ancha (aparcamiento); el trazo marca solo una banda de ~6 m junto al borde norte.",
+  "Muelle continua al sur de z=1000 fuera del tramo."
+ ]
+}
