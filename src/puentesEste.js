@@ -56,13 +56,30 @@ export function buildPuentesEste(scene, map, colliders) {
   const lista = map.este?.puentes || [];
   if (!lista.length) return null;
   const muros = [], hechos = [], sinHacer = [];
+  // (Version 247) las casas, por cuadros de 100 m de su primer punto: cada puente miraba las 42.000
+  const REJA = 100, reja = new Map();
+  for (const c of map.buildings) {
+    if (!(c.p?.length > 2) || c.skip) continue;
+    const k = Math.floor(c.p[0][0] / REJA) + ',' + Math.floor(c.p[0][1] / REJA);
+    if (!reja.has(k)) reja.set(k, []);
+    reja.get(k).push(c);
+  }
+  const casasCerca = (x, z, r) => {
+    const out = [];
+    for (let i = Math.floor((x - r) / REJA); i <= Math.floor((x + r) / REJA); i++) {
+      for (let j = Math.floor((z - r) / REJA); j <= Math.floor((z + r) / REJA); j++) {
+        for (const c of reja.get(i + ',' + j) || []) if (Math.hypot(c.p[0][0] - x, c.p[0][1] - z) < r) out.push(c);
+      }
+    }
+    return out;
+  };
   for (const b of lista) {
     if (b.tipo !== 'puente' || b.p.length < 2) continue;
     const { suya, cruza, m } = calles(map, b);
     if (cruza) { sinHacer.push({ nombre: b.name || b.hw, cruza: cruza.name || '', x: m[0], z: m[1] }); continue; }
     const fuera = b.w / 2 + (suya && suya.sinAcera ? 0.45 : ACERA + 0.15);
     // las casas de al lado: donde el pretil caería dentro de una (el mapa trae alguna pegada al puente), no se pone
-    const casas = map.buildings.filter(c => c.p?.length > 2 && !c.skip && Math.hypot(c.p[0][0] - m[0], c.p[0][1] - m[1]) < 90);
+    const casas = casasCerca(m[0], m[1], 90);
     const enCasa = (x, z) => casas.some(c => enPoligono(c.p, x, z));
     for (const lado of [-1, 1]) {
       // la línea del pretil: el eje del puente corrido a su lado

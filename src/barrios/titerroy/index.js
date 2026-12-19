@@ -92,47 +92,68 @@ export function prepararMapa(map) {
 }
 
 /** primera fase: antes de crear los locales */
-export function construir({ scene, map, colliders }) {
+export function* construir({ scene, map, colliders }) {
   // el paso de Tenderete: asfalto limpio y carriles pintados en la circunvalación que pasa por arriba
   buildPuenteRayas(scene, map, ['Tenderete (Titerroy)']);
+  yield;
   // la Delegación del Gobierno (balcón verde, portada de dos arcos, almenas y banderas)
   buildDelegacion(scene, colliders);
+  yield;
   // la Panadería La Guinda (foto de agosto de 2022): el toldo naranja, el letrero de colores y el portal 12
   buildLaGuinda(scene, colliders, map);
+  yield;
   // la Churrería Fontanales (foto de mayo de 2018): el toldo naranja largo, la terraza cerrada y los laureles
   buildFontanales(scene, colliders, map);
+  yield;
   // la Farmacia Perdomo González (fotos de 2018 y 2021): las letras verdes, la entrada de cristal, el portal y la cruz
   buildFarmaciaPerdomo(scene, colliders, map);
+  yield;
   // la Farmacia Titerroy (fotos de 2019 y 2022): la banda blanca con «farmacia titerroy» en verde y el frente de aluminio
   buildFarmaciaTiterroy(scene, colliders, map);
+  yield;
   // el Supermercado Granill (vista de la calle de julio de 2025): el letrero rojo, la puerta estrecha y las verduras pintadas
   buildSupermercadoGranill(scene, colliders, map);
+  yield;
   // Mastik Salchipapas (vista de la calle de julio de 2025): la franja roja, el local de los carteles, el portal y la persiana
   buildMastik(scene, colliders, map);
+  yield;
   // el Minimarket Nazaret (vista de la calle de julio de 2025): el letrero de las verduras, las rejas blancas y el portal del 5
   buildMinimarketNazaret(scene, colliders, map);
+  yield;
   // El Detalle Ideal (vista de la calle de julio de 2025): el granito gris, el escaparate de las franjas rosa y menta y el portal del 5
   buildElDetalleIdeal(scene, colliders, map);
+  yield;
   // el Bar Carlos III (vista de la calle de julio de 2025): la persiana, la banda roja de las letras de colores y el cartel redondo
   buildBarCarlosIII(scene, colliders, map);
+  yield;
   // el Asadero de Pollos Titerroy (vista de la calle de julio de 2025): la piedra beige, la cornisa roja y el letrero del pollo
   buildAsaderoTiterroy(scene, colliders, map);
+  yield;
   // la Pastelería Zayes (vista de la calle de julio de 2025): el toldo rosa abovedado, la terraza blanca y el muro beige
   buildPasteleriaZayes(scene, colliders, map);
+  yield;
   // el Restaurante Ca'Puchi (vista de la calle de julio de 2025): las persianas blancas, el toldo, la valla de aspas y el perrito gigante
   buildCaPuchi(scene, colliders, map);
+  yield;
   // el Bar Punta Cana (vista de la calle de julio de 2025): el toldo verde, la caseta de madera de la terraza y el minimarket de al lado
   buildPuntaCana(scene, colliders, map);
+  yield;
   // La Dona (vista de la calle de julio de 2025): el letrero de cuadritos azules con el dónut, el toldo de rayas y la terraza
   buildLaDona(scene, colliders, map);
+  yield;
   // El Pingüi (vista de la calle de julio de 2025): el letrero redondo del pingüino, las rejas negras abiertas y los cuerpos de granito de arriba
   buildElPingui(scene, colliders, map);
+  yield;
   // la Estación de Guaguas (vista de la calle de julio de 2025): la franja de colores, el portal rojo y las letras
   buildEstacionGuaguas(scene, colliders, map);
+  yield;
   // el Centro de Salud de Titerroy (vista de la calle de julio de 2025): bloque gris, paneles crema y contraventanas verdes
   buildCentroSaludTiterroy(scene, colliders, map);
+  yield;
   buildPabellonTiterroy(scene, colliders, map);
+  yield;
   buildIesCesarManrique(scene, colliders, map);
+  yield;
 
   return {};
 }

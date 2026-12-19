@@ -23,7 +23,6 @@ import * as costaTeguise from './costa-teguise/index.js';
 import * as tahiche from './tahiche/index.js';
 import * as compartido from './compartido/index.js';
 import { tuneNegociosGoogle } from '../negociosGoogle.js';
-import { ARRECIFE } from '../zonas.js';
 
 /** los barrios en el orden en que se construyen */
 export const BARRIOS = {
@@ -60,13 +59,13 @@ export function prepararBarrios(map) {
 }
 
 /**
- * (Carga por zonas, zonas.js) la zona de cada barrio: los de fuera se levantan al acercarse. Los de Arrecife y
- * `compartido` van con la base (compartido, con el mapa entero: lo suyo de fuera también se levanta al abrir).
+ * (Carga por cuadros, zonas.js; Version 247) cada barrio es su propia unidad (`b:<barrio>`): lo hecho a mano se levanta
+ * entero al acercarse a su caja (levantarZonas.js). `compartido` va con la base (al abrir, con el mapa entero).
  */
-const ZONA_DE_BARRIO = { 'playa-honda': 'playaHonda', 'puerto-del-carmen': 'oeste', 'costa-teguise': 'este', tahiche: 'tahiche' };
-// (Version 245) los de Arrecife, a su zona de Arrecife (zonas.js, ARRECIFE)
-for (const [k, z] of Object.entries(ARRECIFE)) for (const id of z.barrios) ZONA_DE_BARRIO[id] = k;
-export const zonaDeBarrio = (id) => ZONA_DE_BARRIO[id] || 'base';
+export const zonaDeBarrio = (id) => (id === 'compartido' ? 'base' : 'b:' + id);
+/** las cajas de los barrios que se levantan aparte: { 'b:<barrio>': caja } */
+export const CAJAS_BARRIOS = Object.fromEntries(Object.entries(BARRIOS)
+  .filter(([id, b]) => id !== 'compartido' && b.BARRIO?.caja).map(([id, b]) => [zonaDeBarrio(id), b.BARRIO.caja]));
 /** los barrios que tocan con estas zonas (`ctx.zonas`; sin él, todos) */
 const deLasZonas = (ctx) => Object.entries(BARRIOS).filter(([id]) => !ctx.zonas || ctx.zonas.has(zonaDeBarrio(id)));
 
@@ -87,9 +86,24 @@ export function construirBarriosAlPrincipio(ctx, salida = {}) {
  * Devuelve un objeto por barrio con lo que hay que actualizar en cada fotograma.
  */
 export function construirBarrios(ctx, salida = {}) {
+  const pasos = construirBarriosPasos(ctx, salida);
+  while (!pasos.next().done);
+  return salida;
+}
+
+/** (Version 247) un `construir` hecho a pasos (function*) se lleva hasta el final y da lo que devuelve */
+const esPasos = (r) => r && typeof r.next === 'function' && typeof r[Symbol.iterator] === 'function';
+
+/**
+ * (Version 247) construirBarrios a pasos: los barrios cuyo `construir` es function* (Valterra, el centro) ceden entre
+ * pieza y pieza, y levantarZonas.js los levanta por detrás sin parar el juego
+ */
+export function* construirBarriosPasos(ctx, salida = {}) {
   for (const [id, barrio] of deLasZonas(ctx)) {
     if (!barrio.construir) continue;
-    salida[id] = Object.assign(salida[id] || {}, barrio.construir(ctx));
+    const r = barrio.construir(ctx);
+    salida[id] = Object.assign(salida[id] || {}, esPasos(r) ? yield* r : r);
+    yield;
   }
   return salida;
 }

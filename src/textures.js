@@ -89,6 +89,23 @@ function pbrMaps(c, { rough = 0.85, roughVar = 0.12, glass = null, aniso = 8, bu
 // cristal = azulado y oscuro (lo que pinta drawGlass)
 const isGlass = (r, g, b, lum) => b > r + 8 && lum < 0.62 && lum > 0.08;
 
+/**
+ * (Version 247) una textura pintada una sola vez para todos: cada llamada da su propia textura (su repeat, su
+ * anisotropía) sobre el mismo dibujo y los mismos mapas de rugosidad y relieve. Pintar el asfalto o la acera cuesta
+ * ~0,1 s (en el móvil ~0,4 s): la rotonda del Cabildo los pintaba otra vez al levantarse jugando
+ */
+const pintadas = new Map();
+export function compartida(pintar, aniso = 8) {
+  if (!pintadas.has(pintar)) pintadas.set(pintar, pintar(aniso));
+  const base = pintadas.get(pintar), ud = base.userData;
+  base.userData = {};   // clone() copiaría los mapas por JSON (con su dibujo entero)
+  const t = base.clone();
+  base.userData = ud;
+  t.userData = { ...ud };
+  t.anisotropy = aniso;
+  return t;
+}
+
 /** Asfalto desgastado canario: grano, manchas de aceite, parches */
 export function asphaltTexture(aniso = 8) {
   const S = 4;

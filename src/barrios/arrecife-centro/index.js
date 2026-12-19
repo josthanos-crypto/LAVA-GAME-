@@ -99,46 +99,65 @@ export function prepararMapa(map) {
 }
 
 /** primera fase: antes de crear los locales */
-export function construir({ scene, map, colliders, touch }) {
+export function* construir({ scene, map, colliders, touch }) {
   // la playa del Reducto con su gente
   const beach = buildBeach(scene, map, { few: touch });
+  yield;
   // la explanada de la antigua discoteca se quitó (Version 101f): era una losa flotando sobre el mar. Va dentro de la
   // isla; cuando José Manuel diga dónde, se vuelve a montar con explanadaDisco.js (el archivo se conserva)
   const explanadaDisco = null;
   // regata de vela latina delante del Reducto
   const regatta = new Regatta(scene, { touch });
+  yield;
   // zona piloto del Charco de San Ginés: barquillos amarrados (fachadas y muretes en world.js y coast.js)
   const charco = buildCharco(scene, map, { touch });
+  yield;
   // la marea del Charco: llena a las 10 y a las 22, vacía a las 4 y a las 16 (fango, piedras y barquillos varados)
   const marea = buildMarea(scene, map, charco, { touch });
+  yield;
   // los chavales de las piraguas remando por el Charco detrás del monitor (se mueven con el update del Charco)
   buildPiraguas(scene, { charco, touch });
+  yield;
   // Calle Real según el vídeo de referencia: losas grises de fachada a fachada, farolas y bancos
   const calleReal = buildCalleReal(scene, map);
+  yield;
   // la iglesia de San Ginés y su entorno
   buildSanGines(scene, map, colliders);
+  yield;
   // las calles de la iglesia empedradas como en la postal, con la cruz y los laureles de la plaza
   buildPlazaPalmas(scene, map, colliders);
+  yield;
   // parque José Ramírez Cerdá: kiosco de la música, kiosco verde, suelo de ladrillo en espiga y farolas de bola
   const parqueRamirez = buildParqueRamirez(scene);
+  yield;
   // la estatua del Pollo de Arrecife (Heraclio Niz Mesa), al final de la Calle Real
   buildEstatuas(scene, colliders);
+  yield;
   // la Casa Amarilla, con su fachada de azulejo y el reloj
   buildCasaAmarilla(scene, map);
+  yield;
   buildDisaJuanNegrin(scene, colliders);
+  yield;
   // el edificio Atlántida (Multicines, C/ León y Castillo 42) como en la foto
   const atlantida = buildAtlantida(scene);
+  yield;
   buildFajardo(scene);
+  yield;
   // la entrada del Charco: estanque con muros de piedra volcánica, puente azul, esqueleto de ballena y farolas mástil
   const charcoEntrada = buildCharcoEntrada(scene, colliders);
+  yield;
   // la fachada del Ayuntamiento como en la foto (portada de cantería, letras, faroles y la torrecilla)
   const ayuntamiento = buildAyuntamiento(scene);
+  yield;
   // el Castillo de San Gabriel y el Puente de las Bolas
   const fortBridge = buildFortBridge(scene, map, colliders);
+  yield;
   // el aparcamiento grande de enfrente de la Casa Ginory (foto): asfalto, plazas, farolas con guirnaldas y el paso de cebra
   buildAparcamientoGinory(scene, colliders);
+  yield;
   // el Charco Vivo como en la foto: fachada encalada, puertas azules, toldos, rótulo, terraza, farola y árboles
   buildCharcoVivo(scene, colliders, map);
+  yield;
 
   return {
     beach, explanadaDisco, regatta, charco, marea, calleReal, parqueRamirez,

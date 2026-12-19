@@ -48,15 +48,21 @@ export function prepararMapa(map) {
 }
 
 /** primera fase: antes de crear los locales */
-export function construir({ scene, colliders, map }) {
+export function* construir({ scene, colliders, map }) {
   if (!map.oeste) return {};
+  yield;
   buildTerminales(scene, map, colliders);
+  yield;
   // (Version 232) torre de control, aviones en sus pasarelas, focos y pintura de la pista (aeropuertoExtras.js)
   buildAeropuertoExtras(scene, map, colliders);
+  yield;
   buildSueloPuertoDelCarmen(scene, map);
+  yield;
   // las piscinas de los apartamentos y los aparcamientos (puertoDelCarmenDetalle.js)
   buildDetallePuertoDelCarmen(scene, map);
+  yield;
   // las paradas de taxi: sus plazas pintadas y el poste (los taxis los pone parked.js)
   buildTaxisPuertoDelCarmen(scene, map);
+  yield;
   return {};
 }

@@ -59,16 +59,22 @@ export function prepararMapa(map) {
 }
 
 /** primera fase: antes de crear los locales */
-export function construir({ scene, map, colliders }) {
+export function* construir({ scene, map, colliders }) {
   if (!map.tahiche) return {};
+  yield;
   buildSueloTahiche(scene, map);
+  yield;
   // la piscina y los aparcamientos de OpenStreetMap, pintados en el suelo
   buildDetalleTahiche(scene, map);
+  yield;
   // las entradas y vías de servicio (la del centro penitenciario, las de la Fundación…): franjas de asfalto o de tierra
   buildServicioTahiche(scene, map);
+  yield;
   // el muro del centro penitenciario, los carteles de los sitios con nombre y el Juguete del Viento
   const sitios = buildSitiosTahiche(scene, map, colliders);
+  yield;
   // las farolas de la LZ-1 y de las carreteras del pueblo, que el reparto general no llega a poner (tahicheFarolas.js)
   const farolas = buildFarolasTahiche(scene, map);
+  yield;
   return { sitios, farolas };
 }

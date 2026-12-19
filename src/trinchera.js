@@ -224,6 +224,8 @@ TRINCHERAS.forEach((t, k) => {
   });
 });
 uniforms.trN.value = TRINCHERAS.length;
+// (Version 247) en listas planas de números: three.js copiaba las listas de Vector4 en cada dibujo de cada material
+for (const k of ['trA', 'trB', 'trC', 'trPo', 'trPd']) uniforms[k].value = new Float32Array(uniforms[k].value.flatMap((v) => v.toArray()));
 
 const DEFINES = { below: '#define TRENCH_BELOW\n', stay: '#define TRENCH_STAY\n', wall: '#define TRENCH_WALL\n', wing: '#define TRENCH_WING\n' };
 
@@ -697,7 +699,18 @@ export function buildTrincheras(scene, colliders) {
 }
 
 /** para las dos versiones (el juego de casa y la web): espera a que esté el juego, engancha la franja y la monta */
+/**
+ * (Version 247) Se monta una sola vez, al abrir (main.js): engancha el sombreador del terreno de todos los materiales y
+ * pone dos focos, así que montarlo jugando (con el barrio de Valterra, que lo pide también) hacía rehacer todos los
+ * programas de la tarjeta gráfica (un parón de varios segundos). La segunda llamada devuelve lo de la primera.
+ */
+let montaje = null;
 export function montarTrincheras(scene, colliders) {
+  if (!montaje) montaje = montarTrincherasYa(scene, colliders);
+  return montaje;
+}
+
+function montarTrincherasYa(scene, colliders) {
   // (Version 234) main.js espera a esto antes del primer fotograma (montajes.js)
   const montado = montajePendiente();
   return new Promise((ok) => {

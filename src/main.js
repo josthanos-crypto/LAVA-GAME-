@@ -15,8 +15,9 @@ import { ParkedCars } from './parked.js';
 // la ciudad está partida por barrios: cada barrio construye lo suyo en su carpeta
 // (src/barrios/<barrio>/index.js). Ver BARRIOS.md para el índice.
 import { prepararBarrios, construirBarriosAlPrincipio, construirBarrios, construirBarriosConLocales } from './barrios/index.js';
-import { zonasAlAbrir, zonaDeSitio, zonaDeFuera, ARRECIFE } from './zonas.js';
-import { crearLevantador } from './levantarZonas.js';
+import { ARRECIFE, salidaDe } from './zonas.js';
+import { crearLevantador, unidadesCerca, RADIO, RADIO_BARRIO } from './levantarZonas.js';
+import { montarTrincheras } from './trinchera.js';
 import { modelName, prewarmCars, makeCar } from './carModels.js';
 import { calentarVista, compilarProgramas } from './calentarVista.js';
 import { cargarCuestas, terminarCuestas } from './cuestasGuardadas.js';
@@ -242,7 +243,6 @@ async function init() {
   const pedido = new URLSearchParams(location.search);
   const sinPreguntar = pedido.has('start') || pedido.has('auto') || pedido.get('zonas') === '0';
   const zonaElegida = sinPreguntar ? null : await elegirZona();
-  const zonaSalida = zonaElegida || zonaDeFuera(pedido.get('start')) || 'centro';
   const map = await mapaPedido;
   await pintarProgreso('Preparando el relieve…', 14);
   // las alturas del terreno (IGN): si no se pueden leer, el juego sigue llano
@@ -263,9 +263,14 @@ async function init() {
   const skyEnv = new SkyEnvironment(renderer, scene, sky);
   const postfx = new PostFX(renderer, scene, camera);
 
-  // (carga por zonas, zonas.js) al abrir solo se levanta la zona donde se empieza (el último sitio elegido o el de
-  // ?start=); las demás, al acercarse (levantarZonas.js). Los datos de toda la isla sí están ya leídos
-  const zonasHechas = zonasAlAbrir(new URLSearchParams(location.search), zonaSalida);
+  // (Version 247, carga por cuadros: zonas.js) al abrir solo se levanta lo de toda la isla y, si ya se sabe dónde se sale
+  // («¿Dónde sales?»), los cuadros y barrios de alrededor; lo demás, jugando y por detrás (levantarZonas.js). Con
+  // ?start= o ?auto lo de alrededor se levanta al empezar. ?zonas=0: la isla entera, como antes
+  const todaLaIsla = pedido.get('zonas') === '0';
+  const salidaElegida = salidaDe(zonaElegida);
+  const zonasHechas = todaLaIsla ? null : new Set(['base', ...(salidaElegida
+    ? unidadesCerca(salidaElegida.at[0], salidaElegida.at[1], isTouchDevice() ? RADIO.movil : RADIO.pc,
+      isTouchDevice() ? RADIO_BARRIO.movil : RADIO_BARRIO.pc).map(u => u.k) : [])]);
   await pintarProgreso('Levantando Arrecife…', 32);
   const { colliders, roadNames, animate, streetHeadMat, streetGlowMat, noAO, streetlights } =
     buildWorld(scene, map, setProgress, renderer, { zonas: zonasHechas });
@@ -405,6 +410,8 @@ async function init() {
   await pintarProgreso('Levantando los barrios…', 58);
   const barrios = construirBarriosAlPrincipio({ scene, map, colliders, story, zonas: zonasHechas });
   construirBarrios({ scene, map, colliders, touch, story, zonas: zonasHechas }, barrios);
+  // (Version 247) los puentes y túneles de la circunvalación, de toda la ciudad, siempre al abrir (trinchera.js)
+  montarTrincheras(scene, colliders);
   // (Version 245) el centro y Valterra pueden levantarse más tarde (zonas.js, ARRECIFE): se leen siempre en vivo
   const vivo = (id) => new Proxy({}, { get: (_, k) => barrios[id]?.[k] });
   const centro = vivo('arrecife-centro');
@@ -759,7 +766,7 @@ async function init() {
   let cargandoZona = false;
   let trasCargarZona = () => {};   // (el reloj del juego aún no existe si se levanta desde el menú)
   const levantador = crearLevantador({
-    scene, camera, renderer, map, hechas: zonasHechas, touch,
+    scene, camera, renderer, map, hechas: zonasHechas || new Set(), apagado: !zonasHechas, touch,
     // (Version 241) en el móvil, lo levantado jugando que se queda lejos se suelta (?soltar=0 no suelta, ?soltar=1 suelta también en el ordenador)
     soltar: params.get('soltar') ? params.get('soltar') === '1' : touch,
     ctx: { map, colliders, roadNames, touch, story, locales, barrios },
@@ -799,10 +806,7 @@ async function init() {
   if (asked?.id && places.some(p => p.id === asked.id)) pickId = asked.id;
   if (!places.some(p => p.id === pickId)) pickId = 'centro';
   // (Version 245) si se eligió zona al abrir, se sale en ella y no hay más sitios que elegir
-  let zonaTarget = null;
-  const salidaZona = zonaElegida && ARRECIFE[zonaElegida].salida;
-  if (typeof salidaZona === 'string' && places.some(p => p.id === salidaZona)) pickId = salidaZona;
-  else if (salidaZona && salidaZona.at) zonaTarget = { id: 'zona:' + zonaElegida, label: ARRECIFE[zonaElegida].nombre, ...salidaZona };
+  const zonaTarget = salidaElegida ? { id: 'zona:' + zonaElegida, label: ARRECIFE[zonaElegida].nombre, ...salidaElegida } : null;
   const chips = document.querySelector('#start-pick .chips');
   if (zonaElegida) {
     chips.style.display = 'none';
@@ -877,6 +881,8 @@ async function init() {
   $('start-pick').classList.add('on');
 
   let demo = false;
+  // (carga por cuadros) dónde cae un sitio de salida: el suyo o, sin él (el centro), el de siempre
+  const puntoDe = (sitio) => (sitio?.at ? sitio.at : [spawn.x, spawn.z]);
   const begin = (target, noPolice) => {
     if (target?.at) {
       // (Version 232) los sitios `libre` (el aeropuerto) no se llevan a la calzada más cercana
@@ -899,7 +905,7 @@ async function init() {
     if (autoStart) {
       const sitio = findStart(params.get('start'), places, map);
       // (carga por zonas) si el sitio cae en una zona que no se levantó al abrir, se levanta antes de empezar
-      levantador.levantar(zonaDeSitio(sitio)).finally(() => {
+      levantador.levantarEn(...puntoDe(sitio)).finally(() => {
         begin(sitio, params.has('demo'));
         $('loader').classList.add('hidden');
         $('hud').classList.add('on');
@@ -921,7 +927,7 @@ async function init() {
       }
       yendo = true;
       // (carga por zonas) si se empieza en una zona que no está levantada (se eligió otra que la última vez), antes se levanta
-      await levantador.levantar(zonaDeSitio(target));
+      await levantador.levantarEn(...puntoDe(target));
       const noPolice = $('start-nopolice').checked;
       if (!typed && !zonaTarget) prefs.set('lava.start', pickId);
       prefs.set('lava.demo', noPolice ? '1' : '0');
@@ -1222,7 +1228,9 @@ async function init() {
         player.mesh.userData.indicate?.(false, false);
         player.detach();   // el coche se queda en el fondo (no vuelve a la lista de aparcados)
         sunkMesh.position.y = -2.6;
-        later.push({ t: 4, fn: () => scene.remove(sunkMesh) });
+        // (Version 247) los faros no se van con él: si cambia el número de luces, la tarjeta gráfica rehace todos sus
+        // programas (un parón de varios segundos)
+        later.push({ t: 4, fn: () => { if (headlamps.group.parent === sunkMesh) scene.add(headlamps.group); scene.remove(sunkMesh); } });
         onFoot.placeAt(player.pos.x, player.pos.y, player.heading);
         footPrev.set(player.pos.x, player.pos.y);
         onFoot.mesh.visible = true;

@@ -4040,3 +4040,25 @@ Version 245 (19-12-2026) - «¿Donde sales?»: Arrecife en cuatro zonas
 - Con todo levantado (?zonas=0) la escena es la misma que en la 244.
 - Pendiente: que cada zona baje solo sus datos, trozos mas pequenos y levantar sin pararse mientras se conduce.
 - Copias de antes en _copia_antes_v245/.
+
+Version 247 (19-12-2026) - Arrecife en cuadros de 250 m, como los juegos grandes
+- Pedido de Jose Manuel: cargar a trozos pequenos, sin pararse, mientras se conduce.
+- El mapa se reparte en cuadros de 250 x 250 m. Al abrir solo se levanta lo de alrededor de donde sales; los demas
+  cuadros se levantan solos por detras, unos milisegundos en cada fotograma, primero los que tienes delante (mira
+  hacia donde vas, 3 s por delante). Ya no sale «Cargando…» al pasar de una zona a otra.
+- En el PC se levanta hasta 700 m alrededor; en el movil, 450 m, y lo que queda lejos se suelta para ahorrar memoria.
+- Los barrios hechos a mano (Valterra, el centro, Titerroy, Costa Teguise, Tahiche, Playa Honda, Puerto del Carmen,
+  San Francisco Javier) tambien se levantan a pasitos, pieza a pieza, en vez de todo de golpe.
+- Las calles de cada cuadro se cortan justo en su borde: empalman con las del cuadro de al lado sin pisarse.
+  Comprobado: lo que levanta cada cuadro es identico pieza a pieza antes y despues de acelerarlo, y las fotos en los
+  bordes son iguales a las de la 245.
+- Arreglado un paron de 12 s al salir en Titerroy: las luces de los puentes y los tuneles de la circunvalacion
+  (trinchera.js) se ponian al llegar a Valterra y la tarjeta grafica rehacia todo. Ahora se ponen al abrir.
+- Arreglado: al hundirse el coche en el mar se iban con el los faros, y eso tambien hacia rehacer todo.
+- Mas rapido al levantar: las texturas se pintan una vez (asfalto, aceras, fachadas), el muelle de Las Caletas y los
+  puentes del este ya no repasan el mar entero ni las 42.000 casas, y cada cuadro no hace calles que luego tira.
+- Medido en un movil lento simulado (procesador 4 veces mas lento), conduciendo 40 s a 72 km/h:
+  Centro 14 imagenes/s, Valterra 23-24 (245: 21), Titerroy 22, Argana 18; el menu sale en 19-31 s.
+  En el Centro la 245 iba algo mas suelta (16-17) porque no levantaba nada mientras se conducia.
+  El tiron mas largo de Costa Teguise bajo de 1 s a 0,2 s.
+- Copias de antes en _copia_antes_v247/.

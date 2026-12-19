@@ -412,7 +412,8 @@ function trocearCopias(o, { zonasCopias, losetas, kLoseta }) {
 /** qué se puede trocear: piezas fijas, de un solo material, sin ganchos, más anchas que LADO_GIGANTE */
 function candidatas(scene, raiz = scene) {
   const mallas = [], copias = [];
-  scene.updateMatrixWorld(true);
+  // (Version 247) lo que se levanta jugando (`mas`): solo sus matrices, no las de toda la escena
+  raiz.updateMatrixWorld(true);
   raiz.traverse((o) => {
     if (!o.isMesh || o.isSkinnedMesh || o.isBatchedMesh || !o.frustumCulled || Array.isArray(o.material) || !o.material || !sinGancho(o)) return;
     if (o.children.length) return;
@@ -433,6 +434,8 @@ function candidatas(scene, raiz = scene) {
   });
   // una forma que usan dos piezas no se trocea (habría que repetirla); y cuántas formas usan cada bloque de memoria
   const usos = new Map(), formas = new Set();
+  // (Version 247) sin piezas grandes que trocear, la cuenta de toda la escena no hace falta (los repetidos no la usan)
+  if (!mallas.length) return { mallas, copias, usos };
   scene.traverse((o) => {
     const g = o.geometry;
     if (!g?.attributes) return;

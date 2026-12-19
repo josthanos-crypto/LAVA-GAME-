@@ -58,22 +58,31 @@ export function prepararMapa(map) {
 }
 
 /** primera fase: antes de crear los locales */
-export function construir({ scene, map, colliders }) {
+export function* construir({ scene, map, colliders }) {
   if (!map.este) return {};
+  yield;
   buildSueloCostaTeguise(scene, map);
+  yield;
   // las piscinas de los apartamentos y los aparcamientos
   buildDetallePuertoDelCarmen(scene, map, map.este, 'detalleCostaTeguise');
+  yield;
   // los muelles y espigones de la costa
   buildMuellesEste(scene, map);
+  yield;
   // el barco hundido de Las Caletas
   const telamon = buildTelamon(scene, map, colliders);
+  yield;
   // la explanada con su murete y su escollera y la rampa de varada de la bahía del Telamón (Version 216)
   const muelleCaletas = buildMuelleCaletas(scene, map, colliders);
+  yield;
   // el campo de golf: calles, greens y salidas (Version 216)
   const golf = buildGolfCostaTeguise(scene, map);
+  yield;
   // las paradas de taxi: sus plazas pintadas y el poste (los taxis los pone parked.js)
   const taxis = buildTaxisCostaTeguise(scene, map);
+  yield;
   // los pretiles de los seis puentes pequeños (Version 216)
   const puentes = buildPuentesEste(scene, map, colliders);
+  yield;
   return { telamon, muelleCaletas, golf, taxis, puentes };
 }

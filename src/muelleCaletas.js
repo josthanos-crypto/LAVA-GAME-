@@ -59,6 +59,30 @@ function enPoligono(p, x, z) {
   return dentro;
 }
 
+/**
+ * (Version 247) enPoligono para un polígono enorme (el mar) y muchas preguntas: los lados, repartidos en bandas de z.
+ * Mismo resultado: solo cuenta un lado que cruza la z del punto, y esos están todos en su banda
+ */
+function enPoligonoRapido(p, paso = 10) {
+  const bandas = new Map();
+  for (let i = 0, j = p.length - 1; i < p.length; j = i++) {
+    const b0 = Math.floor(Math.min(p[i][1], p[j][1]) / paso), b1 = Math.floor(Math.max(p[i][1], p[j][1]) / paso);
+    for (let b = b0; b <= b1; b++) {
+      if (!bandas.has(b)) bandas.set(b, []);
+      bandas.get(b).push(i, j);
+    }
+  }
+  return (x, z) => {
+    const l = bandas.get(Math.floor(z / paso));
+    let dentro = false;
+    if (l) for (let k = 0; k < l.length; k += 2) {
+      const [xi, zi] = p[l[k]], [xj, zj] = p[l[k + 1]];
+      if ((zi > z) !== (zj > z) && x < ((xj - xi) * (z - zi)) / (zj - zi) + xi) dentro = !dentro;
+    }
+    return dentro;
+  };
+}
+
 /** hormigón de la rampa: gris, con los carriles a lo largo y verde de algas hacia el agua (u = a lo largo) */
 function pintaRampa(g, w, h) {
   const r = azar(11);
@@ -214,7 +238,8 @@ function escollera(tramos, enMar) {
 export function buildMuelleCaletas(scene, map, colliders) {
   if (!map.este) return null;
   const mar = map.sea;
-  const enMar = (x, z) => !!mar?.outer && enPoligono(mar.outer, x, z) && !(mar.holes || []).some(h => enPoligono(h, x, z));
+  const fuera = mar?.outer ? enPoligonoRapido(mar.outer) : null, islas = (mar?.holes || []).map((h) => enPoligonoRapido(h));
+  const enMar = (x, z) => !!fuera && fuera(x, z) && !islas.some((h) => h(x, z));
   const grupo = new THREE.Group();
   grupo.name = 'muelleCaletas';
 
