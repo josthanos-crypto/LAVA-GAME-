@@ -15,7 +15,7 @@ import { ParkedCars } from './parked.js';
 // la ciudad está partida por barrios: cada barrio construye lo suyo en su carpeta
 // (src/barrios/<barrio>/index.js). Ver BARRIOS.md para el índice.
 import { prepararBarrios, construirBarriosAlPrincipio, construirBarrios, construirBarriosConLocales } from './barrios/index.js';
-import { zonasAlAbrir, zonaDeSitio } from './zonas.js';
+import { zonasAlAbrir, zonaDeSitio, zonaDeFuera, ARRECIFE } from './zonas.js';
 import { crearLevantador } from './levantarZonas.js';
 import { modelName, prewarmCars, makeCar } from './carModels.js';
 import { calentarVista, compilarProgramas } from './calentarVista.js';
@@ -144,6 +144,31 @@ const pintarProgreso = (msg, pct) => {
   return new Promise((r) => { requestAnimationFrame(() => setTimeout(r, 0)); setTimeout(r, 60); });
 };
 
+/**
+ * (Version 245) «¿Dónde sales?»: las cuatro zonas de Arrecife (zonas.js, ARRECIFE), antes de levantar nada; mientras
+ * se elige, los datos ya se van bajando. Solo se levanta la zona elegida; las otras, al acercarse.
+ */
+function elegirZona() {
+  const caja = $('zona-pick'), chips = caja.querySelector('.chips');
+  const ultima = store.get('lava.zona');
+  $('load-status').textContent = 'Elige dónde sales: solo se carga esa zona';
+  return new Promise((resolve) => {
+    for (const [k, z] of Object.entries(ARRECIFE)) {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.textContent = z.nombre;
+      b.classList.toggle('sel', k === ultima);
+      b.addEventListener('click', () => {
+        store.set('lava.zona', k);
+        caja.classList.remove('on');
+        resolve(k);
+      });
+      chips.append(b);
+    }
+    caja.classList.add('on');
+  });
+}
+
 function findSpawn(map) {
   let best = null, bestD = Infinity;
   for (const r of map.roads) {
@@ -211,7 +236,14 @@ async function init() {
   // (Version 242) las cuestas ya suavizadas, a la vez que el mapa (cuestasGuardadas.js; ?grabarCuestas=1 rehace el archivo)
   const cuestas = cargarCuestas({ grabar: new URLSearchParams(location.search).get('grabarCuestas') === '1' });
   adelantarRelieve();
-  const map = await loadMap(setProgress);
+  const mapaPedido = loadMap(setProgress);
+  mapaPedido.catch(() => {});
+  // (Version 245) dónde se sale: lo elige el jugador al abrir; con ?start= (o ?auto / ?zonas=0) no se pregunta
+  const pedido = new URLSearchParams(location.search);
+  const sinPreguntar = pedido.has('start') || pedido.has('auto') || pedido.get('zonas') === '0';
+  const zonaElegida = sinPreguntar ? null : await elegirZona();
+  const zonaSalida = zonaElegida || zonaDeFuera(pedido.get('start')) || 'centro';
+  const map = await mapaPedido;
   await pintarProgreso('Preparando el relieve…', 14);
   // las alturas del terreno (IGN): si no se pueden leer, el juego sigue llano
   await loadTerrain(map);
@@ -233,7 +265,7 @@ async function init() {
 
   // (carga por zonas, zonas.js) al abrir solo se levanta la zona donde se empieza (el último sitio elegido o el de
   // ?start=); las demás, al acercarse (levantarZonas.js). Los datos de toda la isla sí están ya leídos
-  const zonasHechas = zonasAlAbrir(new URLSearchParams(location.search), store.get('lava.start'));
+  const zonasHechas = zonasAlAbrir(new URLSearchParams(location.search), zonaSalida);
   await pintarProgreso('Levantando Arrecife…', 32);
   const { colliders, roadNames, animate, streetHeadMat, streetGlowMat, noAO, streetlights } =
     buildWorld(scene, map, setProgress, renderer, { zonas: zonasHechas });
@@ -373,8 +405,10 @@ async function init() {
   await pintarProgreso('Levantando los barrios…', 58);
   const barrios = construirBarriosAlPrincipio({ scene, map, colliders, story, zonas: zonasHechas });
   construirBarrios({ scene, map, colliders, touch, story, zonas: zonasHechas }, barrios);
-  const centro = barrios['arrecife-centro'];
-  const valterra = barrios.valterra;
+  // (Version 245) el centro y Valterra pueden levantarse más tarde (zonas.js, ARRECIFE): se leen siempre en vivo
+  const vivo = (id) => new Proxy({}, { get: (_, k) => barrios[id]?.[k] });
+  const centro = vivo('arrecife-centro');
+  const valterra = vivo('valterra');
   const comun = barrios.compartido;
   // locales de los clientes: se entra con F y se habla con T
   const locales = new Locales({
@@ -396,8 +430,7 @@ async function init() {
   await pintarProgreso('Abriendo bares y tiendas…', 80);
   await construirBarriosConLocales({ scene, map, colliders, touch, locales, salida: barrios, zonas: zonasHechas });
   // los nombres de siempre para el resto de main.js
-  const { office } = valterra;
-  const { maccheroni, buganvillas, farmacia, escuelaZerolo, esquinaMillares, terrace, mayor } = centro;
+  const { terrace } = centro;
   // perros salchicha (con correa y sueltos por la plaza) y gente en patineta
   const dogs = new Dachshunds(scene, peds, { leashed: touch ? 4 : 8, free: touch ? 2 : 3, plaza: terrace?.plaza, colliders });
   const skaters = new Skaters(scene, map.roads, { count: touch ? 3 : 6, loop: terrace?.loop, loopCount: touch ? 1 : 2 });
@@ -751,7 +784,8 @@ async function init() {
   });
   setProgress('Listo', 100);
   $('start-btn').style.display = 'inline-block';
-  $('load-status').textContent = 'Arrecife cargado — ' + map.meta.roads + ' calles reales · ' + map.meta.buildings + ' edificios';
+  $('load-status').textContent = zonaElegida ? ARRECIFE[zonaElegida].nombre + ' lista · lo demás se carga al acercarte'
+    : 'Arrecife cargado — ' + map.meta.roads + ' calles reales · ' + map.meta.buildings + ' edificios';
 
   // ¿por dónde quieres empezar? (y la demo sin policía, para ir viendo la ciudad tranquilo)
   const places = startPlaces(map, locales);
@@ -764,7 +798,17 @@ async function init() {
   const asked = params.has('start') && findStart(params.get('start'), places, map);
   if (asked?.id && places.some(p => p.id === asked.id)) pickId = asked.id;
   if (!places.some(p => p.id === pickId)) pickId = 'centro';
+  // (Version 245) si se eligió zona al abrir, se sale en ella y no hay más sitios que elegir
+  let zonaTarget = null;
+  const salidaZona = zonaElegida && ARRECIFE[zonaElegida].salida;
+  if (typeof salidaZona === 'string' && places.some(p => p.id === salidaZona)) pickId = salidaZona;
+  else if (salidaZona && salidaZona.at) zonaTarget = { id: 'zona:' + zonaElegida, label: ARRECIFE[zonaElegida].nombre, ...salidaZona };
   const chips = document.querySelector('#start-pick .chips');
+  if (zonaElegida) {
+    chips.style.display = 'none';
+    $('start-where').style.display = 'none';
+    document.querySelector('#start-pick h3').textContent = 'Sales en ' + ARRECIFE[zonaElegida].nombre;
+  }
   for (const p of places) {
     const b = document.createElement('button');
     b.type = 'button';
@@ -867,7 +911,7 @@ async function init() {
     const go = async () => {
       if (yendo) return;
       const typed = $('start-where').value.trim();
-      const target = typed ? findStart(typed, places, map) : places.find(p => p.id === pickId);
+      const target = typed ? findStart(typed, places, map) : zonaTarget || places.find(p => p.id === pickId);
       if (!target) {
         $('start-where').classList.remove('bad');
         void $('start-where').offsetWidth;
@@ -879,7 +923,7 @@ async function init() {
       // (carga por zonas) si se empieza en una zona que no está levantada (se eligió otra que la última vez), antes se levanta
       await levantador.levantar(zonaDeSitio(target));
       const noPolice = $('start-nopolice').checked;
-      if (!typed) prefs.set('lava.start', pickId);
+      if (!typed && !zonaTarget) prefs.set('lava.start', pickId);
       prefs.set('lava.demo', noPolice ? '1' : '0');
       begin(target, noPolice);
       // si se escribió el sitio y se pulsó Enter, el cuadro de texto ya no se queda con las teclas
@@ -1027,11 +1071,13 @@ async function init() {
   const GAUGE_LEN = 100; // pathLength del arco
 
   const clock = new THREE.Clock();
-  trasCargarZona = () => clock.getDelta();   // lo parado mientras se levantaba una zona no cuenta como un salto de tiempo
+  trasCargarZona = () => clock.getDelta();
+  // (Version 245) si el centro se levanta jugando, su regata flota al nivel del mar como la de al abrir
+  levantador.antesDeEnvolver = () => { if (centro.regatta) setTerrainMode(centro.regatta.group, 'level'); };   // lo parado mientras se levantaba una zona no cuenta como un salto de tiempo
 
   // cuestas: el cielo y el volcán del fondo no se tocan; la regata flota al nivel del mar (terrain.js)
   for (const o of [sky, stars, clouds, volcano.group]) setTerrainMode(o, 'none');
-  setTerrainMode(centro.regatta.group, 'level');
+  if (centro.regatta) setTerrainMode(centro.regatta.group, 'level');
   wrapScene(scene);
   let terrainTick = 0;
 
@@ -1078,8 +1124,9 @@ async function init() {
     renderer, scene, camera, player, traffic, peds, fotoGente, onFoot, colliders, roadNames, map, input,
     toggleFoot, getMode: () => mode, parkedCars, parked, props, minimap, dayNight, landmarks, postfx, police, combat, dialog, missions, graph, customizer, story,
     coast: comun.coast, roundabouts: comun.roundabouts, civic: comun.civic, shops: comun.shops, cityDetail: comun.cityDetail,
-    sound, engine, ambience, locales, terrace, dogs, skaters, volcano, stones, mayor,
-    regatta: centro.regatta, charco: centro.charco, calleReal: centro.calleReal, parqueRamirez: centro.parqueRamirez, senales: comun.senales, terrainY, terrainUniforms, bigMap, openMap, flatAdded, flatMs, slimMB, freedMB, facadePhotos,
+    sound, engine, ambience, locales, dogs, skaters, volcano, stones,
+    get terrace() { return centro.terrace; }, get mayor() { return centro.mayor; }, get regatta() { return centro.regatta; },
+    get charco() { return centro.charco; }, get calleReal() { return centro.calleReal; }, get parqueRamirez() { return centro.parqueRamirez; }, senales: comun.senales, terrainY, terrainUniforms, bigMap, openMap, flatAdded, flatMs, slimMB, freedMB, facadePhotos,
     setTime: (h) => { gameMinutes = h * 60; },
     setDay: (d) => { gameDay = d; },
     cielo, overWater,
@@ -1221,12 +1268,12 @@ async function init() {
     dogs.update(dt, world, crowd);
     skaters.update(dt, world, crowd);
     centro.beach?.update(dt, world.pos.x, world.pos.y);
-    centro.regatta.update(dt, now, world.pos.x, world.pos.y);
+    centro.regatta?.update(dt, now, world.pos.x, world.pos.y);
     centro.charco?.update(now, world.pos.x, world.pos.y);
     centro.calleReal?.update();
     comun.roundabouts.update(dt, world.pos.x, world.pos.y);
     comun.civic.update(dt, world.pos.x, world.pos.y);
-    centro.fortBridge.update(dt);
+    centro.fortBridge?.update(dt);
     comun.shops.update(dt);
     // la tiendita del chino: aviso al llegar a la puerta
     const atShop = mode === 'foot' && comun.shops.nearShop(onFoot.pos.x, onFoot.pos.y);
@@ -1238,17 +1285,17 @@ async function init() {
     missions.update(dt, world);
     dialog.update(dt);
     locales.update(dt, onFoot, mode, act);
-    terrace?.update();
-    office.update();
-    maccheroni.update();
-    buganvillas.update();
-    farmacia.update();
-    escuelaZerolo.update();
-    esquinaMillares.update();
-    centro.parqueRamirez.update();
-    centro.atlantida.update();
-    centro.charcoEntrada.update();
-    centro.ayuntamiento.update();
+    centro.terrace?.update();
+    valterra.office?.update();
+    centro.maccheroni?.update();
+    centro.buganvillas?.update();
+    centro.farmacia?.update();
+    centro.escuelaZerolo?.update();
+    centro.esquinaMillares?.update();
+    centro.parqueRamirez?.update();
+    centro.atlantida?.update();
+    centro.charcoEntrada?.update();
+    centro.ayuntamiento?.update();
     stones.update(now, act.pos.x, act.pos.y, { car: mode === 'car', blocked: !!locales.inside || combat.dead });
     touchControls?.update(mode, customizer.open || combat.dead, story.waterReady(mode) ? 'Agua' : 'Disparar', locales.enterLabel, (!!player.JUMP && !player.jump) || !!player.FLY);
     // golpe fuerte contra un edificio: daño

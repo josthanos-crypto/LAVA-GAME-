@@ -88,16 +88,18 @@
     #loader .controls b { color: #fff; background: rgba(255,255,255,.1); border: 1px solid rgba(255,255,255,.22); border-radius: 6px; padding: 1px 8px; margin: 0 2px; font-weight: 600; }
     /* ---- ¿Por dónde quieres empezar? ---- */
     #start-pick { margin-top: 18px; width: min(760px, 92vw); text-align: center; display: none; }
-    #start-pick.on { display: block; }
-    #start-pick h3 { font-size: 15px; font-weight: 800; letter-spacing: 4px; text-transform: uppercase; color: var(--ember); margin-bottom: 10px; }
-    #start-pick .chips { display: flex; flex-wrap: wrap; justify-content: center; gap: 7px; }
-    #start-pick .chips button { font-family: var(--hud-font); font-size: 15px; font-weight: 700; letter-spacing: .5px; color: #f3e6d8; cursor: pointer;
+    #zona-pick { margin-top: 22px; width: min(760px, 92vw); text-align: center; display: none; }
+    #start-pick.on, #zona-pick.on { display: block; }
+    #start-pick h3, #zona-pick h3 { font-size: 15px; font-weight: 800; letter-spacing: 4px; text-transform: uppercase; color: var(--ember); margin-bottom: 10px; }
+    #start-pick .chips, #zona-pick .chips { display: flex; flex-wrap: wrap; justify-content: center; gap: 7px; }
+    #start-pick .chips button, #zona-pick .chips button { font-family: var(--hud-font); font-size: 15px; font-weight: 700; letter-spacing: .5px; color: #f3e6d8; cursor: pointer;
       padding: 6px 14px; border-radius: 999px; background: rgba(40,18,8,.55); border: 1px solid rgba(255,150,70,.32);
       transition: background .15s ease, color .15s ease, transform .12s ease, box-shadow .15s ease; }
     #start-pick .chips button.client { border-style: dashed; }
-    #start-pick .chips button:hover { background: rgba(255,120,40,.22); transform: translateY(-1px); }
-    #start-pick .chips button:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
-    #start-pick .chips button.sel { background: linear-gradient(180deg, #ffc233, #ff6a12); color: #1a0a03; border-color: transparent; box-shadow: 0 4px 16px rgba(255,100,20,.45); }
+    #start-pick .chips button:hover, #zona-pick .chips button:hover { background: rgba(255,120,40,.22); transform: translateY(-1px); }
+    #start-pick .chips button:focus-visible, #zona-pick .chips button:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+    #start-pick .chips button.sel, #zona-pick .chips button.sel { background: linear-gradient(180deg, #ffc233, #ff6a12); color: #1a0a03; border-color: transparent; box-shadow: 0 4px 16px rgba(255,100,20,.45); }
+    #zona-pick .chips button { font-size: 18px; padding: 10px 20px; }
     #start-pick .row { margin-top: 10px; display: flex; gap: 10px; justify-content: center; align-items: center; flex-wrap: wrap; }
     #start-where { font-family: var(--hud-font); font-size: 16px; font-weight: 600; width: min(340px, 70vw); padding: 8px 16px; border-radius: 999px;
       color: #fff; background: rgba(0,0,0,.35); border: 1px solid rgba(255,150,70,.45); outline: none; }
@@ -122,9 +124,9 @@
     #arma-hud.on { display: block; }
     body.touch #arma-hud { right: auto; left: calc(env(safe-area-inset-left) + 12px); bottom: auto; top: 124px; font-size: 12px; }
     body.touch #start-pick { margin-top: 8px; width: min(560px, 74vw); margin-left: min(180px, 22vw); }
-    body.touch #start-pick h3 { font-size: 11px; letter-spacing: 3px; margin-bottom: 5px; }
-    body.touch #start-pick .chips { flex-wrap: nowrap; overflow-x: auto; justify-content: flex-start; padding-bottom: 4px; scrollbar-width: none; }
-    body.touch #start-pick .chips button { font-size: 12px; padding: 4px 10px; flex: none; }
+    body.touch #start-pick h3, body.touch #zona-pick h3 { font-size: 11px; letter-spacing: 3px; margin-bottom: 5px; }
+    body.touch #start-pick .chips, body.touch #zona-pick .chips { flex-wrap: nowrap; overflow-x: auto; justify-content: flex-start; padding-bottom: 4px; scrollbar-width: none; }
+    body.touch #start-pick .chips button, body.touch #zona-pick .chips button { font-size: 12px; padding: 4px 10px; flex: none; }
     body.touch #start-pick .row { margin-top: 6px; gap: 8px; }
     body.touch #start-where { font-size: 13px; padding: 5px 12px; width: min(240px, 40vw); }
     body.touch #start-demo { font-size: 12px; }
@@ -767,6 +769,10 @@
     <div class="tag">Arrecife · Lanzarote</div>
     <div class="sub" id="load-status">Cargando Arrecife…</div>
     <div class="bar"><i id="load-bar"></i></div>
+    <div id="zona-pick">
+      <h3>¿Dónde sales?</h3>
+      <div class="chips" role="group" aria-label="Zonas de Arrecife"></div>
+    </div>
     <div class="credit">Ortofoto PNOA © IGN · Fotos de calle Mapillary (CC BY-SA) · Calles © OpenStreetMap</div>
     <div class="controls">
       <b>W A S D</b> conducir / caminar &nbsp; <b>F</b> bajar · entrar · robar coche &nbsp; <b>ESPACIO</b> freno de mano · saltar a pie &nbsp; <b>MAYÚS</b> agacharse<br>

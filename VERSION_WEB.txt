@@ -4026,3 +4026,17 @@ Version 244 (19-12-2026) - La pantalla de carga dice lo que esta haciendo
   De eso, unos 25 s son bajar el juego y los datos y unos 45 s levantar Arrecife (4.678 calles, 42.504 edificios).
   Los datos de las otras zonas son unos 3 MB de los 11 MB que baja (3 s en 4G): dejarlos para luego ganaria poco.
 - Copias de antes en _copia_antes_v244/.
+
+Version 245 (19-12-2026) - «¿Donde sales?»: Arrecife en cuatro zonas
+- Pedido de Jose Manuel: al abrir, elegir donde salir entre cuatro zonas de Arrecife y que solo se cargue esa; lo
+  demas, segun te mueves.
+- Al abrir sale «¿Donde sales?» con: Centro y el Charco · Valterra · Titerroy y Altavista · Argana y Maneje.
+  Mientras eliges, los datos ya se van bajando. Despues solo se levanta esa zona (y lo que es de toda la isla).
+- Las otras tres se levantan solas al acercarte (a 350 m); las de fuera (Playa Honda, Puerto del Carmen, Las Caletas y
+  Costa Teguise, Tahiche), a 700 m. Al levantarse sale todavia un «Cargando…» corto.
+- Se sale en un sitio de la zona lejos de las demas, para que no se ponga a cargar otra nada mas empezar.
+- Medido en un movil lento simulado (procesador 4 veces mas lento): el menu sale entre 26 y 33 s segun la zona
+  (antes 44,5 s) y la memoria baja de 1.160 MB a 600-800 MB. En el PC, 9 s (antes 12).
+- Con todo levantado (?zonas=0) la escena es la misma que en la 244.
+- Pendiente: que cada zona baje solo sus datos, trozos mas pequenos y levantar sin pararse mientras se conduce.
+- Copias de antes en _copia_antes_v245/.

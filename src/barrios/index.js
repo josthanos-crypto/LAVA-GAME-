@@ -23,6 +23,7 @@ import * as costaTeguise from './costa-teguise/index.js';
 import * as tahiche from './tahiche/index.js';
 import * as compartido from './compartido/index.js';
 import { tuneNegociosGoogle } from '../negociosGoogle.js';
+import { ARRECIFE } from '../zonas.js';
 
 /** los barrios en el orden en que se construyen */
 export const BARRIOS = {
@@ -63,6 +64,8 @@ export function prepararBarrios(map) {
  * `compartido` van con la base (compartido, con el mapa entero: lo suyo de fuera también se levanta al abrir).
  */
 const ZONA_DE_BARRIO = { 'playa-honda': 'playaHonda', 'puerto-del-carmen': 'oeste', 'costa-teguise': 'este', tahiche: 'tahiche' };
+// (Version 245) los de Arrecife, a su zona de Arrecife (zonas.js, ARRECIFE)
+for (const [k, z] of Object.entries(ARRECIFE)) for (const id of z.barrios) ZONA_DE_BARRIO[id] = k;
 export const zonaDeBarrio = (id) => ZONA_DE_BARRIO[id] || 'base';
 /** los barrios que tocan con estas zonas (`ctx.zonas`; sin él, todos) */
 const deLasZonas = (ctx) => Object.entries(BARRIOS).filter(([id]) => !ctx.zonas || ctx.zonas.has(zonaDeBarrio(id)));
