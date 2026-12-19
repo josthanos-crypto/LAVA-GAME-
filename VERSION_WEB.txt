@@ -3960,3 +3960,33 @@ Version 241 (18-12-2026) - Carga por zonas, segunda parte: Playa Honda aparte, l
 - Cambiados: src/zonas.js, src/levantarZonas.js, src/aligerar.js (menos), src/collision.js (removeSegments), src/main.js
   (una linea), src/barrios/index.js, src/barrios/compartido/fachadasCasa.js (retranquear), src/negociosGoogle.js.
   Copia de antes en _copia_antes_v241.
+
+Version 242 (19-12-2026) - Arranque mas rapido: cuestas guardadas y cinco repasos que se hacian de mas
+- Pedido de Jose Manuel: seguir en bucle con la carga, sobre todo en el movil.
+- Las cuestas suavizadas se guardan en public/map/cuestas.bin (src/cuestasGuardadas.js). Al abrir se ponen tal cual si la
+  «huella» de cada trozo coincide (las alturas punto a punto, que puntos se pueden mover, la pendiente, las vueltas y el
+  relieve exagerado); si algo ha cambiado, ese trozo se calcula como siempre. Con un archivo viejo solo se pierde tiempo,
+  nunca sale un relieve distinto. La consola avisa («Cuestas: N trozos calculados…») y ?grabarCuestas=1 al final de la
+  direccion descarga el archivo nuevo al llegar al menu (va a public/map/). Si se cambia como se calcula (comun.js), subir
+  CUESTAS_VERSION. Por si se olvida: el primer trozo se calcula siempre y se compara con el archivo antes de poner nada;
+  si no coincide, se calcula todo y sale un error en la consola. Un archivo roto o que tarda mas de 20 s tampoco para
+  el juego: se calcula todo.
+- Los tableros de los puentes usan el asfalto ya dibujado de los demas puentes, en vez de dibujar uno nuevo cada uno
+  (puenteRayas.js).
+- Las cajas de los locales y los muebles salen de una plantilla por medida, sin copiar lo que se tiraba despues
+  (interiorKit.js).
+- Las paradas de guagua buscan su calle solo entre las de alrededor (paradasGuagua.js); las terrazas y la gente sentada
+  del Charco ya no repasan la escena entera para encontrar el suelo (piraguas.js); las losetas calculan su caja y su
+  bola sin pasar cada punto por un vector (aligerar.js).
+- Medido en el movil simulado con el procesador 4 veces mas lento, alternando dos veces con la 241: menu en 52,9 y
+  52,6 s (antes 62,6 y 61,5); tras pulsar Empezar, 11,8 y 13,3 s (antes 17,2 y 17,5). En el PC, menu en 14,3 s.
+- Comprobado que sale lo mismo: el mapa preparado (435 partes) y el relieve, bit a bit, con y sin el archivo de cuestas;
+  la forma de toda la escena con todo levantado (916 grupos: iguales salvo los que llevan azar o se montan segun la
+  camara, que tambien cambian entre dos cargas de la 241); las paradas de guagua, identicas. Fotos de las cuatro zonas
+  como antes; consola sin errores. Compila.
+- Sin comprobar: en un movil de verdad; de noche.
+- Visto y no cambiado: en el PC, tras Empezar, 7 s son la tarjeta grafica preparando a la vez la vista de los cuatro
+  lados (no se puede repartir sin tirones); la mitad de lo que queda del arranque esta repartida en cientos de piezas.
+- Nuevo: src/cuestasGuardadas.js y public/map/cuestas.bin (900 KB). Cambiados: src/desniveles/comun.js, src/main.js,
+  src/puenteRayas.js, src/interiorKit.js, src/paradasGuagua.js, src/piraguas.js, src/aligerar.js, MAPA_CODIGO.md.
+  Copia de antes en _copia_antes_v242.

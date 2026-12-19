@@ -13,9 +13,50 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 
 const _c = new THREE.Color();
 
+/**
+ * (Version 242) Sin índice y solo con posición y normal (lo único que se queda paint): lo mismo que toNonIndexed y
+ * luego borrar lo demás, pero sin copiar lo que se va a borrar. Las mismas cifras, en el mismo orden.
+ */
+function sinIndice(geo) {
+  const pos = geo.getAttribute('position'), nor = geo.getAttribute('normal');
+  if (Object.keys(geo.morphAttributes).length || pos?.isInterleavedBufferAttribute || nor?.isInterleavedBufferAttribute) return geo.toNonIndexed();
+  const idx = geo.index.array, n = idx.length, g = new THREE.BufferGeometry();
+  for (const nombre in geo.attributes) {
+    if (nombre !== 'position' && nombre !== 'normal') continue;
+    const at = geo.attributes[nombre], A = at.array, s = at.itemSize, B = new A.constructor(n * s);
+    for (let i = 0, o = 0; i < n; i++) for (let j = 0, k = idx[i] * s; j < s; j++) B[o++] = A[k++];
+    g.setAttribute(nombre, new THREE.BufferAttribute(B, s, at.normalized));
+  }
+  g.morphTargetsRelative = geo.morphTargetsRelative;
+  for (const gr of geo.groups) g.addGroup(gr.start, gr.count, gr.materialIndex);
+  return g;
+}
+
+/**
+ * (Version 242) Las cajas, de una plantilla por medida ya sin índice: hacer cada caja nueva (BoxGeometry) y quitarle
+ * el índice eran 3,5 s del arranque en un móvil lento. Se copia la plantilla y se mueve igual que antes: mover cada
+ * punto antes o después de quitar el índice da las mismas cifras.
+ */
+const CAJAS_MAX = 4000;
+const cajas = new Map();
+function cajaSinIndice(w, h, d) {
+  const clave = w + 'x' + h + 'x' + d;
+  let t = cajas.get(clave);
+  if (!t) {
+    if (cajas.size >= CAJAS_MAX) cajas.clear();
+    const b = new THREE.BoxGeometry(w, h, d);
+    t = sinIndice(b);
+    b.dispose();
+    cajas.set(clave, t);
+  }
+  const g = t.clone();
+  g.userData = {};
+  return g;
+}
+
 /** pinta una pieza ya colocada; dim oscurece lo de abajo, como los rincones de una sala */
 export function paint(geo, hex, dim = 0) {
-  const g = geo.index ? geo.toNonIndexed() : geo;
+  const g = geo.index ? sinIndice(geo) : geo;
   for (const a of Object.keys(g.attributes)) if (a !== 'position' && a !== 'normal') g.deleteAttribute(a);
   const pos = g.getAttribute('position'), n = pos.count;
   const col = new Float32Array(n * 3);
@@ -212,7 +253,7 @@ export class Kit {
 
   // ── piezas sueltas ──
   box(x, y, z, w, h, d, hex, { ry = 0, list = this.solid, dim = 0 } = {}) {
-    const g = new THREE.BoxGeometry(w, h, d);
+    const g = cajaSinIndice(w, h, d);
     g.translate(0, h / 2, 0);
     if (ry) g.rotateY(ry);
     g.translate(x, y, z);

@@ -343,6 +343,26 @@ function charlaMonitor({ me, visits }) {
 }
 
 /**
+ * (Version 242) Las mallas del suelo, apuntadas: sobreSuelo se pide unas treinta veces al abrir (terrazas, mesas, gente
+ * sentada) y cada vez repasaba la escena entera buscándolas (un segundo en el móvil lento). Ahora solo se repasa lo
+ * que se ha colgado de la escena desde la vez anterior: las mallas de suelo se cuelgan de la escena al hacerse
+ * (world.js, casaCampo.js), no dentro de algo que ya estaba colgado.
+ */
+const suelosDe = new WeakMap();
+function mallasDeSuelo(scene) {
+  let c = suelosDe.get(scene);
+  if (!c) suelosDe.set(scene, c = { vistos: new WeakSet(), suelos: [] });
+  for (const hijo of scene.children) {
+    if (c.vistos.has(hijo)) continue;
+    c.vistos.add(hijo);
+    hijo.traverse((o) => { if (o.isMesh && !o.isInstancedMesh && o.material?.userData?.terrain === 'ground') c.suelos.push(o); });
+  }
+  // las que siguen colgadas de la escena y con su material de suelo
+  const colgada = (o) => { while (o.parent) o = o.parent; return o === scene; };
+  return c.suelos.filter((o) => o.material?.userData?.terrain === 'ground' && colgada(o));
+}
+
+/**
  * cuánto queda el suelo que se ve por encima del relieve fino en cada punto (en el paseo del Charco):
  * la malla gruesa del suelo (terrain 'ground', cuadros de 15 m) va recta entre sus vértices y, en la rampa
  * del paseo hacia el agua, queda hasta 0,7 m más alta que el relieve que siguen la gente y las cosas
@@ -353,8 +373,7 @@ export function sobreSuelo(scene, pts) {
   const out = pts.map(() => 0);
   const cell = terrainGrid()?.cell || 10;
   scene.updateMatrixWorld();
-  scene.traverse((o) => {
-    if (!o.isMesh || o.isInstancedMesh || o.material?.userData?.terrain !== 'ground') return;
+  mallasDeSuelo(scene).forEach((o) => {
     const pos = o.geometry.getAttribute('position'), idx = o.geometry.index;
     if (!pos) return;
     // la altura de un vértice del suelo, como la sube la tarjeta gráfica (con lo que se baja en las hondonadas)

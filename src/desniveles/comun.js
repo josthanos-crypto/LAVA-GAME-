@@ -8,11 +8,21 @@
  */
 import * as THREE from 'three';
 import { terrainGrid, terrainUniforms } from '../terrain.js';
+import { huellaCuestas, ponerCuestas, apuntandoCuestas, apuntarCuestas } from '../cuestasGuardadas.js';
 
 // los mismos números que terrain.js (relieve exagerado por encima de KNEE metros)
 const KNEE = 2.5, SOFT = 4;
 
 const exag = () => terrainUniforms.terrainExag.value;
+
+/**
+ * (Version 242) cuestasGuardadas.js guarda el resultado de suavizarCuestas con la huella de lo que entra. Si se cambia
+ * CÓMO se calcula (vueltaDeCuestas, el repaso suave, los umbrales de 0,03, 0,05 y 0,02), hay que subir este número:
+ * así lo guardado deja de valer y se calcula de nuevo (y luego se rehace el archivo con ?grabarCuestas=1). Por si se
+ * olvida, el primer trozo que se pide se calcula siempre y se compara con el archivo antes de poner nada guardado: si no
+ * coincide, se calcula todo y sale un error en la consola.
+ */
+const CUESTAS_VERSION = 1;
 
 /** altura que se ve a partir de la altura real (igual que terrainLift de terrain.js) */
 function subir(h) {
@@ -215,9 +225,15 @@ export function suavizarCuestas({ caja, margen = 40, maxPendiente = 0.12, fijoBa
     if (!fijos.some(r => dentroDe(r, x, z))) libre[k] = 1;
   }
 
+  // (Version 242) si esta ventana ya está calculada y guardada (misma huella), se pone tal cual (cuestasGuardadas.js)
+  const lim1 = maxPendiente * cell, lim2 = lim1 * Math.SQRT2;
+  const ventana = { grid, nx, i0, j0, w, h };
+  const huella = huellaCuestas({ ...ventana, libre, numeros: [CUESTAS_VERSION, lim1, vueltas, exag(), off, KNEE, SOFT, cell] });
+  const puesta = ponerCuestas(huella, ventana);
+  if (puesta) return { ...puesta, ms: Math.round(performance.now() - t0) };
+
   // vecinos: derecha, abajo y las dos diagonales (con su tope de desnivel). Solo se repasan las celdas
   // «vivas»: las que se han movido en la vuelta anterior y las de su alrededor (lo demás ya cumple)
-  const lim1 = maxPendiente * cell, lim2 = lim1 * Math.SQRT2;
   let viva = new Uint8Array(w * h).fill(1), sig = new Uint8Array(w * h);
   // de cada fila, entre qué columnas quedan celdas vivas (para no repasar la ventana entera en cada vuelta)
   let desde = new Int32Array(h), hasta = new Int32Array(h).fill(w - 1), desdeSig = new Int32Array(h), hastaSig = new Int32Array(h);
@@ -246,17 +262,20 @@ export function suavizarCuestas({ caja, margen = 40, maxPendiente = 0.12, fijoBa
   // de vuelta a la malla (alturas reales) y a la imagen que lee la tarjeta gráfica
   const tex = terrainUniforms.terrainMap.value, datos = tex?.image?.data;
   let cambiadas = 0, maxBaja = 0, maxSube = 0;
+  const grabar = apuntandoCuestas(huella), cambios = [], valores = [];
   for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) {
     const k = j * w + i, d = D[k] - antes[k];
     if (!libre[k] || Math.abs(d) < 0.02) continue;
     const q = (j + j0) * nx + i + i0;
     grid[q] = bajar(D[k]) + off;
     if (datos) datos[q] = THREE.DataUtils.toHalfFloat(grid[q]);
+    if (grabar) { cambios.push(k); valores.push(grid[q]); }
     cambiadas++;
     if (-d > maxBaja) maxBaja = -d;
     if (d > maxSube) maxSube = d;
   }
   if (tex && cambiadas) tex.needsUpdate = true;
+  if (grabar) apuntarCuestas(huella, { w, h, cambios, valores, vueltas: n, maxBaja, maxSube });
   return { celdas: w * h, cambiadas, maxBaja, maxSube, vueltas: n, ms: Math.round(performance.now() - t0) };
 }
 

@@ -19,6 +19,7 @@ import { zonasAlAbrir, zonaDeSitio } from './zonas.js';
 import { crearLevantador } from './levantarZonas.js';
 import { modelName, prewarmCars, makeCar } from './carModels.js';
 import { calentarVista, compilarProgramas } from './calentarVista.js';
+import { cargarCuestas, terminarCuestas } from './cuestasGuardadas.js';
 import { montajesHechos } from './montajes.js';
 import { aligerar } from './aligerar.js';
 import { casilla } from './casillas.js';
@@ -201,6 +202,8 @@ async function init() {
   document.addEventListener('fullscreenchange', () => setTimeout(fitScreen, 120));
   setInterval(fitScreen, 1200);
 
+  // (Version 242) las cuestas ya suavizadas, a la vez que el mapa (cuestasGuardadas.js; ?grabarCuestas=1 rehace el archivo)
+  const cuestas = cargarCuestas({ grabar: new URLSearchParams(location.search).get('grabarCuestas') === '1' });
   const map = await loadMap(setProgress);
   // las alturas del terreno (IGN): si no se pueden leer, el juego sigue llano
   await loadTerrain(map);
@@ -211,7 +214,9 @@ async function init() {
   // dónde hay acera (10 cm más alta): el coche se sube al bordillo con su suspensión
   buildWalkIndex(map.roads);
   // cada barrio retoca el mapa antes de levantar la ciudad (fachadas, alturas, quitar lo que sobra)
+  await cuestas;
   prepararBarrios(map);
+  terminarCuestas();
   const { sun, hemi, fill, sky, stars, clouds, cloudsMat } = setupLights(scene, map.meta.bounds);
   // reflejos de entorno sacados del propio cielo (se rehacen al moverse el sol)
   const skyEnv = new SkyEnvironment(renderer, scene, sky);

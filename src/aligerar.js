@@ -239,6 +239,36 @@ function soltarYa(a, usos) {
   try { buf.transfer(0); } catch { /* se queda para el recolector */ }
 }
 
+/**
+ * (Version 242) La caja y la bola de una loseta, con las mismas cuentas que computeBoundingBox y computeBoundingSphere
+ * de three.js (Math.min y Math.max punto a punto, el centro de la caja y la mayor distancia), pero leyendo las cifras
+ * directamente en vez de pasar cada punto por un Vector3: era un tercio del troceado en el móvil lento.
+ */
+function cajaYBola(ng) {
+  const a = ng.attributes.position;
+  if (!a || a.itemSize !== 3 || a.normalized || a.isInterleavedBufferAttribute || Object.keys(ng.morphAttributes).length) {
+    ng.computeBoundingBox();
+    ng.computeBoundingSphere();
+    return;
+  }
+  const P = a.array, n = a.count * 3;
+  let x0 = Infinity, y0 = Infinity, z0 = Infinity, x1 = -Infinity, y1 = -Infinity, z1 = -Infinity;
+  for (let i = 0; i < n; i += 3) {
+    const x = P[i], y = P[i + 1], z = P[i + 2];
+    x0 = Math.min(x0, x); y0 = Math.min(y0, y); z0 = Math.min(z0, z);
+    x1 = Math.max(x1, x); y1 = Math.max(y1, y); z1 = Math.max(z1, z);
+  }
+  ng.boundingBox = new THREE.Box3(new THREE.Vector3(x0, y0, z0), new THREE.Vector3(x1, y1, z1));
+  const vacia = x1 < x0 || y1 < y0 || z1 < z0;
+  const cx = vacia ? 0 : (x0 + x1) * 0.5, cy = vacia ? 0 : (y0 + y1) * 0.5, cz = vacia ? 0 : (z0 + z1) * 0.5;
+  let r2 = 0;
+  for (let i = 0; i < n; i += 3) {
+    const dx = cx - P[i], dy = cy - P[i + 1], dz = cz - P[i + 2];
+    r2 = Math.max(r2, dx * dx + dy * dy + dz * dz);
+  }
+  ng.boundingSphere = new THREE.Sphere(new THREE.Vector3(cx, cy, cz), Math.sqrt(r2));
+}
+
 /** una pieza gigante, en losetas: ella se queda con la primera y las demás van a las zonas */
 function trocearMalla(o, { touch, usos, zonas, losetas }) {
   const g = o.geometry, pos = g.attributes.position, idx = g.index ? g.index.array : null;
@@ -287,8 +317,7 @@ function trocearMalla(o, { touch, usos, zonas, losetas }) {
       ng.setAttribute(nm, na);
     }
     if (soltar && ng.index) ng.index.onUpload(function () { this.array = null; });
-    ng.computeBoundingBox();
-    ng.computeBoundingSphere();
+    cajaYBola(ng);
     const b = bolaDeLoseta(ng.boundingBox, modo, e);
     // la primera loseta es la propia pieza: quien la tuviera apuntada sigue teniendo una pieza de verdad
     let m = o;

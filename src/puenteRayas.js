@@ -245,11 +245,9 @@ export function buildPuenteRayas(scene, map, nombres = ['Cabildo']) {
         g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
         g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
         g.computeVertexNormals();
-        const tex = asphaltTexture(4);
-        tex.repeat.set(0.3, 0.3);
-        const asf = new THREE.MeshStandardMaterial({ map: tex, roughness: 0.95, side: THREE.DoubleSide });
-        asf.userData.trench = 'stay';
-        const m = new THREE.Mesh(g, asf);
+        // (Version 242) el mismo asfalto que el resto de los puentes: antes se dibujaba uno nuevo para cada tablero
+        // (medio segundo en el PC y dos en el móvil lento, al pulsar Empezar)
+        const m = new THREE.Mesh(g, asfaltoMat('stay'));
         m.receiveShadow = true;
         grupo.add(m);
       }
